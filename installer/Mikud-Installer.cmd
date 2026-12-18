@@ -1,6 +1,6 @@
 @echo off
 rem ============================================================================
-rem  Nivut Installer  -  single-file Windows installer (batch header + PowerShell)
+rem  Mikud Installer  -  single-file Windows installer (batch header + PowerShell)
 rem  This header only re-launches the file in Windows PowerShell 5.1 and runs the
 rem  readable PowerShell code below the "PAYLOAD" marker line. Nothing is
 rem  downloaded and executed, nothing is obfuscated: open the file and read it.
@@ -14,7 +14,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -WindowStyle %NIVUT_WS% -
 exit /b %errorlevel%
 ##PS-PAYLOAD##
 # ============================================================================
-#  Nivut Installer (PowerShell 5.1, WinForms)             (c) The Nivut Authors
+#  Mikud Installer (PowerShell 5.1, WinForms)             (c) The Mikud Authors
 # ============================================================================
 $ErrorActionPreference = 'Stop'
 
@@ -38,7 +38,7 @@ $Cfg = @{
     NeverTouch       = @('com.whatsapp','com.whatsapp.w4b','org.nivut.app','android','com.android.settings','com.android.systemui','com.android.phone','com.android.shell','com.android.providers.settings','com.android.providers.contacts','com.android.server.telecom')
     Version          = '1.0.0'
     RebootWait       = 240
-    DataDir          = (Join-Path $env:LOCALAPPDATA 'Nivut')
+    DataDir          = (Join-Path $env:LOCALAPPDATA 'Mikud')
     ScriptDir        = $ScriptDir
 }
 $Cfg.LogDir       = Join-Path $Cfg.DataDir 'logs'
@@ -50,12 +50,12 @@ New-Item -ItemType Directory -Force -Path $Cfg.LogDir | Out-Null
 # ----------------------------------------------------------------------------
 $T = @{}
 $T['en'] = @{
-    app_title   = 'Nivut Installer'
-    subtitle    = 'Install Nivut on an Android phone with a USB cable. Free and fully offline.'
+    app_title   = 'Mikud Installer'
+    subtitle    = 'Install Mikud on an Android phone with a USB cable. Free and fully offline.'
     btn_lang    = 'עברית'
     g_setup     = 'Setup'
     l_adb       = 'ADB:'
-    l_apk       = 'Nivut APK:'
+    l_apk       = 'Mikud APK:'
     l_dev       = 'Phone:'
     sha_none    = 'SHA-256: (no APK selected)'
     sha_fmt     = 'SHA-256: {0}'
@@ -78,12 +78,12 @@ $T['en'] = @{
     fix1 = 'The app is not installed. Run "Install" again and watch the log for the error.'
     fix2 = 'Device Owner is not active. Remove other users/accounts on the phone (see the log) and run "Install" again.'
     fix3 = 'Some permissions are missing. Run "Update the app" - it re-applies all permissions.'
-    fix4 = 'Accessibility did not turn on: on the phone go to Settings > Accessibility > Nivut and turn it on, then press Retry.'
-    fix5 = 'The app did not open. Unlock the phone screen and open Nivut from the app list.'
+    fix4 = 'Accessibility did not turn on: on the phone go to Settings > Accessibility > Mikud and turn it on, then press Retry.'
+    fix5 = 'The app did not open. Unlock the phone screen and open Mikud from the app list.'
     g_log       = 'Log (every adb command is shown here)'
     btn_logs    = 'Open logs folder'
     btn_clear   = 'Clear'
-    footer      = '© The Nivut Authors'
+    footer      = '© The Mikud Authors'
     dev_none    = '(no phone detected)'
     dev_fmt     = '{0}  [{1}]  {2}'
     dev_info    = '{0} {1}  -  Android {2} (API {3})'
@@ -109,7 +109,7 @@ $T['en'] = @{
     adb_dl_fail = 'Could not download ADB: {0}\n\nCheck your internet connection or download platform-tools manually from developer.android.com and put adb.exe next to this file.'
     adb_used    = 'Using ADB: {0}'
     adb_bad     = 'ADB was found but does not start: {0}'
-    apk_missing = 'No Nivut APK was found next to this file (nivut.apk).\n\nDownload the latest APK from GitHub now?\n\nSource: github.com/nivut/nivut (releases)\n\nOr press No and use the "Browse..." button to choose a file you already have.'
+    apk_missing = 'No Mikud APK was found next to this file (nivut.apk).\n\nDownload the latest APK from GitHub now?\n\nSource: github.com/nivut/nivut (releases)\n\nOr press No and use the "Browse..." button to choose a file you already have.'
     apk_dl_start = 'Downloading the APK...'
     apk_dl_ok   = 'APK saved: {0}'
     apk_dl_fail = 'Could not download the APK: {0}'
@@ -121,9 +121,9 @@ $T['en'] = @{
     offline     = 'The phone shows as "offline". Unplug and re-plug the cable, toggle USB debugging off and on, and try again.'
     multi_dev   = 'More than one phone is connected. Unplug the others, or choose the right one in the Phone list and start again.'
     dev_ok      = 'Phone: {0} {1} - Android {2} (API {3}) - serial {4}'
-    other_owner = 'Another Device Owner already exists: {0}.\n\nThis phone is already managed by another app.\n\nNivut cannot become Device Owner while another Device Owner / MDM exists. Release it from inside that app, or factory reset the phone, and run the installer again.\n\nNothing was changed.'
+    other_owner = 'Another Device Owner already exists: {0}.\n\nThis phone is already managed by another app.\n\nMikud cannot become Device Owner while another Device Owner / MDM exists. Release it from inside that app, or factory reset the phone, and run the installer again.\n\nNothing was changed.'
     profile_owner = 'A work profile / profile owner exists on this phone ({0}). It may block Device Owner. Continuing, but if it fails remove the work profile.'
-    owner_ours  = 'Nivut is already the Device Owner of this phone.'
+    owner_ours  = 'Mikud is already the Device Owner of this phone.'
     users_found = 'Extra user / Secure Folder / profile found - remove it:\n\n{0}\n\n(Examples: Samsung Dual Messenger / Secure Folder, Xiaomi Second Space, work profile.)\n\nAndroid will refuse to set Device Owner while they exist.\n\nREMOVE them now?\n\nWARNING: everything inside those profiles (apps, chats, photos) will be DELETED permanently. The main user is not affected.'
     users_removed = 'Removed user {0}.'
     users_fail  = 'Could not remove user {0}: {1}'
@@ -148,7 +148,7 @@ $T['en'] = @{
     recovery_found = 'A previous run was interrupted. Re-enabling paused packages...'
     recovery_wait = 'A previous run left paused packages for phone {0}. Connect that phone to repair it.'
     dpm_ok      = 'Device Owner activated.'
-    dpm_already = 'Nivut was already Device Owner.'
+    dpm_already = 'Mikud was already Device Owner.'
     dpm_retry   = 'Device Owner failed because of accounts. Retrying after a fresh scan of account services...'
     dpm_users   = 'Android refuses Device Owner because other users/profiles exist. Remove them (Settings > Users / Dual Messenger / Second Space / Secure Folder) and run the installer again.'
     dpm_prov    = 'Android refuses Device Owner because the phone is already set up in a way that does not allow it. The phone usually needs a factory reset and installation BEFORE adding any account (or use the QR provisioning method).'
@@ -163,17 +163,17 @@ $T['en'] = @{
     a11y_added  = 'Accessibility service appended (existing services kept).'
     a11y_fail   = 'Could not write the accessibility setting: {0}'
     hc_title    = 'FINAL CHECK'
-    hc_ok       = 'All 5 checks passed. Nivut is installed and protecting this phone.'
+    hc_ok       = 'All 5 checks passed. Mikud is installed and protecting this phone.'
     hc_bad      = '{0} check(s) failed. See the fix hints in the box.'
-    done_install = 'Done! Next step on the phone: open Nivut and set your PIN. Write the PIN down: it is needed to remove the protection.'
-    upd_none    = 'Nivut is not installed on this phone. Use "Install" instead.'
-    upd_owner_lost = 'WARNING: Nivut was Device Owner before the update but is not anymore. Do not uninstall it. Check the log and run "Install".'
+    done_install = 'Done! Next step on the phone: open Mikud and set your PIN. Write the PIN down: it is needed to remove the protection.'
+    upd_none    = 'Mikud is not installed on this phone. Use "Install" instead.'
+    upd_owner_lost = 'WARNING: Mikud was Device Owner before the update but is not anymore. Do not uninstall it. Check the log and run "Install".'
     upd_ver     = 'Installed version: {0}'
-    rm_not_inst = 'Nivut is not installed on this phone. Nothing to remove.'
-    rm_still_owner = 'Nivut is still the Device Owner, so it cannot be removed from the computer.\n\nThis is on purpose: protection can only be removed with your PIN, from inside the app.\n\nOn the phone:\n  1. Open Nivut and enter your PIN.\n  2. Choose "Release device" (remove protection).\n  3. Come back here and press Start again to uninstall.\n\nOpen Nivut on the phone now?'
-    rm_confirm  = 'Nivut is no longer Device Owner. Uninstall it from this phone now?'
-    rm_ok       = 'Nivut was uninstalled.'
-    rm_fail     = 'The uninstall failed. If the phone says the app is protected by a device policy, Nivut is still Device Owner: release it inside the app with your PIN first. Details are in the log.'
+    rm_not_inst = 'Mikud is not installed on this phone. Nothing to remove.'
+    rm_still_owner = 'Mikud is still the Device Owner, so it cannot be removed from the computer.\n\nThis is on purpose: protection can only be removed with your PIN, from inside the app.\n\nOn the phone:\n  1. Open Mikud and enter your PIN.\n  2. Choose "Release device" (remove protection).\n  3. Come back here and press Start again to uninstall.\n\nOpen Mikud on the phone now?'
+    rm_confirm  = 'Mikud is no longer Device Owner. Uninstall it from this phone now?'
+    rm_ok       = 'Mikud was uninstalled.'
+    rm_fail     = 'The uninstall failed. If the phone says the app is protected by a device policy, Mikud is still Device Owner: release it inside the app with your PIN first. Details are in the log.'
     rm_cancel   = 'Cancelled. Nothing was removed.'
     err_unexpected = 'Unexpected error. Details were saved in the log file:\n{0}'
     err_adb_dead = 'ADB did not answer. Unplug and re-plug the phone, then press Refresh.'
@@ -193,7 +193,7 @@ $T['en'] = @{
     dr_info     = 'Find out what blocks Device Owner (accounts, extra users) and fix it safely. Nothing is deleted unless you confirm.'
     dr_scan     = 'Scan accounts and users'
     dr_pause    = 'Pause account services temporarily'
-    dr_restore  = 'Restore everything paused by Nivut'
+    dr_restore  = 'Restore everything paused by Mikud'
     dr_settings = 'Open Settings > Accounts on the phone'
     wl_title    = 'Wireless ADB'
     wl_help     = 'Android 11 or newer, phone and PC on the same Wi-Fi.\n1. Phone: Settings > Developer options > Wireless debugging > ON.\n2. Tap "Pair device with pairing code": it shows an address like 192.168.1.20:37123 and a 6-digit code. Type both below and press Pair.\n3. Back on the main Wireless debugging screen note the "IP address & Port" (a different port) and press Connect.'
@@ -204,10 +204,10 @@ $T['en'] = @{
     wl_conn_b   = 'Connect'
     wl_restart_b = 'Restart ADB server'
     dg_title    = 'Diagnostics'
-    dg_info     = 'Shows phone details and the state of Nivut. The exported report is masked (no e-mails, serial shortened) and safe to post on a forum.'
+    dg_info     = 'Shows phone details and the state of Mikud. The exported report is masked (no e-mails, serial shortened) and safe to post on a forum.'
     dg_run      = 'Run diagnostics'
     dg_export   = 'Export report'
-    dg_regrant  = 'Re-grant Nivut permissions'
+    dg_regrant  = 'Re-grant Mikud permissions'
     ct_title    = 'Back up contacts'
     ct_info     = 'Saves your contacts from the phone to this PC as .vcf (vCard 3.0) and .csv. Contacts never appear in the log. SMS are not backed up.'
     ct_folder_l = 'Folder:'
@@ -215,10 +215,10 @@ $T['en'] = @{
     ct_run      = 'Back up now'
     acct_scan_fmt = 'Accounts on the phone ({0}):\n{1}\n\nExtra users / profiles ({2}):\n{3}\n\nTo remove an account: on the phone Settings > Accounts > choose it > Remove.'
     acct_scan_none = '  (none)'
-    pause_q     = 'Pause Google / Samsung / other account services for a few seconds?\n\nYES = pause and set Device Owner now (Nivut must be installed).\nNO = only pause, so you can add or remove accounts; then restore.\nCANCEL = do nothing.\n\nWhatsApp, the Xiaomi account and system-critical packages are never touched. Your accounts are not deleted.'
+    pause_q     = 'Pause Google / Samsung / other account services for a few seconds?\n\nYES = pause and set Device Owner now (Mikud must be installed).\nNO = only pause, so you can add or remove accounts; then restore.\nCANCEL = do nothing.\n\nWhatsApp, the Xiaomi account and system-critical packages are never touched. Your accounts are not deleted.'
     pause_hold  = 'Account services are paused now. Do what you need on the phone, then press OK here to restore them.'
-    restore_none = 'Nothing to restore: no package paused by Nivut is still disabled.'
-    restore_ok  = 'Restored {0} package(s) that Nivut had paused.'
+    restore_none = 'Nothing to restore: no package paused by Mikud is still disabled.'
+    restore_ok  = 'Restored {0} package(s) that Mikud had paused.'
     settings_ok = 'Settings opened on the phone.'
     settings_fail = 'Could not open Settings on the phone. Unlock the screen and press Retry.'
     wl_bad_pair = 'Enter the pairing address as ip:port (for example 192.168.1.20:37123) and the 6-digit code shown on the phone.'
@@ -261,7 +261,7 @@ $T['en'] = @{
     n4_hook     = 'Level 4: automatic account cleaner is not available in this version (planned).'
     warn_title  = 'Before you continue'
     warn_short  = 'This changes how the phone is managed. Have your passwords ready (Google / Samsung / Xiaomi, PIN) and back up WhatsApp chats first.'
-    warn_full   = 'You are about to remove accounts from the phone. Have ALL of this at hand first:\n  - the Google, Samsung and Xiaomi account passwords\n  - the phone PIN / pattern\n  - 2-step verification codes or backup codes\n\nRisks of each action:\n  - Removing the Google account: if the phone is reset later without that password, Factory Reset Protection (FRP) locks it. You will also sign in again to Gmail, Play Store and Photos.\n  - Removing the Samsung account: Samsung Cloud sync and Find My Mobile stop working.\n  - The Xiaomi account is NEVER touched by Nivut: removing it can trigger a Mi Account lock. Do not remove it either.\n  - WhatsApp is never touched, but back up your chats first (WhatsApp > Settings > Chats > Chat backup).'
+    warn_full   = 'You are about to remove accounts from the phone. Have ALL of this at hand first:\n  - the Google, Samsung and Xiaomi account passwords\n  - the phone PIN / pattern\n  - 2-step verification codes or backup codes\n\nRisks of each action:\n  - Removing the Google account: if the phone is reset later without that password, Factory Reset Protection (FRP) locks it. You will also sign in again to Gmail, Play Store and Photos.\n  - Removing the Samsung account: Samsung Cloud sync and Find My Mobile stop working.\n  - The Xiaomi account is NEVER touched by Mikud: removing it can trigger a Mi Account lock. Do not remove it either.\n  - WhatsApp is never touched, but back up your chats first (WhatsApp > Settings > Chats > Chat backup).'
     warn_check  = 'I have my passwords and understand the risks'
     warn_continue = 'Continue'
     warn_cancel = 'Cancel'
@@ -269,12 +269,12 @@ $T['en'] = @{
     warn_cancelled = 'Risk warning cancelled by the user. Nothing was changed.'
 }
 $T['he'] = @{
-    app_title   = 'מתקין ניווט'
-    subtitle    = 'התקנת ניווט בטלפון אנדרואיד באמצעות כבל USB. חינמי ופועל ללא אינטרנט.'
+    app_title   = 'מתקין מיקוד'
+    subtitle    = 'התקנת מיקוד בטלפון אנדרואיד באמצעות כבל USB. חינמי ופועל ללא אינטרנט.'
     btn_lang    = 'English'
     g_setup     = 'הכנה'
     l_adb       = 'ADB:'
-    l_apk       = 'קובץ APK של ניווט:'
+    l_apk       = 'קובץ APK של מיקוד:'
     l_dev       = 'טלפון:'
     sha_none    = 'SHA-256: (לא נבחר קובץ APK)'
     sha_fmt     = 'SHA-256: {0}'
@@ -297,12 +297,12 @@ $T['he'] = @{
     fix1 = 'האפליקציה לא מותקנת. הפעל שוב "התקנה" ועיין ביומן כדי לראות את השגיאה.'
     fix2 = 'מנהל המכשיר לא פעיל. הסר משתמשים/חשבונות נוספים בטלפון (ראה ביומן) והפעל שוב "התקנה".'
     fix3 = 'חסרות הרשאות. הפעל "עדכון האפליקציה" - הוא מחיל מחדש את כל ההרשאות.'
-    fix4 = 'הנגישות לא הופעלה: בטלפון עבור אל הגדרות > נגישות > ניווט והפעל אותה, ואז לחץ נסה שוב.'
-    fix5 = 'האפליקציה לא נפתחה. בטל את נעילת המסך ופתח את ניווט מרשימת האפליקציות.'
+    fix4 = 'הנגישות לא הופעלה: בטלפון עבור אל הגדרות > נגישות > מיקוד והפעל אותה, ואז לחץ נסה שוב.'
+    fix5 = 'האפליקציה לא נפתחה. בטל את נעילת המסך ופתח את מיקוד מרשימת האפליקציות.'
     g_log       = 'יומן (כל פקודת adb מוצגת כאן)'
     btn_logs    = 'פתח תיקיית יומנים'
     btn_clear   = 'נקה'
-    footer      = '© The Nivut Authors'
+    footer      = '© The Mikud Authors'
     dev_none    = '(לא זוהה טלפון)'
     dev_fmt     = '{0}  [{1}]  {2}'
     dev_info    = '{0} {1}  -  אנדרואיד {2} (API {3})'
@@ -328,7 +328,7 @@ $T['he'] = @{
     adb_dl_fail = 'לא ניתן להוריד את ADB: {0}\n\nבדוק את חיבור האינטרנט, או הורד platform-tools ידנית מ-developer.android.com ושים את adb.exe ליד הקובץ הזה.'
     adb_used    = 'משתמש ב-ADB: {0}'
     adb_bad     = 'נמצא ADB אך הוא לא עולה: {0}'
-    apk_missing = 'לא נמצא קובץ APK של ניווט ליד הקובץ הזה (nivut.apk).\n\nלהוריד עכשיו את ה-APK העדכני מ-GitHub?\n\nמקור: github.com/nivut/nivut (releases)\n\nאו לחץ "לא" ובחר קובץ קיים בכפתור "עיון...".'
+    apk_missing = 'לא נמצא קובץ APK של מיקוד ליד הקובץ הזה (nivut.apk).\n\nלהוריד עכשיו את ה-APK העדכני מ-GitHub?\n\nמקור: github.com/nivut/nivut (releases)\n\nאו לחץ "לא" ובחר קובץ קיים בכפתור "עיון...".'
     apk_dl_start = 'מוריד את ה-APK...'
     apk_dl_ok   = 'ה-APK נשמר: {0}'
     apk_dl_fail = 'לא ניתן להוריד את ה-APK: {0}'
@@ -340,9 +340,9 @@ $T['he'] = @{
     offline     = 'הטלפון מופיע כ"offline". נתק וחבר מחדש את הכבל, כבה והפעל מחדש את ניפוי הבאגים ב-USB ונסה שוב.'
     multi_dev   = 'מחוברים כמה טלפונים. נתק את האחרים, או בחר את הטלפון הנכון ברשימה והתחל שוב.'
     dev_ok      = 'טלפון: {0} {1} - אנדרואיד {2} (API {3}) - מספר סידורי {4}'
-    other_owner = 'כבר קיים Device Owner אחר: {0}.\n\nהטלפון הזה כבר מנוהל על ידי אפליקציה אחרת.\n\nניווט לא יכול להפוך למנהל מכשיר כל עוד קיים Device Owner / MDM אחר. שחרר אותו מתוך אותה אפליקציה, או אפס את הטלפון להגדרות יצרן, והפעל את המתקין שוב.\n\nלא בוצע שום שינוי.'
+    other_owner = 'כבר קיים Device Owner אחר: {0}.\n\nהטלפון הזה כבר מנוהל על ידי אפליקציה אחרת.\n\nמיקוד לא יכול להפוך למנהל מכשיר כל עוד קיים Device Owner / MDM אחר. שחרר אותו מתוך אותה אפליקציה, או אפס את הטלפון להגדרות יצרן, והפעל את המתקין שוב.\n\nלא בוצע שום שינוי.'
     profile_owner = 'קיים בטלפון פרופיל עבודה / Profile Owner ({0}). הוא עלול לחסום Device Owner. ממשיך, אך אם זה ייכשל הסר את פרופיל העבודה.'
-    owner_ours  = 'ניווט כבר מוגדר כ-Device Owner בטלפון הזה.'
+    owner_ours  = 'מיקוד כבר מוגדר כ-Device Owner בטלפון הזה.'
     users_found = 'נמצא משתמש נוסף / תיקייה מאובטחת / פרופיל - יש להסיר אותו:\n\n{0}\n\n(למשל: Dual Messenger / תיקייה מאובטחת של סמסונג, "מרחב שני" של שיאומי, פרופיל עבודה.)\n\nאנדרואיד מסרב להגדיר Device Owner כל עוד הם קיימים.\n\nלהסיר אותם עכשיו?\n\nאזהרה: כל מה שבתוך הפרופילים האלה (אפליקציות, צ''אטים, תמונות) יימחק לצמיתות. המשתמש הראשי לא ייפגע.'
     users_removed = 'משתמש {0} הוסר.'
     users_fail  = 'לא ניתן להסיר את משתמש {0}: {1}'
@@ -367,7 +367,7 @@ $T['he'] = @{
     recovery_found = 'הרצה קודמת הופסקה באמצע. מפעיל מחדש חבילות שהושהו...'
     recovery_wait = 'הרצה קודמת השאירה חבילות מושהות בטלפון {0}. חבר את הטלפון הזה כדי לתקן.'
     dpm_ok      = 'Device Owner הופעל.'
-    dpm_already = 'ניווט כבר היה Device Owner.'
+    dpm_already = 'מיקוד כבר היה Device Owner.'
     dpm_retry   = 'הפעלת Device Owner נכשלה בגלל חשבונות. מנסה שוב לאחר סריקה מחדש של שירותי החשבונות...'
     dpm_users   = 'אנדרואיד מסרב להגדיר Device Owner כי קיימים משתמשים/פרופילים נוספים. הסר אותם (הגדרות > משתמשים / Dual Messenger / מרחב שני / תיקייה מאובטחת) והפעל את המתקין שוב.'
     dpm_prov    = 'אנדרואיד מסרב להגדיר Device Owner כי הטלפון כבר הוגדר באופן שאינו מאפשר זאת. בדרך כלל צריך לאפס להגדרות יצרן ולהתקין לפני הוספת חשבון כלשהו (או להשתמש בשיטת קוד QR).'
@@ -382,17 +382,17 @@ $T['he'] = @{
     a11y_added  = 'שירות הנגישות נוסף לסוף הרשימה (שירותים קיימים נשמרו).'
     a11y_fail   = 'לא ניתן לכתוב את הגדרת הנגישות: {0}'
     hc_title    = 'בדיקה סופית'
-    hc_ok       = 'כל 5 הבדיקות עברו. ניווט מותקן ומגן על הטלפון.'
+    hc_ok       = 'כל 5 הבדיקות עברו. מיקוד מותקן ומגן על הטלפון.'
     hc_bad      = '{0} בדיקות נכשלו. ראה את הנחיות התיקון בתיבה.'
-    done_install = 'סיימנו! השלב הבא בטלפון: פתח את ניווט והגדר קוד PIN. רשום את ה-PIN: הוא נדרש להסרת ההגנה.'
-    upd_none    = 'ניווט אינו מותקן בטלפון הזה. השתמש ב"התקנה".'
-    upd_owner_lost = 'אזהרה: ניווט היה Device Owner לפני העדכון אך כבר אינו. אל תסיר אותו. בדוק את היומן והפעל "התקנה".'
+    done_install = 'סיימנו! השלב הבא בטלפון: פתח את מיקוד והגדר קוד PIN. רשום את ה-PIN: הוא נדרש להסרת ההגנה.'
+    upd_none    = 'מיקוד אינו מותקן בטלפון הזה. השתמש ב"התקנה".'
+    upd_owner_lost = 'אזהרה: מיקוד היה Device Owner לפני העדכון אך כבר אינו. אל תסיר אותו. בדוק את היומן והפעל "התקנה".'
     upd_ver     = 'גרסה מותקנת: {0}'
-    rm_not_inst = 'ניווט אינו מותקן בטלפון הזה. אין מה להסיר.'
-    rm_still_owner = 'ניווט עדיין Device Owner ולכן אי אפשר להסיר אותו מהמחשב.\n\nזה בכוונה: את ההגנה אפשר להסיר רק עם קוד ה-PIN שלך, מתוך האפליקציה.\n\nבטלפון:\n  1. פתח את ניווט והזן את ה-PIN.\n  2. בחר "שחרר מכשיר" (הסרת הגנה).\n  3. חזור לכאן ולחץ שוב "התחל" כדי להסיר.\n\nלפתוח את ניווט בטלפון עכשיו?'
-    rm_confirm  = 'ניווט כבר אינו Device Owner. להסיר אותו מהטלפון עכשיו?'
-    rm_ok       = 'ניווט הוסר.'
-    rm_fail     = 'ההסרה נכשלה. אם הטלפון מדווח שהאפליקציה מוגנת במדיניות מכשיר, ניווט עדיין Device Owner: שחרר אותו בתוך האפליקציה עם ה-PIN קודם. הפרטים ביומן.'
+    rm_not_inst = 'מיקוד אינו מותקן בטלפון הזה. אין מה להסיר.'
+    rm_still_owner = 'מיקוד עדיין Device Owner ולכן אי אפשר להסיר אותו מהמחשב.\n\nזה בכוונה: את ההגנה אפשר להסיר רק עם קוד ה-PIN שלך, מתוך האפליקציה.\n\nבטלפון:\n  1. פתח את מיקוד והזן את ה-PIN.\n  2. בחר "שחרר מכשיר" (הסרת הגנה).\n  3. חזור לכאן ולחץ שוב "התחל" כדי להסיר.\n\nלפתוח את מיקוד בטלפון עכשיו?'
+    rm_confirm  = 'מיקוד כבר אינו Device Owner. להסיר אותו מהטלפון עכשיו?'
+    rm_ok       = 'מיקוד הוסר.'
+    rm_fail     = 'ההסרה נכשלה. אם הטלפון מדווח שהאפליקציה מוגנת במדיניות מכשיר, מיקוד עדיין Device Owner: שחרר אותו בתוך האפליקציה עם ה-PIN קודם. הפרטים ביומן.'
     rm_cancel   = 'בוטל. שום דבר לא הוסר.'
     err_unexpected = 'שגיאה לא צפויה. הפרטים נשמרו בקובץ היומן:\n{0}'
     err_adb_dead = 'ADB לא הגיב. נתק וחבר מחדש את הטלפון ולחץ רענן.'
@@ -412,7 +412,7 @@ $T['he'] = @{
     dr_info     = 'מגלה מה חוסם Device Owner (חשבונות, משתמשים נוספים) ומתקן בבטחה. שום דבר לא נמחק בלי אישור שלך.'
     dr_scan     = 'סרוק חשבונות ומשתמשים'
     dr_pause    = 'השהה זמנית שירותי חשבונות'
-    dr_restore  = 'שחזר כל מה שניווט השהה'
+    dr_restore  = 'שחזר כל מה שמיקוד השהה'
     dr_settings = 'פתח בטלפון הגדרות > חשבונות'
     wl_title    = 'ADB אלחוטי'
     wl_help     = 'אנדרואיד 11 ומעלה, הטלפון והמחשב באותה רשת Wi-Fi.\n1. בטלפון: הגדרות > אפשרויות מפתח > ניפוי באגים אלחוטי > הפעל.\n2. לחץ "התאמת מכשיר עם קוד התאמה": יוצגו כתובת כמו 192.168.1.20:37123 וקוד בן 6 ספרות. הקלד את שניהם למטה ולחץ "התאם".\n3. חזור למסך הראשי של ניפוי באגים אלחוטי, רשום את "כתובת IP ויציאה" (יציאה אחרת) ולחץ "התחבר".'
@@ -423,10 +423,10 @@ $T['he'] = @{
     wl_conn_b   = 'התחבר'
     wl_restart_b = 'הפעל מחדש את שרת ADB'
     dg_title    = 'אבחון'
-    dg_info     = 'מציג פרטי טלפון ואת מצב ניווט. הדוח המיוצא מוסתר (בלי מיילים, מספר סידורי מקוצר) ובטוח לפרסום בפורום.'
+    dg_info     = 'מציג פרטי טלפון ואת מצב מיקוד. הדוח המיוצא מוסתר (בלי מיילים, מספר סידורי מקוצר) ובטוח לפרסום בפורום.'
     dg_run      = 'הרץ אבחון'
     dg_export   = 'ייצא דוח'
-    dg_regrant  = 'הענק מחדש הרשאות לניווט'
+    dg_regrant  = 'הענק מחדש הרשאות למיקוד'
     ct_title    = 'גיבוי אנשי קשר'
     ct_info     = 'שומר את אנשי הקשר מהטלפון למחשב כקובצי .vcf (vCard 3.0) ו-.csv. אנשי הקשר לא מופיעים ביומן. הודעות SMS לא מגובות.'
     ct_folder_l = 'תיקייה:'
@@ -434,10 +434,10 @@ $T['he'] = @{
     ct_run      = 'גבה עכשיו'
     acct_scan_fmt = 'חשבונות בטלפון ({0}):\n{1}\n\nמשתמשים / פרופילים נוספים ({2}):\n{3}\n\nכדי להסיר חשבון: בטלפון הגדרות > חשבונות > בחר אותו > הסר.'
     acct_scan_none = '  (אין)'
-    pause_q     = 'להשהות לכמה שניות את שירותי גוגל / סמסונג / חשבונות אחרים?\n\nכן = להשהות ולהגדיר Device Owner עכשיו (ניווט חייב להיות מותקן).\nלא = רק להשהות, כדי שתוכל להוסיף או להסיר חשבונות; ואז לשחזר.\nביטול = לא לעשות כלום.\n\nוואטסאפ, חשבון שיאומי וחבילות מערכת קריטיות אף פעם לא נפגעים. החשבונות שלך לא נמחקים.'
+    pause_q     = 'להשהות לכמה שניות את שירותי גוגל / סמסונג / חשבונות אחרים?\n\nכן = להשהות ולהגדיר Device Owner עכשיו (מיקוד חייב להיות מותקן).\nלא = רק להשהות, כדי שתוכל להוסיף או להסיר חשבונות; ואז לשחזר.\nביטול = לא לעשות כלום.\n\nוואטסאפ, חשבון שיאומי וחבילות מערכת קריטיות אף פעם לא נפגעים. החשבונות שלך לא נמחקים.'
     pause_hold  = 'שירותי החשבונות מושהים כעת. בצע בטלפון מה שצריך, ואז לחץ אישור כאן כדי לשחזר אותם.'
-    restore_none = 'אין מה לשחזר: אף חבילה שניווט השהה אינה מושבתת.'
-    restore_ok  = 'שוחזרו {0} חבילות שניווט השהה.'
+    restore_none = 'אין מה לשחזר: אף חבילה שמיקוד השהה אינה מושבתת.'
+    restore_ok  = 'שוחזרו {0} חבילות שמיקוד השהה.'
     settings_ok = 'ההגדרות נפתחו בטלפון.'
     settings_fail = 'לא ניתן לפתוח את ההגדרות בטלפון. בטל את נעילת המסך ולחץ נסה שוב.'
     wl_bad_pair = 'הזן כתובת התאמה בפורמט ip:port (למשל 192.168.1.20:37123) ואת הקוד בן 6 הספרות שמוצג בטלפון.'
@@ -1344,7 +1344,7 @@ function Op-Remove {
 #  TOOLS: Account Doctor / Wireless ADB / Diagnostics / Contacts backup
 # ============================================================================
 function Get-DefaultBackupDir {
-    return (Join-Path ([Environment]::GetFolderPath('MyDocuments')) ('Nivut-Backup\' + (Get-Date -Format 'yyyy-MM-dd')))
+    return (Join-Path ([Environment]::GetFolderPath('MyDocuments')) ('Mikud-Backup\' + (Get-Date -Format 'yyyy-MM-dd')))
 }
 
 function Start-AdbServer {
@@ -1479,7 +1479,7 @@ function Op-Diag([bool]$Export) {
     Ensure-Adb
     $info = Do-Preflight
     $rep = New-Object System.Collections.ArrayList
-    [void]$rep.Add('Nivut Installer ' + $Cfg.Version + ' - diagnostics ' + (Get-Date -Format 's'))
+    [void]$rep.Add('Mikud Installer ' + $Cfg.Version + ' - diagnostics ' + (Get-Date -Format 's'))
     [void]$rep.Add('Manufacturer: ' + $info.Manufacturer)
     [void]$rep.Add('Model: ' + $info.Model)
     [void]$rep.Add('Android: ' + $info.Release + ' (SDK ' + $info.Sdk + ')')
@@ -1496,9 +1496,9 @@ function Op-Diag([bool]$Export) {
     $uc = ([regex]::Matches($ul, 'UserInfo\{(\d+):([^:}]*):')).Count
     [void]$rep.Add('Users: ' + $uc)
     $inst = Test-Installed
-    [void]$rep.Add('Nivut installed: ' + $inst)
-    if ($inst) { [void]$rep.Add('Nivut version: ' + (Get-PkgVersion)) }
-    [void]$rep.Add('Nivut is Device Owner: ' + (@($own | Where-Object { $_.Pkg -eq $Cfg.Pkg }).Count -gt 0))
+    [void]$rep.Add('Mikud installed: ' + $inst)
+    if ($inst) { [void]$rep.Add('Mikud version: ' + (Get-PkgVersion)) }
+    [void]$rep.Add('Mikud is Device Owner: ' + (@($own | Where-Object { $_.Pkg -eq $Cfg.Pkg }).Count -gt 0))
     [void]$rep.Add('Accessibility bound: ' + (Test-A11yBound))
     foreach ($l in $rep) { Write-Log $l 'ok' }
     if ($Export) {
@@ -1614,7 +1614,7 @@ function Invoke-Op([string]$Op) {
     $ok = $false
     $Shared.Retry = $false
     if (-not $Shared.Params) { $Shared.Params = @{} }
-    if ($Op -notin @('refresh', 'init')) { Write-Log ('Nivut Installer ' + $Cfg.Version + ' | op=' + $Op + ' | Windows ' + [Environment]::OSVersion.Version + ' | PowerShell ' + $PSVersionTable.PSVersion) 'info' }
+    if ($Op -notin @('refresh', 'init')) { Write-Log ('Mikud Installer ' + $Cfg.Version + ' | op=' + $Op + ' | Windows ' + [Environment]::OSVersion.Version + ' | PowerShell ' + $PSVersionTable.PSVersion) 'info' }
     try {
         switch ($Op) {
             'init'    { $ok = Op-Refresh $true }
@@ -1668,7 +1668,7 @@ if ($Shared.Headless) {
     $Shared.Params = @{ Pair = $env:NIVUT_PAIR; Code = $env:NIVUT_CODE; Conn = $env:NIVUT_CONN; BackupDir = $env:NIVUT_BACKUPDIR }
     if ($env:NIVUT_REBOOT_WAIT) { $Cfg.RebootWait = [int]$env:NIVUT_REBOOT_WAIT }
     $op = $env:NIVUT_OP; if (-not $op) { $op = 'install' }
-    Write-Host ("Nivut installer headless test, op=$op, log=" + $Shared.LogFile)
+    Write-Host ("Mikud installer headless test, op=$op, log=" + $Shared.LogFile)
     Invoke-Op $op
     exit 0
 }
@@ -2007,7 +2007,7 @@ function Show-Tool([string]$kind) {
             [void](Add-ToolLabel $f (S 'ct_folder_l') 15 72 70 20)
             $Script:CtDir = New-Ctl Windows.Forms.TextBox 90 69 310 24 $f; $Script:CtDir.RightToLeft = 'No'; $Script:CtDir.Text = Get-DefaultBackupDir
             $bb = Add-ToolBtn $f (S 'ct_choose') 410 66 95 ''
-            $bb.Add_Click({ $d = New-Object Windows.Forms.FolderBrowserDialog; $d.SelectedPath = $Script:CtDir.Text; if ($d.ShowDialog($form) -eq 'OK') { $Script:CtDir.Text = (Join-Path $d.SelectedPath ('Nivut-Backup\' + (Get-Date -Format 'yyyy-MM-dd'))) } })
+            $bb.Add_Click({ $d = New-Object Windows.Forms.FolderBrowserDialog; $d.SelectedPath = $Script:CtDir.Text; if ($d.ShowDialog($form) -eq 'OK') { $Script:CtDir.Text = (Join-Path $d.SelectedPath ('Mikud-Backup\' + (Get-Date -Format 'yyyy-MM-dd'))) } })
             $br = Add-ToolBtn $f (S 'ct_run') 15 120 490 ''
             $br.Add_Click({ Start-Op 'contacts' $false @{ BackupDir = $Script:CtDir.Text.Trim() } })
         }
@@ -2061,8 +2061,8 @@ $form.Add_Shown({
     if ($a) { $Shared.Adb = $a; $txtAdb.Text = $a }
     $t = Join-Path $Cfg.ScriptDir $Cfg.ApkName
     if (Test-Path -LiteralPath $t) { $txtApk.Text = $t; Update-Sha }
-    Write-Log ('Nivut Installer ' + $Cfg.Version) 'info'
-    Add-LogLine ('Nivut Installer ' + $Cfg.Version + '  -  ' + (Mask-Text (S 'log_saved' $Shared.LogFile))) 'info'
+    Write-Log ('Mikud Installer ' + $Cfg.Version) 'info'
+    Add-LogLine ('Mikud Installer ' + $Cfg.Version + '  -  ' + (Mask-Text (S 'log_saved' $Shared.LogFile))) 'info'
     $timer.Start()
     Start-Op 'init' $true
 })
@@ -2088,5 +2088,5 @@ try {
     [void]$form.ShowDialog()
 } catch {
     try { [IO.File]::AppendAllText($Shared.LogFile, ('FATAL: ' + $_.Exception.ToString()), [Text.Encoding]::UTF8) } catch { }
-    [void][Windows.Forms.MessageBox]::Show(('Nivut Installer error. Log: ' + $Shared.LogFile), 'Nivut', 'OK', 'Error')
+    [void][Windows.Forms.MessageBox]::Show(('Mikud Installer error. Log: ' + $Shared.LogFile), 'Mikud', 'OK', 'Error')
 }

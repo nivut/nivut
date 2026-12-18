@@ -7,8 +7,8 @@
   var META = {
     he: {
       dir: "rtl",
-      title: "ניווט – שימוש עם כיוון | אפליקציית סינון ונעילה חינמית לאנדרואיד",
-      desc: "ניווט: אפליקציה חינמית לסינון ונעילת טלפון אנדרואיד. עובדת בלי אינטרנט, בלי חשבון ובלי שרת.",
+      title: "מיקוד – שימוש עם כיוון | אפליקציית סינון ונעילה חינמית לאנדרואיד",
+      desc: "מיקוד: אפליקציה חינמית לסינון ונעילת טלפון אנדרואיד. עובדת בלי אינטרנט, בלי חשבון ובלי שרת.",
       toggle: "English",
       toggleLabel: "Switch to English",
       copy: "העתקה",
@@ -16,8 +16,8 @@
     },
     en: {
       dir: "ltr",
-      title: "Nivut – Use with direction | Free filtering and lock app for Android",
-      desc: "Nivut: a free app that filters and locks an Android phone. Works offline, with no account and no server.",
+      title: "Mikud – Use with direction | Free filtering and lock app for Android",
+      desc: "Mikud: a free app that filters and locks an Android phone. Works offline, with no account and no server.",
       toggle: "עברית",
       toggleLabel: "החלפה לעברית",
       copy: "Copy",
