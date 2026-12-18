@@ -2448,7 +2448,7 @@ class NivutAccessibilityService : AccessibilityService() {
         "אפשטעלן", "דעאקטיקירן", "אומאינסטאלירן"
     )
 
-    private val nivutSettingsMarkers = listOf("nivut", "ניווט", NIVUT_PKG)
+    private val nivutSettingsMarkers = listOf("nivut", "ניווט", "מיקוד", NIVUT_PKG)
 
     private class SettingsScanResult {
         var inNivut = false
@@ -2543,7 +2543,7 @@ class NivutAccessibilityService : AccessibilityService() {
     private fun matchesOwnLabelFolded(folded: String): Boolean {
         if (folded.isEmpty()) return false
         if (accOwnLabelFolded.isNotEmpty() && containsWholeWord(folded, accOwnLabelFolded)) return true
-        return containsWholeWord(folded, "nivut") || containsWholeWord(folded, "ניווט")
+        return containsWholeWord(folded, "nivut") || containsWholeWord(folded, "ניווט") || containsWholeWord(folded, "מיקוד")
     }
 
     /**

@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ניווט</string>
-    <string name="app_label_admin">ניווט – מנהל מכשיר</string>
-    <string name="device_admin_description">מחיל את מדיניות ההגבלות של ניווט ומגן עליה מפני שינוי או הסרה.</string>
-    <string name="accessibility_description">מאפשר לניווט לשמור על הגדרות האבטחה שלו ולמנוע עקיפה או הסרה לא מורשית של האפליקציה.</string>
+    <string name="app_name">מיקוד</string>
+    <string name="app_label_admin">מיקוד – מנהל מכשיר</string>
+    <string name="device_admin_description">מחיל את מדיניות ההגבלות של מיקוד ומגן עליה מפני שינוי או הסרה.</string>
+    <string name="accessibility_description">מאפשר למיקוד לשמור על הגדרות האבטחה שלו ולמנוע עקיפה או הסרה לא מורשית של האפליקציה.</string>
     <string name="knox_license_key" translatable="false">YOUR_KPE_STANDARD_LICENSE_HERE</string>
 
     <!-- Profile 1 / Profile 2, setup period, internet list and PIN -->
-    <string name="profile_channel_name">פרופיל ניווט</string>
+    <string name="profile_channel_name">פרופיל מיקוד</string>
     <string name="profile_channel_desc">עדכונים על תקופת ההסתגלות ועל הפרופיל שהוחל.</string>
-    <string name="grace_remind_title">בחרו את הפרופיל שלכם בניווט</string>
-    <string name="grace_remind_text">תקופת ההסתגלות מסתיימת בעוד %1$s. פתחו את ניווט ובחרו, עם קוד PIN, בפרופיל 1 (ללא אינטרנט) או בפרופיל 2 (אינטרנט לאפליקציות נבחרות). אם לא תבחרו, יוחל פרופיל 1.</string>
+    <string name="grace_remind_title">בחרו את הפרופיל שלכם במיקוד</string>
+    <string name="grace_remind_text">תקופת ההסתגלות מסתיימת בעוד %1$s. פתחו את מיקוד ובחרו, עם קוד PIN, בפרופיל 1 (ללא אינטרנט) או בפרופיל 2 (אינטרנט לאפליקציות נבחרות). אם לא תבחרו, יוחל פרופיל 1.</string>
     <string name="grace_ended_title">תקופת ההסתגלות הסתיימה</string>
     <string name="grace_ended_chosen_text">הוחל הפרופיל שבחרתם: %1$s.</string>
-    <string name="grace_ended_fallback_text">לא נבחר פרופיל, ולכן הוחל פרופיל 1 (ללא אינטרנט). אפשר לשנות זאת בניווט עם קוד PIN.</string>
+    <string name="grace_ended_fallback_text">לא נבחר פרופיל, ולכן הוחל פרופיל 1 (ללא אינטרנט). אפשר לשנות זאת במיקוד עם קוד PIN.</string>
     <string name="profiles_card_title">פרופיל הטלפון</string>
     <string name="profiles_card_subtitle">דפדפני אינטרנט חסומים תמיד, בכל הפרופילים וגם בתקופת ההסתגלות.</string>
     <string name="profiles_applied">✓ הוחל</string>
@@ -58,22 +58,22 @@
     <string name="profile_1_warning">אפליקציות שזקוקות לאינטרנט יפסיקו לעבוד. בפרופיל הזה אי אפשר להתחבר עם חשבון Google. הנקודה החמה (Hotspot) חסומה.</string>
     <string name="profile_2_label">פרופיל 2 – אינטרנט לאפליקציות נבחרות</string>
     <string name="profile_2_summary">כמו פרופיל 1, אבל ל-Gmail, ל-Waze ולאפליקציות שתוסיפו (עם קוד PIN) יש אינטרנט. אפשר להוסיף חשבון Google ולסנכרן את Gmail. דפדפנים חסומים תמיד.</string>
-    <string name="profile_2_warning">האפליקציות ברשימה יוצאות לאינטרנט ללא סינון DNS; מה שמונע מהן לגלוש הוא שירות הנגישות (חסימת דפדפנים פנימיים). השאירו את שירות הנגישות של ניווט פעיל. האפשרות \"ניהול חשבון Google\" חסומה במכשיר (אפשר לנהל אותו מהמחשב).</string>
+    <string name="profile_2_warning">האפליקציות ברשימה יוצאות לאינטרנט ללא סינון DNS; מה שמונע מהן לגלוש הוא שירות הנגישות (חסימת דפדפנים פנימיים). השאירו את שירות הנגישות של מיקוד פעיל. האפשרות \"ניהול חשבון Google\" חסומה במכשיר (אפשר לנהל אותו מהמחשב).</string>
     <string name="profile_grace_label">תקופת הסתגלות (3 ימים)</string>
     <string name="profile_grace_summary">אינטרנט פתוח עם סינון, להתקנה ולהגדרה של אפליקציות. דפדפנים חסומים תמיד. בסיומה יוחל הפרופיל שנבחר (או פרופיל 1).</string>
-    <string name="profile_default_name">פרופיל ניווט</string>
+    <string name="profile_default_name">פרופיל מיקוד</string>
     <string name="duration_days_hours">%1$d ימים ו-%2$d שעות</string>
     <string name="duration_hours_minutes">%1$d שעות ו-%2$d דקות</string>
     <string name="duration_minutes">%1$d דקות</string>
 
     <!-- Receivers and toasts -->
-    <string name="admin_enabled_toast">ניווט: מנהל המכשיר הופעל</string>
-    <string name="admin_disabled_toast">ניווט: מנהל המכשיר כובה</string>
-    <string name="admin_disable_requested">אי אפשר לכבות את הניהול של ניווט מכאן.</string>
-    <string name="provision_base_toast">ניווט הותקן עם הגנה בסיסית. אפשר להחיל פרופיל מתוך האפליקציה.</string>
-    <string name="provision_profile_failed_toast">ניווט: לא ניתן היה להחיל את הפרופיל \"%1$s\". אפשר להחיל אותו מתוך האפליקציה.</string>
-    <string name="provision_profile_pending_toast">ניווט הוגדר. הוסיפו חשבון Google ושפה, ואז השלימו את ההגדרה בתוך האפליקציה.</string>
-    <string name="provision_profile_done_toast">ניווט הוגדר עם הפרופיל \"%1$s\".</string>
+    <string name="admin_enabled_toast">מיקוד: מנהל המכשיר הופעל</string>
+    <string name="admin_disabled_toast">מיקוד: מנהל המכשיר כובה</string>
+    <string name="admin_disable_requested">אי אפשר לכבות את הניהול של מיקוד מכאן.</string>
+    <string name="provision_base_toast">מיקוד הותקן עם הגנה בסיסית. אפשר להחיל פרופיל מתוך האפליקציה.</string>
+    <string name="provision_profile_failed_toast">מיקוד: לא ניתן היה להחיל את הפרופיל \"%1$s\". אפשר להחיל אותו מתוך האפליקציה.</string>
+    <string name="provision_profile_pending_toast">מיקוד הוגדר. הוסיפו חשבון Google ושפה, ואז השלימו את ההגדרה בתוך האפליקציה.</string>
+    <string name="provision_profile_done_toast">מיקוד הוגדר עם הפרופיל \"%1$s\".</string>
     <string name="toast_uninstall_ok">האפליקציה הוסרה בהצלחה</string>
     <string name="toast_uninstall_failed">הסרת האפליקציה נכשלה</string>
     <string name="toast_install_ok">ההתקנה הושלמה בהצלחה</string>
@@ -84,32 +84,34 @@
 
     <!-- Services: Watchdog, VPN, watermark, release check -->
     <string name="nag_channel_name">הגנת נגישות</string>
-    <string name="nag_channel_desc">מתריע כששירות הנגישות של ניווט כבוי</string>
+    <string name="nag_channel_desc">מתריע כששירות הנגישות של מיקוד כבוי</string>
     <string name="nag_title">⚠️ ההגנה כבויה</string>
-    <string name="nag_text">שירות הנגישות של ניווט כבוי. %1$s</string>
-    <string name="nag_big_text">סינון התוכן אינו פעיל כי שירות הנגישות של ניווט כובה. המכשיר יישאר מוגבל עד שהשירות יופעל מחדש.\n\n%1$s</string>
+    <string name="nag_text">שירות הנגישות של מיקוד כבוי. %1$s</string>
+    <string name="nag_big_text">סינון התוכן אינו פעיל כי שירות הנגישות של מיקוד כובה. המכשיר יישאר מוגבל עד שהשירות יופעל מחדש.\n\n%1$s</string>
     <string name="nag_count">התראה מספר %1$d.</string>
     <plurals name="nag_off_minutes">
         <item quantity="one">כבוי כבר דקה.</item>
         <item quantity="two">כבוי כבר שתי דקות.</item>
         <item quantity="other">כבוי כבר %1$d דקות.</item>
     </plurals>
-    <string name="wd_channel_name">שירותי אבטחה של ניווט</string>
-    <string name="wd_channel_desc">שומר על מדיניות ניווט פעילה</string>
-    <string name="wd_notif_title">ניווט – הגנת מערכת</string>
+    <string name="wd_channel_name">שירותי אבטחה של מיקוד</string>
+    <string name="wd_channel_desc">שומר על מדיניות מיקוד פעילה</string>
+    <string name="wd_notif_title">מיקוד – הגנת מערכת</string>
     <string name="wd_notif_text">שירות האבטחה פעיל.</string>
     <string name="vpn_channel_name">שירות סינון DNS</string>
-    <string name="vpn_channel_desc">סינון DNS של ניווט</string>
-    <string name="vpn_notif_title">ניווט – סינון תוכן</string>
+    <string name="vpn_channel_desc">סינון DNS של מיקוד</string>
+    <string name="vpn_notif_title">מיקוד – סינון תוכן</string>
     <string name="vpn_notif_text">מסנן חיבורי אינטרנט.</string>
-    <string name="vpn_session_name">ניווט – סינון</string>
+    <string name="vpn_session_name">מיקוד – סינון</string>
     <string name="watermark_channel_name">חותם הגנה</string>
     <string name="watermark_channel_desc">משאיר את חותם ההגנה של המכשיר גלוי</string>
-    <string name="watermark_notif_title">הגנת ניווט</string>
+    <string name="watermark_notif_title">הגנת מיקוד</string>
     <string name="watermark_notif_text">המכשיר מוגן</string>
-    <string name="release_channel_name">גרסאות חדשות של ניווט</string>
-    <string name="release_notif_title">ניווט %1$s זמינה</string>
-    <string name="release_notif_text">יש גרסה חדשה של ניווט (%1$s). הקישו כדי לראות את דף הגרסה.</string>
+    <string name="watermark_protected">מוגן</string>
+    <string name="watermark_unprotected">ללא הגנה</string>
+    <string name="release_channel_name">גרסאות חדשות של מיקוד</string>
+    <string name="release_notif_title">מיקוד %1$s זמינה</string>
+    <string name="release_notif_text">יש גרסה חדשה של מיקוד (%1$s). הקישו כדי לראות את דף הגרסה.</string>
 
     <!-- Android Auto helper components -->
     <string name="aa_app_google_name">אפליקציית Google</string>
@@ -150,7 +152,7 @@
     <string name="upd_stage_queued">Google Play מכינה את ההורדה…</string>
     <string name="upd_stage_downloading">מוריד עדכון…</string>
     <string name="upd_stage_installing">מתקין…</string>
-    <string name="upd_stage_hosted_downloading">מוריד מחנות ניווט…</string>
+    <string name="upd_stage_hosted_downloading">מוריד מחנות מיקוד…</string>
     <string name="upd_stage_hosted_verifying">מאמת את העותק מהחנות…</string>
     <string name="upd_stage_hosted_installing">מתקין ברקע…</string>
     <string name="upd_stage_finishing">מסיים ומאבטח את המכשיר…</string>
@@ -159,15 +161,15 @@
     <string name="upd_channel_desc">התקדמות העדכונים וההתקנות של אפליקציות</string>
     <string name="upd_label_default">האפליקציה</string>
     <string name="upd_installer_unknown">לא ידוע (APK בודד, ADB או מותקן מראש)</string>
-    <string name="upd_installer_nivut_store">חנות ניווט</string>
+    <string name="upd_installer_nivut_store">חנות מיקוד</string>
     <string name="upd_err_no_pkg">לא צוינה אפליקציה.</string>
-    <string name="upd_err_nivut_suspended">ניווט מושעה: Google Play פנויה, אפשר לעדכן את האפליקציה ישירות.</string>
+    <string name="upd_err_nivut_suspended">מיקוד מושעה: Google Play פנויה, אפשר לעדכן את האפליקציה ישירות.</string>
     <string name="upd_err_update_running_same">כבר מתבצע עדכון של האפליקציה הזו.</string>
     <string name="upd_err_install_running_same">כבר מתבצעת התקנה של האפליקציה הזו.</string>
     <string name="upd_err_update_running_other">כבר מתבצע עדכון (%1$s). המתינו לסיומו או בטלו אותו.</string>
     <string name="upd_err_install_running_other">כבר מתבצעת התקנה (%1$s). המתינו לסיומה או בטלו אותה.</string>
     <string name="upd_err_other_install">מתבצעת במכשיר התקנה אחרת. המתינו לסיומה.</string>
-    <string name="upd_err_a11y_off">שירות הנגישות של ניווט אינו פעיל. בלעדיו העדכון היה משאיר את Google Play פתוחה ללא הגנה.</string>
+    <string name="upd_err_a11y_off">שירות הנגישות של מיקוד אינו פעיל. בלעדיו העדכון היה משאיר את Google Play פתוחה ללא הגנה.</string>
     <string name="upd_err_already_installed">האפליקציה %1$s כבר מותקנת במכשיר.</string>
     <string name="upd_err_not_offered">האפליקציה %1$s אינה זמינה בחנות של המכשיר.</string>
     <string name="upd_err_not_installed">האפליקציה %1$s אינה מותקנת במכשיר.</string>
@@ -176,7 +178,7 @@
     <string name="upd_err_play_disabled">Google Play מושבתת במכשיר. הפעילו אותה לפני העדכון.</string>
     <string name="upd_err_flow_closed">תהליך העדכון כבר נסגר.</string>
     <string name="upd_err_cannot_open_play">לא ניתן לפתוח את Google Play במכשיר הזה.</string>
-    <string name="upd_err_interrupted">העדכון של %1$s הופסק כי ניווט הופעל מחדש. נסו שוב.</string>
+    <string name="upd_err_interrupted">העדכון של %1$s הופסק כי מיקוד הופעל מחדש. נסו שוב.</string>
     <string name="upd_result_install_up_to_date">%1$s כבר הותקנה.</string>
     <string name="upd_result_install_done">✓ %1$s הותקנה.</string>
     <string name="upd_result_install_cancelled">ההתקנה בוטלה.</string>
@@ -214,7 +216,7 @@
     <string name="upd_step_session_failed">הפעלת התקנה ב-Google Play הסתיימה בכישלון (ייתכן שהיא ביניים; ממשיכים לעקוב).</string>
     <string name="upd_step_cancel_too_late">התבקש ביטול, אבל ההתקנה כבר בידי המערכת ואי אפשר לעצור אותה: נותנים לה להסתיים.</string>
     <string name="upd_step_cancelled_by_user">בוטל על ידי המשתמש.</string>
-    <string name="upd_step_orphan_installed">ניווט הופעל מחדש באמצע התהליך, אבל הגרסה החדשה כבר הותקנה.</string>
+    <string name="upd_step_orphan_installed">מיקוד הופעל מחדש באמצע התהליך, אבל הגרסה החדשה כבר הותקנה.</string>
     <string name="upd_step_done_installed_ver">הושלם: הותקנה (גרסה %1$s).</string>
     <string name="upd_step_done_installed">הושלם: הותקנה.</string>
     <string name="upd_step_done_updated_ver">הושלם: עודכנה לגרסה %1$s.</string>
@@ -226,18 +228,18 @@
     <string name="upd_step_ended_no_update">הסתיים בלי לעדכן (%1$s)%2$s</string>
 
     <!-- Accessibility service: toasts and Play update automation -->
-    <string name="toast_webview_blocked">הדפדפן המובנה נחסם על ידי ניווט</string>
-    <string name="toast_google_account_restricted">🚫 הגדרות חשבון Google מוגבלות על ידי ניווט</string>
-    <string name="toast_photo_picker_blocked">🚫 בחירת תמונה נחסמה על ידי ניווט</string>
-    <string name="toast_captive_closed">🚫 חלון הרשת נסגר על ידי ניווט: %1$s</string>
+    <string name="toast_webview_blocked">הדפדפן המובנה נחסם על ידי מיקוד</string>
+    <string name="toast_google_account_restricted">🚫 הגדרות חשבון Google מוגבלות על ידי מיקוד</string>
+    <string name="toast_photo_picker_blocked">🚫 בחירת תמונה נחסמה על ידי מיקוד</string>
+    <string name="toast_captive_closed">🚫 חלון הרשת נסגר על ידי מיקוד: %1$s</string>
     <string name="captive_reason_connected">הרשת כבר מחוברת</string>
     <string name="captive_reason_unused">החלון נשאר פתוח בלי שימוש</string>
     <string name="captive_reason_timeout">הזמן להתחברות לרשת נגמר</string>
-    <string name="toast_action_denied">הפעולה נדחתה בגלל מדיניות האבטחה של ניווט</string>
+    <string name="toast_action_denied">הפעולה נדחתה בגלל מדיניות האבטחה של מיקוד</string>
     <string name="wa_type_channel">ערוץ</string>
     <string name="wa_type_status">סטטוס</string>
-    <string name="toast_whatsapp_blocked">%1$s נחסם על ידי ניווט</string>
-    <string name="toast_gemini_blocked">🚫 Gemini בהודעות Google הוגבל על ידי ניווט</string>
+    <string name="toast_whatsapp_blocked">%1$s נחסם על ידי מיקוד</string>
+    <string name="toast_gemini_blocked">🚫 Gemini בהודעות Google הוגבל על ידי מיקוד</string>
     <string name="upd_block_hidden">מוסתרת</string>
     <string name="upd_block_suspended">מושהית</string>
     <string name="upd_block_kiosk">חסומה על ידי מצב קיוסק</string>
@@ -247,7 +249,7 @@
     <string name="upd_play_state">Google Play %1$s</string>
     <string name="upd_step_play_not_visible">Google Play לא מופיעה; בחזית נמצא: %1$s.</string>
     <string name="upd_absence_front">בחזית היה: %1$s</string>
-    <string name="upd_front_nivut">מסך של ניווט</string>
+    <string name="upd_front_nivut">מסך של מיקוד</string>
     <string name="upd_front_system_dialog">חלון מערכת (אולי «Google Play הפסיקה לפעול»)</string>
     <string name="upd_front_home">מסך הבית</string>
     <string name="upd_err_play_not_opened">Google Play לא נפתחה במכשיר הזה.</string>
@@ -271,8 +273,8 @@
     <string name="upd_step_locked">הטלפון נעול: ממתין שישחררו את הנעילה כדי להמשיך עם Google Play (המסך לא מכוסה, כדי שאפשר יהיה לשחרר אותו).</string>
     <string name="upd_notif_installing">מתקין את %1$s</string>
     <string name="upd_notif_updating">מעדכן את %1$s</string>
-    <string name="upd_notif_unlock_install">בטלו את נעילת המסך כדי שניווט יסיים להתקין את %1$s.</string>
-    <string name="upd_notif_unlock_update">בטלו את נעילת המסך כדי שניווט יסיים לעדכן את %1$s.</string>
+    <string name="upd_notif_unlock_install">בטלו את נעילת המסך כדי שמיקוד יסיים להתקין את %1$s.</string>
+    <string name="upd_notif_unlock_update">בטלו את נעילת המסך כדי שמיקוד יסיים לעדכן את %1$s.</string>
     <string name="upd_step_unlocked">הנעילה שוחררה אחרי %1$d שניות: ממשיך עם Google Play.</string>
     <string name="upd_err_play_not_opened_why">Google Play לא נפתחה במכשיר הזה. (%1$s)</string>
     <string name="upd_step_wait_network">Google Play מציגה «%1$s». אם זה נמשך עוד כמה שניות, אסיים ואודיע.</string>
@@ -299,13 +301,13 @@
     <!-- Wireless debugging provisioning -->
     <string name="adb_chan_name">צימוד ניפוי באגים אלחוטי</string>
     <string name="adb_chan_desc">התראה אינטראקטיבית להזנת קוד הצימוד בן 6 הספרות בלי לצאת מההגדרות.</string>
-    <string name="adb_title_pairing">ניווט · מבצע צימוד…</string>
-    <string name="adb_title_connecting">ניווט · מתחבר…</string>
-    <string name="adb_title_searching">ניווט · מחפש את חלון הצימוד…</string>
-    <string name="adb_title_enter_code">ניווט · הזינו את הקוד (%1$s)</string>
-    <string name="adb_title_activating">ניווט · מפעיל הרשאת ניהול…</string>
-    <string name="adb_title_granting">ניווט · מעניק הרשאות…</string>
-    <string name="adb_title_default">ניווט · הגדרה דרך ניפוי באגים אלחוטי</string>
+    <string name="adb_title_pairing">מיקוד · מבצע צימוד…</string>
+    <string name="adb_title_connecting">מיקוד · מתחבר…</string>
+    <string name="adb_title_searching">מיקוד · מחפש את חלון הצימוד…</string>
+    <string name="adb_title_enter_code">מיקוד · הזינו את הקוד (%1$s)</string>
+    <string name="adb_title_activating">מיקוד · מפעיל הרשאת ניהול…</string>
+    <string name="adb_title_granting">מיקוד · מעניק הרשאות…</string>
+    <string name="adb_title_default">מיקוד · הגדרה דרך ניפוי באגים אלחוטי</string>
     <string name="adb_body_processing_code">מעבד את קוד הצימוד…</string>
     <string name="adb_body_connecting">מתחבר לערוץ הניפוי האלחוטי…</string>
     <string name="adb_instructions">1. פתחו הגדרות ← אפשרויות מפתחים ← ניפוי באגים אלחוטי.\n2. הפעילו את «ניפוי באגים אלחוטי» (אם הוא כבוי).\n3. הקישו «צימוד מכשיר עם קוד צימוד».\n4. כתבו כאן, בהתראה הזו, את הקוד בן 6 הספרות שמופיע בחלון.\nאל תעברו לאפליקציה אחרת באמצע: החלון עם הקוד ייסגר.</string>
@@ -323,11 +325,11 @@
     <string name="adb_err_no_connect_port_detail">ודאו ש«ניפוי באגים אלחוטי» נשאר מופעל אחרי הצימוד.</string>
     <string name="adb_status_activating">מפעיל את הרשאת הניהול דרך חיבור אלחוטי (פורט %1$d)…</string>
     <string name="adb_status_granting">מעניק הרשאות מתקדמות דרך חיבור אלחוטי…</string>
-    <string name="adb_done_activated_title">ניווט הופעל בלי מחשב!</string>
+    <string name="adb_done_activated_title">מיקוד הופעל בלי מחשב!</string>
     <string name="adb_done_activated_detail">הרשאת הניהול פעילה (%1$s).</string>
     <string name="adb_done_granted_title">ההרשאות המתקדמות ניתנו!</string>
     <string name="adb_done_granted_detail">ההרשאות הנדרשות מוכנות. ניפוי הבאגים נסגר.</string>
-    <string name="adb_tap_to_return">הקישו כדי לחזור לניווט.</string>
+    <string name="adb_tap_to_return">הקישו כדי לחזור למיקוד.</string>
     <string name="adb_expired_title">זמן הצימוד פג</string>
     <string name="adb_expired_detail">חלפו 5 דקות בלי שהוזן קוד.</string>
     <string name="adb_input_label">קוד בן 6 ספרות</string>
@@ -355,7 +357,7 @@
     <string name="adb_channel_already_active">כבר פעיל</string>
 
     <!-- Widgets and launcher labels -->
-    <string name="widget_admin_label">ניהול ניווט</string>
+    <string name="widget_admin_label">ניהול מיקוד</string>
     <string name="widget_admin_title">ניהול</string>
     <string name="widget_verify_label">אימות Google</string>
     <string name="widget_verify_title">אימות</string>
@@ -363,7 +365,7 @@
 
     <!-- Extra restrictions -->
     <string name="restr_privateDns_label">חסימת DNS פרטי</string>
-    <string name="restr_privateDns_desc">מונע הפעלה של DNS-over-TLS, שמעוור את מסנן הדומיינים. זו ההגבלה החשובה ביותר ברשימה: בלעדיה ניווט צריך לאכוף את ההגדרה מחדש כל 60 שניות, ובחלון הזה המסנן לא רואה כלום.</string>
+    <string name="restr_privateDns_desc">מונע הפעלה של DNS-over-TLS, שמעוור את מסנן הדומיינים. זו ההגבלה החשובה ביותר ברשימה: בלעדיה מיקוד צריך לאכוף את ההגדרה מחדש כל 60 שניות, ובחלון הזה המסנן לא רואה כלום.</string>
     <string name="restr_sms_label">חסימת SMS</string>
     <string name="restr_sms_desc">המכשיר לא יכול לשלוח או לקבל הודעות טקסט.</string>
     <string name="restr_outgoingCalls_label">חסימת שיחות יוצאות</string>
@@ -406,7 +408,7 @@
     <!-- Temp install window close reasons and domain rejections -->
     <string name="close_cancelled">בוטל</string>
     <string name="close_cancelled_phone">בוטל מהטלפון</string>
-    <string name="close_nivut_suspended">ניווט הושהה</string>
+    <string name="close_nivut_suspended">מיקוד הושהה</string>
     <string name="close_full_purge">ניקוי מלא</string>
     <string name="close_invalid_state">מצב לא תקין</string>
     <string name="close_expired">הזמן הסתיים</string>
@@ -428,7 +430,7 @@
     <string name="import_invalid">לא תקין</string>
     <string name="import_invalid_package">חבילה לא תקינה</string>
     <string name="import_err_format">הקובץ אינו בפורמט קטלוג הדומיינים (%1$s).</string>
-    <string name="preset_default_name">פרופיל ניווט</string>
+    <string name="preset_default_name">פרופיל מיקוד</string>
     <string name="backup_signature_invalid">חתימת קובץ הגיבוי אינה תקינה. הקובץ שונה ללא הרשאה.</string>
 
     <!-- store / surgical / checksum -->
@@ -437,7 +439,7 @@
     <string name="store_app_installed">%1$s כבר מותקן.</string>
     <string name="surg_admin_update_running">כבר מתבצע עדכון של המנהל.</string>
     <string name="surg_download_open">כבר יש הורדה פתוחה ב-Google Play.</string>
-    <string name="surg_enable_accessibility">יש להפעיל את הנגישות של ניווט כדי להשתמש ב-Google Play בצורה בטוחה.</string>
+    <string name="surg_enable_accessibility">יש להפעיל את הנגישות של מיקוד כדי להשתמש ב-Google Play בצורה בטוחה.</string>
     <string name="surg_play_unavailable">Google Play Store אינו זמין בטלפון הזה.</string>
     <string name="surg_no_space">אין מספיק מקום פנוי (חסרים כ-%1$d MB). פנו מקום ונסו שוב.</string>
     <string name="surg_unlock_screen">יש לבטל את נעילת המסך כדי להמשיך.</string>

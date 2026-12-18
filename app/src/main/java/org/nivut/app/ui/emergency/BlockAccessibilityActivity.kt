@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
 import org.nivut.app.R
+import org.nivut.app.ui.theme.mikudColors
 import org.nivut.app.mdm.PolicyManager
 import org.nivut.app.service.NivutAccessibilityService
 import kotlinx.coroutines.delay
@@ -57,8 +58,7 @@ class BlockAccessibilityActivity : ComponentActivity() {
 @Composable
 fun BlockAccessibilityScreen() {
     val context = LocalContext.current
-    val alertDarkRed = Color(0xFF7B241C)
-    val accentYellow = Color(0xFFF1C40F)
+    val mk = mikudColors()
     var isZombie by remember { mutableStateOf(org.nivut.app.util.AccessibilityEnforcer.isZombie(context)) }
 
     // Check that the service is really running (Settings.Secure + live process/instance)
@@ -101,7 +101,7 @@ fun BlockAccessibilityScreen() {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(alertDarkRed)
+            .background(mk.gateBrush)
             .verticalScroll(rememberScrollState())
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -109,7 +109,7 @@ fun BlockAccessibilityScreen() {
     ) {
         Text(
             text = stringResource(if (isZombie) R.string.ui_block_acc_zombie_title else R.string.ui_block_acc_title).uppercase(),
-            color = accentYellow,
+            color = mk.acc,
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center
@@ -143,8 +143,8 @@ fun BlockAccessibilityScreen() {
                 }
             },
             colors = ButtonDefaults.buttonColors(
-                containerColor = accentYellow,
-                contentColor = alertDarkRed
+                containerColor = mk.acc,
+                contentColor = mk.onAcc
             ),
             shape = RoundedCornerShape(12.dp),
             modifier = Modifier

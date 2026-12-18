@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import org.nivut.app.R
 import org.nivut.app.security.LockoutState
 import org.nivut.app.security.LockoutStatus
+import org.nivut.app.ui.theme.mikudColors
 import org.nivut.app.security.PinManager
 import org.nivut.app.security.SessionManager
 import org.nivut.app.ui.dashboard.DashboardActivity
@@ -164,12 +165,8 @@ fun LoginScreen(
         }
     }
 
-    // Dark-mode colors
-    val navyDark = Color(0xFF0E141B)
+    val mk = mikudColors()
     val compacto = androidx.compose.ui.platform.LocalConfiguration.current.let { it.screenWidthDp < 360 || it.screenHeightDp < 600 }
-    val navyMedium = Color(0xFF1A222C)
-    val accentOrange = Color(0xFFF5C438)
-    val alertRed = Color(0xFFF87171)
 
     val scrollState = rememberScrollState()
     val focusRequester = remember { FocusRequester() }
@@ -196,7 +193,7 @@ fun LoginScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(navyDark)
+                    .background(mk.bg)
                     .padding(24.dp)
                     .verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -227,7 +224,7 @@ fun LoginScreen(
                             },
                             modifier = Modifier
                                 .size(48.dp)
-                                .background(navyMedium.copy(alpha = 0.5f), shape = CircleShape)
+                                .background(mk.surface.copy(alpha = 0.5f), shape = CircleShape)
                         ) {
                             Text("📞", fontSize = 18.sp)
                         }
@@ -240,12 +237,12 @@ fun LoginScreen(
                         onClick = { showPinInput = true },
                         modifier = Modifier
                             .size(48.dp)
-                            .background(navyMedium.copy(alpha = 0.5f), shape = CircleShape)
+                            .background(mk.surface.copy(alpha = 0.5f), shape = CircleShape)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Settings,
                             contentDescription = stringResource(R.string.ui_settings_title),
-                            tint = Color.White
+                            tint = mk.ink
                         )
                     }
                 }
@@ -263,13 +260,13 @@ fun LoginScreen(
                         modifier = Modifier
                             .size(if (compacto) 84.dp else 132.dp)
                             .clip(RoundedCornerShape(24.dp))
-                            .background(navyMedium)
+                            .background(mk.surface)
                             .padding(20.dp)
                     )
                     Spacer(modifier = Modifier.height(24.dp))
                     Text(
                         text = stringResource(R.string.ui_app_name),
-                        color = Color.White,
+                        color = mk.ink,
                         fontSize = 28.sp,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center
@@ -277,7 +274,7 @@ fun LoginScreen(
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = stringResource(R.string.ui_login_active_protection),
-                        color = Color(0xFF2ECC71),
+                        color = mk.ok,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.Center
@@ -314,7 +311,7 @@ fun LoginScreen(
                         // Accessibility service drives the Play Store). Downloads nothing from other servers.
                         Button(
                             onClick = { showAppUpdateDialog = true },
-                            colors = ButtonDefaults.buttonColors(containerColor = accentOrange, contentColor = navyDark),
+                            colors = ButtonDefaults.buttonColors(containerColor = mk.acc, contentColor = mk.onAcc),
                             modifier = Modifier.fillMaxWidth(0.85f),
                             shape = RoundedCornerShape(12.dp)
                         ) {
@@ -329,8 +326,8 @@ fun LoginScreen(
                         Button(
                             onClick = { showMultimediaDialog = true },
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF2A3647),
-                                contentColor = accentOrange
+                                containerColor = mk.surfaceSub,
+                                contentColor = mk.acc
                             ),
                             modifier = Modifier.fillMaxWidth(0.85f),
                             shape = RoundedCornerShape(12.dp)
@@ -359,7 +356,7 @@ fun LoginScreen(
                     // Version info
                     Text(
                         text = "${stringResource(R.string.ui_app_name)} " + "v$currentVersionName ($currentVersionCode)".ltr(),
-                        color = Color.White.copy(alpha = 0.5f),
+                        color = mk.muted,
                         fontSize = 12.sp,
                         textAlign = TextAlign.Center
                     )
@@ -369,7 +366,7 @@ fun LoginScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(navyDark)
+                    .background(mk.bg)
                     .verticalScroll(scrollState)
                     .focusRequester(focusRequester)
                     .focusable()
@@ -447,12 +444,12 @@ fun LoginScreen(
                         onClick = { showPinInput = false },
                         modifier = Modifier
                             .size(48.dp)
-                            .background(navyMedium.copy(alpha = 0.5f), shape = CircleShape)
+                            .background(mk.surface.copy(alpha = 0.5f), shape = CircleShape)
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(R.string.ui_back),
-                            tint = Color.White
+                            tint = mk.ink
                         )
                     }
 
@@ -472,7 +469,7 @@ fun LoginScreen(
                             },
                             modifier = Modifier
                                 .size(48.dp)
-                                .background(navyMedium.copy(alpha = 0.5f), shape = CircleShape)
+                                .background(mk.surface.copy(alpha = 0.5f), shape = CircleShape)
                         ) {
                             Text("📞", fontSize = 18.sp)
                         }
@@ -490,7 +487,7 @@ fun LoginScreen(
                         modifier = Modifier
                             .size(if (compacto) 64.dp else 96.dp)
                             .clip(RoundedCornerShape(16.dp))
-                            .background(navyMedium)
+                            .background(mk.surface)
                             .padding(12.dp)
                     )
                     
@@ -498,7 +495,7 @@ fun LoginScreen(
                     
                     Text(
                         text = stringResource(R.string.ui_app_name),
-                        color = Color.White,
+                        color = mk.ink,
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center
@@ -510,7 +507,7 @@ fun LoginScreen(
                         val min = (lockoutTimeRemaining / 1000 / 60)
                         Text(
                             text = stringResource(R.string.ui_login_try_again_in, "%02d:%02d".format(min, sec)),
-                            color = alertRed,
+                            color = mk.danger,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center
@@ -518,7 +515,7 @@ fun LoginScreen(
                     } else {
                         Text(
                             text = stringResource(R.string.ui_login_enter_pin),
-                            color = Color.LightGray,
+                            color = mk.muted,
                             fontSize = 16.sp,
                             textAlign = TextAlign.Center
                         )
@@ -528,7 +525,7 @@ fun LoginScreen(
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = warningText,
-                            color = if (lockoutTimeRemaining > 0) alertRed else accentOrange,
+                            color = if (lockoutTimeRemaining > 0) mk.danger else mk.acc,
                             fontSize = 14.sp,
                             textAlign = TextAlign.Center
                         )
@@ -552,7 +549,7 @@ fun LoginScreen(
                                 .padding(horizontal = dotMargin)
                                 .size(dotSize)
                                 .clip(CircleShape)
-                                .background(if (filled) accentOrange else navyMedium)
+                                .background(if (filled) mk.acc else mk.surfaceSub)
                         )
                     }
                 }
@@ -610,10 +607,10 @@ fun LoginScreen(
                                     },
                                     enabled = !isLocked,
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = if (key == "OK") accentOrange else navyMedium,
-                                        contentColor = if (key == "OK") navyDark else Color.White,
-                                        disabledContainerColor = navyMedium.copy(alpha = 0.3f),
-                                        disabledContentColor = Color.Gray
+                                        containerColor = if (key == "OK") mk.acc else mk.surface,
+                                        contentColor = if (key == "OK") mk.onAcc else mk.ink,
+                                        disabledContainerColor = mk.surface.copy(alpha = 0.3f),
+                                        disabledContentColor = mk.muted
                                     ),
                                     shape = RoundedCornerShape(12.dp),
                                     modifier = Modifier
@@ -678,7 +675,7 @@ fun LoginScreen(
             title = {
                 Text(
                     text = stringResource(R.string.ui_login_update_apps),
-                    color = Color.White,
+                    color = mk.ink,
                     fontWeight = FontWeight.Bold,
                     fontSize = 20.sp
                 )
@@ -687,7 +684,7 @@ fun LoginScreen(
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Text(
                         text = stringResource(R.string.ui_login_update_desc),
-                        color = Color.White.copy(alpha = 0.65f),
+                        color = mk.muted,
                         fontSize = 12.sp
                     )
                     Spacer(modifier = Modifier.height(10.dp))
@@ -695,7 +692,7 @@ fun LoginScreen(
                     if (!accessibilityReady) {
                         Text(
                             text = stringResource(R.string.ui_login_update_no_a11y),
-                            color = Color(0xFFE67E22),
+                            color = mk.warn,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -709,14 +706,14 @@ fun LoginScreen(
                         placeholder = {
                             Text(
                                 stringResource(R.string.ui_search_app),
-                                color = Color.Gray
+                                color = mk.muted
                             )
                         },
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = accentOrange,
-                            unfocusedBorderColor = Color.White.copy(alpha = 0.4f),
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White
+                            focusedBorderColor = mk.acc,
+                            unfocusedBorderColor = mk.line,
+                            focusedTextColor = mk.ink,
+                            unfocusedTextColor = mk.ink
                         ),
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -732,11 +729,11 @@ fun LoginScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         if (isUpdatableLoading) {
-                            CircularProgressIndicator(color = accentOrange)
+                            CircularProgressIndicator(color = mk.acc)
                         } else if (filtered.isEmpty()) {
                             Text(
                                 text = stringResource(R.string.ui_no_apps_found),
-                                color = Color.White.copy(alpha = 0.7f),
+                                color = mk.muted,
                                 textAlign = TextAlign.Center
                             )
                         } else {
@@ -749,15 +746,15 @@ fun LoginScreen(
                                     Row(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .background(navyMedium.copy(alpha = 0.5f), shape = RoundedCornerShape(12.dp))
+                                            .background(mk.surface.copy(alpha = 0.5f), shape = RoundedCornerShape(12.dp))
                                             .padding(12.dp),
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Column(modifier = Modifier.weight(1f)) {
-                                            Text(app.label, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                            Text(app.label, color = mk.ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                                             Spacer(modifier = Modifier.height(2.dp))
-                                            Text(app.packageName.ltr(), color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
+                                            Text(app.packageName.ltr(), color = mk.muted, fontSize = 11.sp)
                                         }
                                         Button(
                                             onClick = {
@@ -775,10 +772,10 @@ fun LoginScreen(
                                             },
                                             enabled = accessibilityReady,
                                             colors = ButtonDefaults.buttonColors(
-                                                containerColor = accentOrange,
-                                                contentColor = navyDark,
-                                                disabledContainerColor = Color.White.copy(alpha = 0.1f),
-                                                disabledContentColor = Color.White.copy(alpha = 0.4f)
+                                                containerColor = mk.acc,
+                                                contentColor = mk.onAcc,
+                                                disabledContainerColor = mk.surfaceSub,
+                                                disabledContentColor = mk.muted
                                             ),
                                             shape = RoundedCornerShape(8.dp),
                                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
@@ -800,12 +797,12 @@ fun LoginScreen(
                 TextButton(onClick = { showAppUpdateDialog = false }) {
                     Text(
                         text = stringResource(R.string.ui_close),
-                        color = accentOrange,
+                        color = mk.acc,
                         fontWeight = FontWeight.Bold
                     )
                 }
             },
-            containerColor = navyDark,
+            containerColor = mk.bg,
             shape = RoundedCornerShape(18.dp)
         )
     }

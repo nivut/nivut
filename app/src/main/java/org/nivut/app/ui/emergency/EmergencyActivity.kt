@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
 import org.nivut.app.R
+import org.nivut.app.ui.theme.mikudColors
 import org.nivut.app.mdm.DeviceRelease
 import org.nivut.app.security.PinManager
 import kotlinx.coroutines.delay
@@ -119,16 +120,14 @@ fun EmergencyScreen(onPurgeSuccess: () -> Unit) {
         }
     }
 
-    val alertRed = Color(0xFFC0392B)
-    val alertDarkRed = Color(0xFF7B241C)
-    val accentYellow = Color(0xFFF5C438)
+    val mk = mikudColors()
 
     val scrollState = rememberScrollState()
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(alertDarkRed)
+            .background(mk.gateBrush)
             .verticalScroll(scrollState)
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -141,7 +140,7 @@ fun EmergencyScreen(onPurgeSuccess: () -> Unit) {
         ) {
             Text(
                 text = stringResource(R.string.ui_emerg_title),
-                color = accentYellow,
+                color = mk.acc,
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center
@@ -179,9 +178,9 @@ fun EmergencyScreen(onPurgeSuccess: () -> Unit) {
                 visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                 singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = accentYellow,
+                    focusedBorderColor = mk.acc,
                     unfocusedBorderColor = Color.White.copy(alpha = 0.5f),
-                    focusedLabelColor = accentYellow,
+                    focusedLabelColor = mk.acc,
                     unfocusedLabelColor = Color.White,
                     focusedTextColor = Color.White,
                     unfocusedTextColor = Color.White,
@@ -194,7 +193,7 @@ fun EmergencyScreen(onPurgeSuccess: () -> Unit) {
                     TextButton(onClick = { passwordVisible = !passwordVisible }, enabled = lockoutTimeRemaining <= 0) {
                         Text(
                             text = label,
-                            color = if (lockoutTimeRemaining <= 0) accentYellow else Color.Gray,
+                            color = if (lockoutTimeRemaining <= 0) mk.acc else Color.Gray,
                             fontWeight = FontWeight.Bold,
                             fontSize = 12.sp
                         )
@@ -209,7 +208,7 @@ fun EmergencyScreen(onPurgeSuccess: () -> Unit) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = errorMessage,
-                    color = accentYellow,
+                    color = mk.acc,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center
@@ -245,8 +244,8 @@ fun EmergencyScreen(onPurgeSuccess: () -> Unit) {
                 },
                 enabled = lockoutTimeRemaining <= 0,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = accentYellow,
-                    contentColor = alertDarkRed,
+                    containerColor = mk.acc,
+                    contentColor = mk.onAcc,
                     disabledContainerColor = Color.Gray,
                     disabledContentColor = Color.DarkGray
                 ),

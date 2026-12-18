@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import org.nivut.app.ui.theme.mikudColors
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -700,8 +701,8 @@ fun LauncherScreen(
             .background(
                 androidx.compose.ui.graphics.Brush.verticalGradient(
                     colors = listOf(
-                        Color(0xFF151821), // Dark bluish slate
-                        Color(0xFF090A0F)  // Slate black
+                        mikudColors().surfaceSub, // Dark bluish slate
+                        mikudColors().bg  // Slate black
                     )
                 )
             )
@@ -711,14 +712,14 @@ fun LauncherScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(36.dp)
-                .background(Color(0x15FFFFFF)) // Translucent overlay
+                .background(mikudColors().surface) // Translucent overlay
                 .padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
                 text = currentTime,
-                color = Color.White,
+                color = mikudColors().ink,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -728,14 +729,14 @@ fun LauncherScreen(
                     Icon(
                         imageVector = Icons.Filled.Bluetooth,
                         contentDescription = null,
-                        tint = Color(0xFF00B0FF),
+                        tint = mikudColors().acc,
                         modifier = Modifier.size(14.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                 }
                 Text(
                     text = "$batteryPercent%",
-                    color = Color.White,
+                    color = mikudColors().ink,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium
                 )
@@ -745,7 +746,7 @@ fun LauncherScreen(
                     modifier = Modifier
                         .size(width = 20.dp, height = 10.dp)
                         .clip(RoundedCornerShape(2.dp))
-                        .background(Color(0xFF444444))
+                        .background(mikudColors().surfaceSub)
                 ) {
                     Box(
                         modifier = Modifier
@@ -753,9 +754,9 @@ fun LauncherScreen(
                             .fillMaxWidth(batteryPercent / 100f)
                             .background(
                                 when {
-                                    batteryPercent > 50 -> Color(0xFF4CAF50)
-                                    batteryPercent > 20 -> Color(0xFFFF9800)
-                                    else -> Color(0xFFF44336)
+                                    batteryPercent > 50 -> mikudColors().ok
+                                    batteryPercent > 20 -> mikudColors().warn
+                                    else -> mikudColors().danger
                                 }
                             )
                     )
@@ -771,7 +772,7 @@ fun LauncherScreen(
                     .fillMaxWidth(),
                 contentAlignment = Alignment.Center
             ) {
-                Text(stringResource(R.string.ui_launcher_no_apps), color = Color.Gray, fontSize = 14.sp)
+                Text(stringResource(R.string.ui_launcher_no_apps), color = mikudColors().muted, fontSize = 14.sp)
             }
         } else {
             Box(
@@ -831,7 +832,7 @@ fun LauncherScreen(
                         modifier = Modifier
                             .size(if (active) 8.dp else 6.dp)
                             .clip(CircleShape)
-                            .background(if (active) Color(0xFFFF9100) else Color.DarkGray)
+                            .background(if (active) mikudColors().acc else mikudColors().muted)
                     )
                     if (i < pagesCount - 1) {
                         Spacer(modifier = Modifier.width(6.dp))
@@ -883,7 +884,7 @@ fun AppLauncherItem(app: AppItem) {
                     Icon(
                         imageVector = app.kosherIcon.icon,
                         contentDescription = app.label,
-                        tint = Color.White,
+                        tint = mikudColors().ink,
                         modifier = Modifier.size(36.dp)
                     )
                 } else {
@@ -906,7 +907,7 @@ fun AppLauncherItem(app: AppItem) {
                         Icon(
                             imageVector = Icons.Filled.Android,
                             contentDescription = app.label,
-                            tint = Color.White,
+                            tint = mikudColors().ink,
                             modifier = Modifier.size(36.dp)
                         )
                     }
@@ -916,7 +917,7 @@ fun AppLauncherItem(app: AppItem) {
         Spacer(modifier = Modifier.height(6.dp))
         Text(
             text = app.label,
-            color = Color.White,
+            color = mikudColors().ink,
             fontSize = 11.sp,
             fontWeight = FontWeight.Medium,
             maxLines = 1,

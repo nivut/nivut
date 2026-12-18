@@ -46,6 +46,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import org.nivut.app.ui.theme.mikudColors
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
@@ -62,6 +63,8 @@ import org.nivut.app.mdm.AppInfoData
 import org.nivut.app.mdm.EmbeddedBrowserDetector
 import org.nivut.app.mdm.EnrollmentProfiles
 import org.nivut.app.mdm.PolicyManager
+import org.nivut.app.mdm.WatermarkConfig
+import org.nivut.app.service.WatermarkService
 import org.nivut.app.mdm.PolicySpec
 import org.nivut.app.provisioning.LocalProvisioningProbe
 import org.nivut.app.provisioning.adb.AdbPairingNotificationService
@@ -258,9 +261,9 @@ fun DashboardScreen(
     var reauthError by remember { mutableStateOf("") }
     var reauthBusy by remember { mutableStateOf(false) }
 
-    val navyDark = Color(0xFF0E141B)
-    val navyMedium = Color(0xFF1A222C)
-    val accentOrange = Color(0xFFF5C438)
+    val navyDark = mikudColors().bg
+    val navyMedium = mikudColors().surface
+    val accentOrange = mikudColors().acc
 
     if (showReauthDialogForPermissions || showReauthDialogForUninstall) {
         val reauthPrompt = context.getString(if (showReauthDialogForPermissions) R.string.ui_dash_reauth_revoke else R.string.ui_dash_reauth_uninstall)
@@ -274,13 +277,13 @@ fun DashboardScreen(
                 }
             },
             title = {
-                Text(context.getString(R.string.ui_dash_re_authentication_required), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text(context.getString(R.string.ui_dash_re_authentication_required), color = mikudColors().ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         reauthPrompt,
-                        color = Color.LightGray,
+                        color = mikudColors().muted,
                         fontSize = 13.sp
                     )
                     OutlinedTextField(
@@ -290,16 +293,16 @@ fun DashboardScreen(
                             reauthError = ""
                         },
                         enabled = !reauthBusy,
-                        label = { Text(context.getString(R.string.ui_dash_admin_pin), color = Color.White.copy(alpha = 0.8f)) },
+                        label = { Text(context.getString(R.string.ui_dash_admin_pin), color = mikudColors().muted) },
                         visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
                         singleLine = true,
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = accentOrange,
-                            unfocusedBorderColor = Color.White.copy(alpha = 0.5f),
+                            unfocusedBorderColor = mikudColors().line,
                             focusedLabelColor = accentOrange,
-                            unfocusedLabelColor = Color.White,
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White
+                            unfocusedLabelColor = mikudColors().ink,
+                            focusedTextColor = mikudColors().ink,
+                            unfocusedTextColor = mikudColors().ink
                         ),
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -375,7 +378,7 @@ fun DashboardScreen(
                         reauthError = ""
                     }
                 ) {
-                    Text(context.getString(R.string.ui_dash_cancel), color = Color.White)
+                    Text(context.getString(R.string.ui_dash_cancel), color = mikudColors().ink)
                 }
             },
             containerColor = navyMedium
@@ -388,14 +391,14 @@ fun DashboardScreen(
                 title = { 
                     Text(
                         context.getString(R.string.ui_dash_admin_panel), 
-                        color = Color.White,
+                        color = mikudColors().ink,
                         fontWeight = FontWeight.Bold,
                         fontSize = 20.sp
                     ) 
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = navyDark,
-                    titleContentColor = Color.White
+                    titleContentColor = mikudColors().ink
                 ),
                 actions = {
                     IconButton(onClick = onLogout) {
@@ -438,7 +441,7 @@ fun DashboardScreen(
                         text = {
                             Text(
                                 stringResource(tab.labelRes),
-                                color = if (isSel) accentOrange else Color.Gray
+                                color = if (isSel) accentOrange else mikudColors().muted
                             )
                         }
                     )
@@ -498,11 +501,11 @@ fun HomeTabContent(
     val homeScope = rememberCoroutineScope()
     var refreshKey by remember { mutableIntStateOf(0) }
 
-    val accentOrange = Color(0xFFF5C438)
-    val navyMedium = Color(0xFF1A222C)
-    val rojo = Color(0xFFEF4444)
-    val verde = Color(0xFF10B981)
-    val amarillo = Color(0xFFF59E0B)
+    val accentOrange = mikudColors().acc
+    val navyMedium = mikudColors().surface
+    val rojo = mikudColors().danger
+    val verde = mikudColors().ok
+    val amarillo = mikudColors().warn
 
     // Re-read on every refresh instead of running a loop: this screen is looked at for a
     // few seconds, not left open. A `LaunchedEffect` with `delay` here would just be an
@@ -559,7 +562,7 @@ fun HomeTabContent(
         item {
             Text(
                 if (nombreEquipo.isNotBlank()) nombreEquipo else context.getString(R.string.ui_dash_this_phone),
-                color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold
+                color = mikudColors().ink, fontSize = 22.sp, fontWeight = FontWeight.Bold
             )
         }
 
@@ -587,7 +590,7 @@ fun HomeTabContent(
                                 Text("• " + titulo, color = color,
                                     fontWeight = FontWeight.Bold, fontSize = 14.sp)
                                 Text(detalle,
-                                    color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp)
+                                    color = mikudColors().muted, fontSize = 12.sp)
                             }
                         }
                     }
@@ -627,7 +630,7 @@ fun HomeTabContent(
                                 } else {
                                     context.getString(R.string.ui_dash_off_the_phone_works_in)
                                 },
-                                color = Color.White.copy(alpha = 0.72f),
+                                color = mikudColors().muted,
                                 fontSize = 12.sp
                             )
                         }
@@ -644,7 +647,7 @@ fun HomeTabContent(
                                 ).show()
                             },
                             colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color(0xFF0E141B),
+                                checkedThumbColor = mikudColors().onAcc,
                                 checkedTrackColor = accentOrange
                             )
                         )
@@ -665,7 +668,7 @@ fun HomeTabContent(
 
         // ── Where to go ──
         item {
-            Text(context.getString(R.string.ui_dash_configure), color = Color.White,
+            Text(context.getString(R.string.ui_dash_configure), color = mikudColors().ink,
                 fontWeight = FontWeight.Bold, fontSize = 16.sp)
         }
 
@@ -695,9 +698,9 @@ fun HomeTabContent(
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
-                    Text(titulo, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text(titulo, color = mikudColors().ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     Spacer(Modifier.height(3.dp))
-                    Text(detalle, color = Color.White.copy(alpha = 0.65f), fontSize = 12.sp)
+                    Text(detalle, color = mikudColors().muted, fontSize = 12.sp)
                 }
             }
         }
@@ -1172,6 +1175,16 @@ fun PoliciesTabContent(context: Context) {
                         }
                     ),
                     PolicySwitchItem(
+                        key = "whatsappBlockMedia",
+                        label = context.getString(R.string.ui_dash_block_media_whatsapp),
+                        isChecked = policyManager.isWhatsAppBlockMediaEnabled(),
+                        onCheckedChange = {
+                            val ok = policyManager.setWhatsAppBlockMedia(it)
+                            refreshKey++
+                            ok
+                        }
+                    ),
+                    PolicySwitchItem(
                         key = "blockPopularRestricted",
                         label = context.getString(R.string.ui_dash_block_popular_non_kosher_apps),
                         isChecked = policyManager.isBlockPopularRestrictedEnabled(),
@@ -1223,6 +1236,9 @@ fun PoliciesTabContent(context: Context) {
         normalizePolicySearch(context.getString(R.string.ui_dash_suspend_nivut) + " " + context.getString(R.string.ui_dash_suspension_on) + " nivutSuspended").contains(normalizedQuery)) &&
         (!onlyEnabledPolicies || isSuspendedNow)
     val showSetupCards = normalizedQuery.isBlank() && !onlyEnabledPolicies
+    val showWatermarkCard = (normalizedQuery.isBlank() ||
+        normalizePolicySearch(context.getString(R.string.ui_dash_watermark_title) + " watermark סימן מים").contains(normalizedQuery)) &&
+        (!onlyEnabledPolicies || WatermarkConfig.isEnabled(context))
 
     val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
     val isDeviceOwner = dpm.isDeviceOwnerApp(context.packageName)
@@ -1238,23 +1254,23 @@ fun PoliciesTabContent(context: Context) {
                 OutlinedTextField(
                     value = policySearchQuery,
                     onValueChange = { policySearchQuery = it },
-                    placeholder = { Text(context.getString(R.string.ui_dash_search_policy), color = Color.Gray) },
-                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = Color(0xFFF5C438)) },
+                    placeholder = { Text(context.getString(R.string.ui_dash_search_policy), color = mikudColors().muted) },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = mikudColors().acc) },
                     trailingIcon = {
                         if (policySearchQuery.isNotEmpty()) {
                             IconButton(onClick = { policySearchQuery = "" }) {
-                                Icon(Icons.Default.Close, contentDescription = context.getString(R.string.ui_dash_clear_search), tint = Color.White.copy(alpha = 0.7f))
+                                Icon(Icons.Default.Close, contentDescription = context.getString(R.string.ui_dash_clear_search), tint = mikudColors().muted)
                             }
                         }
                     },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color(0xFFF5C438),
-                        unfocusedBorderColor = Color.White.copy(alpha = 0.4f),
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White,
-                        focusedContainerColor = Color(0xFF1A222C),
-                        unfocusedContainerColor = Color(0xFF1A222C)
+                        focusedBorderColor = mikudColors().acc,
+                        unfocusedBorderColor = mikudColors().line,
+                        focusedTextColor = mikudColors().ink,
+                        unfocusedTextColor = mikudColors().ink,
+                        focusedContainerColor = mikudColors().surface,
+                        unfocusedContainerColor = mikudColors().surface
                     ),
                     shape = RoundedCornerShape(10.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -1269,15 +1285,15 @@ fun PoliciesTabContent(context: Context) {
                         onClick = { onlyEnabledPolicies = !onlyEnabledPolicies },
                         label = { Text(context.getString(R.string.ui_dash_only_on), fontSize = 12.sp) },
                         colors = FilterChipDefaults.filterChipColors(
-                            containerColor = Color(0xFF1A222C),
-                            labelColor = Color.White.copy(alpha = 0.85f),
-                            selectedContainerColor = Color(0xFFF5C438),
-                            selectedLabelColor = Color(0xFF0E141B)
+                            containerColor = mikudColors().surface,
+                            labelColor = mikudColors().muted,
+                            selectedContainerColor = mikudColors().acc,
+                            selectedLabelColor = mikudColors().onAcc
                         )
                     )
                     Text(
                         text = context.getString(R.string.ui_dash_active_count, activeCount, totalCount),
-                        color = Color.White.copy(alpha = 0.7f),
+                        color = mikudColors().muted,
                         fontSize = 12.sp
                     )
                 }
@@ -1295,7 +1311,7 @@ fun PoliciesTabContent(context: Context) {
             item(key = "suspend_nivut_card") {
                 Card(
                     colors = CardDefaults.cardColors(
-                        containerColor = if (isSuspendedNow) Color(0xFF7F3B12) else Color(0xFF1A222C)
+                        containerColor = if (isSuspendedNow) mikudColors().warnSoft else mikudColors().surface
                     ),
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp)
@@ -1303,7 +1319,7 @@ fun PoliciesTabContent(context: Context) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(
                             if (isSuspendedNow) context.getString(R.string.ui_dash_nivut_suspended) else context.getString(R.string.ui_dash_suspend_nivut),
-                            color = if (isSuspendedNow) Color.White else Color(0xFFF5C438),
+                            color = if (isSuspendedNow) mikudColors().ink else mikudColors().acc,
                             fontWeight = FontWeight.Bold,
                             fontSize = 16.sp
                         )
@@ -1312,14 +1328,14 @@ fun PoliciesTabContent(context: Context) {
                                 context.getString(R.string.ui_dash_all_restrictions_are_lifted_and)
                             else
                                 context.getString(R.string.ui_dash_temporarily_lifts_all_restrictions_and),
-                            color = Color.White.copy(alpha = 0.8f),
+                            color = mikudColors().muted,
                             fontSize = 12.sp
                         )
                         if (isSuspendedNow && suspendedSince > 0L) {
                             Text(
                                 context.getString(R.string.ui_dash_suspended_since, java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", java.util.Locale.getDefault())
                                     .format(java.util.Date(suspendedSince))),
-                                color = Color.White.copy(alpha = 0.7f),
+                                color = mikudColors().muted,
                                 fontSize = 11.sp
                             )
                         }
@@ -1364,15 +1380,148 @@ fun PoliciesTabContent(context: Context) {
             }
         }
 
+        if (showWatermarkCard) {
+            item(key = "watermark_card") {
+                val wmEnabled = WatermarkConfig.isEnabled(context)
+                val protectionActive = WatermarkConfig.isProtectionActive(context)
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = mikudColors().surface),
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(
+                            context.getString(R.string.ui_dash_watermark_title),
+                            color = mikudColors().acc, fontWeight = FontWeight.Bold, fontSize = 16.sp
+                        )
+                        Text(
+                            context.getString(R.string.ui_dash_watermark_desc),
+                            color = mikudColors().muted, fontSize = 12.sp
+                        )
+                        PolicySwitchRow(
+                            label = context.getString(R.string.ui_dash_watermark_enable),
+                            subtitle = if (!protectionActive && !wmEnabled)
+                                context.getString(R.string.ui_dash_watermark_needs_protection) else null,
+                            isChecked = wmEnabled,
+                            enabled = wmEnabled || protectionActive,
+                            onCheckedChange = { want ->
+                                if (want && !protectionActive) {
+                                    Toast.makeText(
+                                        context,
+                                        context.getString(R.string.ui_dash_watermark_needs_protection),
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                    false
+                                } else {
+                                    WatermarkConfig.setEnabled(context, want)
+                                    WatermarkService.refresh(context)
+                                    refreshKey++
+                                    true
+                                }
+                            }
+                        )
+                        if (wmEnabled) {
+                            val curStyle = WatermarkConfig.getStyle(context)
+                            Text(
+                                context.getString(R.string.ui_dash_watermark_style),
+                                color = mikudColors().ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                WatermarkChip(
+                                    context.getString(R.string.ui_dash_watermark_style_circle),
+                                    curStyle == WatermarkConfig.Style.CIRCLE
+                                ) {
+                                    WatermarkConfig.setStyle(context, WatermarkConfig.Style.CIRCLE)
+                                    WatermarkService.refresh(context); refreshKey++
+                                }
+                                WatermarkChip(
+                                    context.getString(R.string.ui_dash_watermark_style_label),
+                                    curStyle == WatermarkConfig.Style.LABEL
+                                ) {
+                                    WatermarkConfig.setStyle(context, WatermarkConfig.Style.LABEL)
+                                    WatermarkService.refresh(context); refreshKey++
+                                }
+                                WatermarkChip(
+                                    context.getString(R.string.ui_dash_watermark_style_logo),
+                                    curStyle == WatermarkConfig.Style.LOGO
+                                ) {
+                                    WatermarkConfig.setStyle(context, WatermarkConfig.Style.LOGO)
+                                    WatermarkService.refresh(context); refreshKey++
+                                }
+                            }
+                            val curPos = WatermarkConfig.getPosition(context)
+                            Text(
+                                context.getString(R.string.ui_dash_watermark_position),
+                                color = mikudColors().ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                WatermarkChip(
+                                    context.getString(R.string.ui_dash_watermark_pos_top_start),
+                                    curPos == WatermarkConfig.Position.TOP_START
+                                ) {
+                                    WatermarkConfig.setPosition(context, WatermarkConfig.Position.TOP_START)
+                                    WatermarkService.refresh(context); refreshKey++
+                                }
+                                WatermarkChip(
+                                    context.getString(R.string.ui_dash_watermark_pos_top_end),
+                                    curPos == WatermarkConfig.Position.TOP_END
+                                ) {
+                                    WatermarkConfig.setPosition(context, WatermarkConfig.Position.TOP_END)
+                                    WatermarkService.refresh(context); refreshKey++
+                                }
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                WatermarkChip(
+                                    context.getString(R.string.ui_dash_watermark_pos_bottom_start),
+                                    curPos == WatermarkConfig.Position.BOTTOM_START
+                                ) {
+                                    WatermarkConfig.setPosition(context, WatermarkConfig.Position.BOTTOM_START)
+                                    WatermarkService.refresh(context); refreshKey++
+                                }
+                                WatermarkChip(
+                                    context.getString(R.string.ui_dash_watermark_pos_bottom_end),
+                                    curPos == WatermarkConfig.Position.BOTTOM_END
+                                ) {
+                                    WatermarkConfig.setPosition(context, WatermarkConfig.Position.BOTTOM_END)
+                                    WatermarkService.refresh(context); refreshKey++
+                                }
+                            }
+                            var opacityDraft by remember(refreshKey) {
+                                mutableStateOf(WatermarkConfig.getOpacity(context).toFloat())
+                            }
+                            Text(
+                                context.getString(R.string.ui_dash_watermark_opacity) + "  " + opacityDraft.toInt() + "%",
+                                color = mikudColors().ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
+                            )
+                            Slider(
+                                value = opacityDraft,
+                                onValueChange = { opacityDraft = it },
+                                onValueChangeFinished = {
+                                    WatermarkConfig.setOpacity(context, opacityDraft.toInt())
+                                    WatermarkService.refresh(context)
+                                },
+                                valueRange = 15f..100f,
+                                colors = SliderDefaults.colors(
+                                    thumbColor = mikudColors().acc,
+                                    activeTrackColor = mikudColors().acc,
+                                    inactiveTrackColor = mikudColors().line
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
         if (showSetupCards) {
             item {
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF1A222C)),
+                    colors = CardDefaults.cardColors(containerColor = mikudColors().surface),
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(context.getString(R.string.ui_dash_device_identification), color = Color(0xFFF5C438), fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text(context.getString(R.string.ui_dash_device_identification), color = mikudColors().acc, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
@@ -1381,13 +1530,13 @@ fun PoliciesTabContent(context: Context) {
                         OutlinedTextField(
                             value = deviceNameInput,
                             onValueChange = { deviceNameInput = it },
-                            placeholder = { Text(context.getString(R.string.ui_dash_device_name), color = Color.Gray) },
+                            placeholder = { Text(context.getString(R.string.ui_dash_device_name), color = mikudColors().muted) },
                             singleLine = true,
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = Color(0xFFF5C438),
-                                unfocusedBorderColor = Color.White.copy(alpha = 0.5f),
-                                focusedTextColor = Color.White,
-                                unfocusedTextColor = Color.White
+                                focusedBorderColor = mikudColors().acc,
+                                unfocusedBorderColor = mikudColors().line,
+                                focusedTextColor = mikudColors().ink,
+                                unfocusedTextColor = mikudColors().ink
                             ),
                             modifier = Modifier.weight(1f)
                         )
@@ -1399,7 +1548,7 @@ fun PoliciesTabContent(context: Context) {
                                     .apply()
                                 android.widget.Toast.makeText(context, context.getString(R.string.ui_dash_name_saved_successfully), android.widget.Toast.LENGTH_SHORT).show()
                             },
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF5C438), contentColor = Color(0xFF0E141B))
+                            colors = ButtonDefaults.buttonColors(containerColor = mikudColors().acc, contentColor = mikudColors().onAcc)
                         ) {
                             Text(context.getString(R.string.ui_dash_save), fontWeight = FontWeight.Bold)
                         }
@@ -1412,7 +1561,7 @@ fun PoliciesTabContent(context: Context) {
             item {
                 var showMultimediaDialog by remember { mutableStateOf(false) }
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF7B241C)),
+                    colors = CardDefaults.cardColors(containerColor = mikudColors().dangerSoft),
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp)
                 ) {
@@ -1421,11 +1570,11 @@ fun PoliciesTabContent(context: Context) {
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Info, context.getString(R.string.ui_dash_warning), tint = Color.White)
+                            Icon(Icons.Default.Info, context.getString(R.string.ui_dash_warning), tint = mikudColors().ink)
                             Spacer(modifier = Modifier.width(12.dp))
                             Text(
                                 context.getString(R.string.ui_dash_warning_the_app_is_not),
-                                color = Color.White,
+                                color = mikudColors().ink,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold
                             )
@@ -1435,8 +1584,8 @@ fun PoliciesTabContent(context: Context) {
                                 showMultimediaDialog = true
                             },
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFFF5C438),
-                                contentColor = Color(0xFF0E141B)
+                                containerColor = mikudColors().acc,
+                                contentColor = mikudColors().onAcc
                             ),
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -1463,13 +1612,13 @@ fun PoliciesTabContent(context: Context) {
         if (filteredSections.isEmpty() && !showSuspendCard && !showTempInstallCard) {
             item(key = "policy_empty_state") {
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF1A222C)),
+                    colors = CardDefaults.cardColors(containerColor = mikudColors().surface),
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Text(
                         text = context.getString(R.string.ui_dash_no_policy_matches),
-                        color = Color.White.copy(alpha = 0.7f),
+                        color = mikudColors().muted,
                         fontSize = 14.sp,
                         modifier = Modifier.padding(16.dp)
                     )
@@ -1515,13 +1664,13 @@ fun PoliciesTabContent(context: Context) {
     if (pendingSuspendConfirm) {
         AlertDialog(
             onDismissRequest = { pendingSuspendConfirm = false },
-            containerColor = Color(0xFF0E141B),
-            title = { Text(context.getString(R.string.ui_dash_suspend_nivut_2), color = Color.White, fontWeight = FontWeight.Bold) },
+            containerColor = mikudColors().bg,
+            title = { Text(context.getString(R.string.ui_dash_suspend_nivut_2), color = mikudColors().ink, fontWeight = FontWeight.Bold) },
             text = {
                 Text(
                     context.getString(R.string.ui_dash_all_restrictions_will_be_lifted) +
                         context.getString(R.string.ui_dash_while_the_suspension_lasts_the),
-                    color = Color.White.copy(alpha = 0.85f),
+                    color = mikudColors().muted,
                     fontSize = 13.sp
                 )
             },
@@ -1549,12 +1698,12 @@ fun PoliciesTabContent(context: Context) {
                         }
                     }
                 ) {
-                    Text(context.getString(R.string.ui_dash_yes_suspend), color = Color(0xFFE67E22), fontWeight = FontWeight.Bold)
+                    Text(context.getString(R.string.ui_dash_yes_suspend), color = mikudColors().warn, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { pendingSuspendConfirm = false }) {
-                    Text(context.getString(R.string.ui_dash_cancel), color = Color.White.copy(alpha = 0.7f))
+                    Text(context.getString(R.string.ui_dash_cancel), color = mikudColors().muted)
                 }
             }
         )
@@ -1563,13 +1712,13 @@ fun PoliciesTabContent(context: Context) {
     if (pendingKioskConfirm) {
         AlertDialog(
             onDismissRequest = { pendingKioskConfirm = false },
-            containerColor = Color(0xFF0E141B),
-            title = { Text(context.getString(R.string.ui_dash_pin_the_device_to_the), color = Color.White, fontWeight = FontWeight.Bold) },
+            containerColor = mikudColors().bg,
+            title = { Text(context.getString(R.string.ui_dash_pin_the_device_to_the), color = mikudColors().ink, fontWeight = FontWeight.Bold) },
             text = {
                 Text(
                     context.getString(R.string.ui_dash_android_will_allow_only_the) +
                         context.getString(R.string.ui_dash_important_if_the_phone_dialer),
-                    color = Color.White.copy(alpha = 0.85f),
+                    color = mikudColors().muted,
                     fontSize = 13.sp
                 )
             },
@@ -1582,12 +1731,12 @@ fun PoliciesTabContent(context: Context) {
                     }
                     refreshKey++
                 }) {
-                    Text(context.getString(R.string.ui_dash_yes_pin), color = Color(0xFFE67E22), fontWeight = FontWeight.Bold)
+                    Text(context.getString(R.string.ui_dash_yes_pin), color = mikudColors().warn, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { pendingKioskConfirm = false }) {
-                    Text(context.getString(R.string.ui_dash_cancel), color = Color.White.copy(alpha = 0.7f))
+                    Text(context.getString(R.string.ui_dash_cancel), color = mikudColors().muted)
                 }
             }
         )
@@ -1596,14 +1745,14 @@ fun PoliciesTabContent(context: Context) {
     if (pendingNokiaTouchOffConfirm) {
         AlertDialog(
             onDismissRequest = { pendingNokiaTouchOffConfirm = false },
-            containerColor = Color(0xFF0E141B),
-            title = { Text(context.getString(R.string.ui_dash_turn_off_touch_in_the), color = Color.White, fontWeight = FontWeight.Bold) },
+            containerColor = mikudColors().bg,
+            title = { Text(context.getString(R.string.ui_dash_turn_off_touch_in_the), color = mikudColors().ink, fontWeight = FontWeight.Bold) },
             text = {
                 Text(
                     context.getString(R.string.ui_dash_the_home_screen_will_respond) +
                         context.getString(R.string.ui_dash_if_this_phone_has_no) +
                         context.getString(R.string.ui_dash_emergency_exit_on_the_device),
-                    color = Color.White.copy(alpha = 0.85f),
+                    color = mikudColors().muted,
                     fontSize = 13.sp
                 )
             },
@@ -1613,12 +1762,12 @@ fun PoliciesTabContent(context: Context) {
                     policyManager.setNokiaTouchEnabled(false)
                     refreshKey++
                 }) {
-                    Text(context.getString(R.string.ui_dash_yes_turn_off_touch), color = Color(0xFFE67E22), fontWeight = FontWeight.Bold)
+                    Text(context.getString(R.string.ui_dash_yes_turn_off_touch), color = mikudColors().warn, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { pendingNokiaTouchOffConfirm = false }) {
-                    Text(context.getString(R.string.ui_dash_cancel), color = Color.White.copy(alpha = 0.7f))
+                    Text(context.getString(R.string.ui_dash_cancel), color = mikudColors().muted)
                 }
             }
         )
@@ -1627,13 +1776,13 @@ fun PoliciesTabContent(context: Context) {
     if (pendingIabEnforceConfirm) {
         AlertDialog(
             onDismissRequest = { pendingIabEnforceConfirm = false },
-            containerColor = Color(0xFF0E141B),
-            title = { Text(context.getString(R.string.ui_dash_block_embedded_browsers), color = Color.White, fontWeight = FontWeight.Bold) },
+            containerColor = mikudColors().bg,
+            title = { Text(context.getString(R.string.ui_dash_block_embedded_browsers), color = mikudColors().ink, fontWeight = FontWeight.Bold) },
             text = {
                 Text(
                     context.getString(R.string.ui_dash_from_now_on_the_embedded) +
                         context.getString(R.string.ui_dash_if_you_have_been_testing),
-                    color = Color.White.copy(alpha = 0.85f),
+                    color = mikudColors().muted,
                     fontSize = 13.sp
                 )
             },
@@ -1643,12 +1792,12 @@ fun PoliciesTabContent(context: Context) {
                     policyManager.setEmbeddedBrowserSimulation(false)
                     refreshKey++
                 }) {
-                    Text(context.getString(R.string.ui_dash_yes_block), color = Color(0xFFE67E22), fontWeight = FontWeight.Bold)
+                    Text(context.getString(R.string.ui_dash_yes_block), color = mikudColors().warn, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { pendingIabEnforceConfirm = false }) {
-                    Text(context.getString(R.string.ui_dash_cancel), color = Color.White.copy(alpha = 0.7f))
+                    Text(context.getString(R.string.ui_dash_cancel), color = mikudColors().muted)
                 }
             }
         )
@@ -1709,7 +1858,7 @@ private fun setStealthModeEnabled(context: Context, enabled: Boolean): Boolean {
 @Composable
 fun PolicyGroupCard(title: String, content: @Composable ColumnScope.() -> Unit) {
     Card(
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF1A222C)),
+        colors = CardDefaults.cardColors(containerColor = mikudColors().surface),
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp)
     ) {
@@ -1718,7 +1867,7 @@ fun PolicyGroupCard(title: String, content: @Composable ColumnScope.() -> Unit) 
         ) {
             Text(
                 text = title,
-                color = Color(0xFFF5C438),
+                color = mikudColors().acc,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(bottom = 12.dp)
@@ -1753,13 +1902,13 @@ fun PolicySwitchRow(
         ) {
             Text(
                 text = label,
-                color = if (enabled) Color.White else Color.White.copy(alpha = 0.45f),
+                color = if (enabled) mikudColors().ink else mikudColors().muted,
                 fontSize = 14.sp
             )
             if (!subtitle.isNullOrBlank()) {
                 Text(
                     text = subtitle,
-                    color = Color.White.copy(alpha = if (enabled) 0.6f else 0.35f),
+                    color = mikudColors().muted,
                     fontSize = 11.sp,
                     lineHeight = 14.sp,
                     modifier = Modifier.padding(top = 2.dp)
@@ -1775,15 +1924,33 @@ fun PolicySwitchRow(
                 if (!accepted) checked = !newValue  // revert on failure
             },
             colors = SwitchDefaults.colors(
-                checkedThumbColor = Color(0xFF0E141B),
-                checkedTrackColor = Color(0xFFF5C438),
-                uncheckedThumbColor = Color.Gray,
-                uncheckedTrackColor = Color(0xFF0E141B),
-                disabledCheckedThumbColor = Color(0xFF0E141B).copy(alpha = 0.5f),
-                disabledCheckedTrackColor = Color(0xFFF5C438).copy(alpha = 0.4f),
-                disabledUncheckedThumbColor = Color.Gray.copy(alpha = 0.4f),
-                disabledUncheckedTrackColor = Color(0xFF0E141B).copy(alpha = 0.5f)
+                checkedThumbColor = mikudColors().onAcc,
+                checkedTrackColor = mikudColors().acc,
+                uncheckedThumbColor = mikudColors().muted,
+                uncheckedTrackColor = mikudColors().bg,
+                disabledCheckedThumbColor = mikudColors().onAcc.copy(alpha = 0.5f),
+                disabledCheckedTrackColor = mikudColors().acc.copy(alpha = 0.4f),
+                disabledUncheckedThumbColor = mikudColors().muted.copy(alpha = 0.4f),
+                disabledUncheckedTrackColor = mikudColors().bg.copy(alpha = 0.5f)
             )
+        )
+    }
+}
+
+@Composable
+private fun WatermarkChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(if (selected) mikudColors().acc else mikudColors().surfaceSub)
+            .clickable { onClick() }
+            .padding(horizontal = 12.dp, vertical = 8.dp)
+    ) {
+        Text(
+            text = label,
+            color = if (selected) mikudColors().onAcc else mikudColors().muted,
+            fontSize = 12.sp,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
         )
     }
 }
@@ -1941,7 +2108,7 @@ fun AppManagerTabContent(context: Context) {
             // Master switch: block popular non-kosher apps
             item(key = "cab_populares") {
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF1A222C)),
+                    colors = CardDefaults.cardColors(containerColor = mikudColors().surface),
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp)
                 ) {
@@ -1955,7 +2122,7 @@ fun AppManagerTabContent(context: Context) {
                         Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                             Text(
                                 text = context.getString(R.string.ui_dash_block_popular_non_kosher_apps),
-                                color = Color.White,
+                                color = mikudColors().ink,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = if (compacto) 13.sp else 14.sp
                             )
@@ -1964,14 +2131,14 @@ fun AppManagerTabContent(context: Context) {
                                     context.getString(R.string.ui_dash_hides_browsers_stores_social_apps)
                                 else
                                     context.getString(R.string.ui_dash_instantly_hides_browsers_non_kosher),
-                                color = Color.LightGray,
+                                color = mikudColors().muted,
                                 fontSize = 11.sp
                             )
                         }
                         if (isUpdatingPopular) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(24.dp),
-                                color = Color(0xFFF5C438),
+                                color = mikudColors().acc,
                                 strokeWidth = 2.dp
                             )
                         } else {
@@ -1995,8 +2162,8 @@ fun AppManagerTabContent(context: Context) {
                                     }
                                 },
                                 colors = SwitchDefaults.colors(
-                                    checkedThumbColor = Color(0xFF0E141B),
-                                    checkedTrackColor = Color(0xFFF5C438)
+                                    checkedThumbColor = mikudColors().onAcc,
+                                    checkedTrackColor = mikudColors().acc
                                 )
                             )
                         }
@@ -2009,16 +2176,16 @@ fun AppManagerTabContent(context: Context) {
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text(context.getString(R.string.ui_dash_search_app), color = Color.Gray) },
-                    leadingIcon = { Icon(Icons.Default.Search, context.getString(R.string.ui_dash_search), tint = Color.Gray) },
+                    placeholder = { Text(context.getString(R.string.ui_dash_search_app), color = mikudColors().muted) },
+                    leadingIcon = { Icon(Icons.Default.Search, context.getString(R.string.ui_dash_search), tint = mikudColors().muted) },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color(0xFFF5C438),
-                        unfocusedBorderColor = Color(0xFF1A222C),
-                        focusedContainerColor = Color(0xFF1A222C).copy(alpha = 0.3f),
-                        unfocusedContainerColor = Color(0xFF1A222C).copy(alpha = 0.3f),
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White
+                        focusedBorderColor = mikudColors().acc,
+                        unfocusedBorderColor = mikudColors().surface,
+                        focusedContainerColor = mikudColors().surface.copy(alpha = 0.3f),
+                        unfocusedContainerColor = mikudColors().surface.copy(alpha = 0.3f),
+                        focusedTextColor = mikudColors().ink,
+                        unfocusedTextColor = mikudColors().ink
                     ),
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp)
@@ -2055,10 +2222,10 @@ fun AppManagerTabContent(context: Context) {
                             onClick = { selectedFilter = filterKey },
                             label = { Text(filterLabel, fontSize = 12.sp) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = Color(0xFFF5C438),
-                                selectedLabelColor = Color(0xFF0E141B),
-                                containerColor = Color(0xFF1A222C).copy(alpha = 0.5f),
-                                labelColor = Color.White
+                                selectedContainerColor = mikudColors().acc,
+                                selectedLabelColor = mikudColors().onAcc,
+                                containerColor = mikudColors().surface.copy(alpha = 0.5f),
+                                labelColor = mikudColors().ink
                             )
                         )
                     }
@@ -2074,7 +2241,7 @@ fun AppManagerTabContent(context: Context) {
                             .height(160.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        CircularProgressIndicator(color = Color(0xFFF5C438))
+                        CircularProgressIndicator(color = mikudColors().acc)
                     }
                 }
             } else {
@@ -2083,7 +2250,7 @@ fun AppManagerTabContent(context: Context) {
                     item(key = "recargando") {
                         LinearProgressIndicator(
                             modifier = Modifier.fillMaxWidth(),
-                            color = Color(0xFFF5C438)
+                            color = mikudColors().acc
                         )
                     }
                 }
@@ -2095,7 +2262,7 @@ fun AppManagerTabContent(context: Context) {
                                 context.getString(R.string.ui_dash_no_apps_match_the_search)
                             else
                                 context.getString(R.string.ui_dash_no_apps_found),
-                            color = Color.LightGray,
+                            color = mikudColors().muted,
                             fontSize = 13.sp,
                             modifier = Modifier.padding(vertical = 16.dp)
                         )
@@ -2107,7 +2274,7 @@ fun AppManagerTabContent(context: Context) {
                     item(key = "sec_administrables") {
                         Text(
                             text = context.getString(R.string.ui_dash_manageable_apps, normalApps.size),
-                            color = Color(0xFFF5C438),
+                            color = mikudColors().acc,
                             fontWeight = FontWeight.Bold,
                             fontSize = 14.sp,
                             modifier = Modifier.padding(top = 4.dp)
@@ -2215,7 +2382,7 @@ fun AppManagerTabContent(context: Context) {
                     item(key = "sec_criticas") {
                         Text(
                             text = context.getString(R.string.ui_dash_critical_system_tools_cannot_be),
-                            color = Color.LightGray,
+                            color = mikudColors().muted,
                             fontWeight = FontWeight.Bold,
                             fontSize = 14.sp,
                             modifier = Modifier.padding(top = 12.dp)
@@ -2277,7 +2444,7 @@ fun AppRowItem(
     }
 
     Card(
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF1A222C)),
+        colors = CardDefaults.cardColors(containerColor = mikudColors().surface),
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp)
     ) {
@@ -2302,13 +2469,13 @@ fun AppRowItem(
                     modifier = Modifier
                         .size(iconoDp)
                         .clip(RoundedCornerShape(8.dp))
-                        .background(Color.Gray.copy(alpha = 0.3f)),
+                        .background(mikudColors().muted.copy(alpha = 0.3f)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Default.Info,
                         contentDescription = app.label,
-                        tint = Color.White
+                        tint = mikudColors().ink
                     )
                 }
             }
@@ -2321,7 +2488,7 @@ fun AppRowItem(
             ) {
                 Text(
                     text = app.label,
-                    color = Color.White,
+                    color = mikudColors().ink,
                     fontWeight = FontWeight.Bold,
                     fontSize = if (compacto) 14.sp else 15.sp,
                     maxLines = if (compacto) 1 else 2,
@@ -2329,7 +2496,7 @@ fun AppRowItem(
                 )
                 Text(
                     text = app.packageName,
-                    color = Color.LightGray,
+                    color = mikudColors().muted,
                     fontSize = if (compacto) 11.sp else 12.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -2344,7 +2511,7 @@ fun AppRowItem(
                     if (badgeLabel.isNotEmpty()) {
                         Text(
                             text = badgeLabel,
-                            color = Color(0xFFF5C438),
+                            color = mikudColors().acc,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -2359,9 +2526,9 @@ fun AppRowItem(
                         imageVector = Icons.Default.Settings,
                         contentDescription = context.getString(R.string.ui_dash_advanced_settings),
                         tint = if (perAppNetState || webViewModeState != EmbeddedBrowserDetector.APP_MODE_INHERIT) {
-                            Color(0xFFF5C438)
+                            mikudColors().acc
                         } else {
-                            Color.White
+                            mikudColors().ink
                         }
                     )
                 }
@@ -2377,7 +2544,7 @@ fun AppRowItem(
         }
         
         if (!app.isCritical) {
-            HorizontalDivider(color = Color(0xFF0E141B), thickness = 1.dp)
+            HorizontalDivider(color = mikudColors().line, thickness = 1.dp)
 
             if (compacto) {
                 // Small screen: horizontally scrollable chips (see the KDoc above).
@@ -2411,7 +2578,7 @@ fun AppRowItem(
                 Row(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(context.getString(R.string.ui_dash_hide), color = Color.White, fontSize = 11.sp)
+                    Text(context.getString(R.string.ui_dash_hide), color = mikudColors().ink, fontSize = 11.sp)
                     Spacer(modifier = Modifier.width(2.dp))
                     Switch(
                         checked = hideState,
@@ -2425,8 +2592,8 @@ fun AppRowItem(
                             }
                         },
                         colors = SwitchDefaults.colors(
-                            checkedThumbColor = Color(0xFF0E141B),
-                            checkedTrackColor = Color(0xFFF5C438)
+                            checkedThumbColor = mikudColors().onAcc,
+                            checkedTrackColor = mikudColors().acc
                         ),
                         modifier = Modifier.scale(0.7f)
                     )
@@ -2436,7 +2603,7 @@ fun AppRowItem(
                 Row(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(context.getString(R.string.ui_dash_suspend), color = Color.White, fontSize = 11.sp)
+                    Text(context.getString(R.string.ui_dash_suspend), color = mikudColors().ink, fontSize = 11.sp)
                     Spacer(modifier = Modifier.width(2.dp))
                     Switch(
                         checked = suspendState,
@@ -2450,8 +2617,8 @@ fun AppRowItem(
                             }
                         },
                         colors = SwitchDefaults.colors(
-                            checkedThumbColor = Color(0xFF0E141B),
-                            checkedTrackColor = Color(0xFFF5C438)
+                            checkedThumbColor = mikudColors().onAcc,
+                            checkedTrackColor = mikudColors().acc
                         ),
                         modifier = Modifier.scale(0.7f)
                     )
@@ -2461,7 +2628,7 @@ fun AppRowItem(
                 Row(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("WebView", color = Color.White, fontSize = 11.sp)
+                    Text("WebView", color = mikudColors().ink, fontSize = 11.sp)
                     Spacer(modifier = Modifier.width(2.dp))
                     Switch(
                         checked = webviewState,
@@ -2475,8 +2642,8 @@ fun AppRowItem(
                             }
                         },
                         colors = SwitchDefaults.colors(
-                            checkedThumbColor = Color(0xFF0E141B),
-                            checkedTrackColor = Color(0xFFF5C438)
+                            checkedThumbColor = mikudColors().onAcc,
+                            checkedTrackColor = mikudColors().acc
                         ),
                         modifier = Modifier.scale(0.7f)
                     )
@@ -2484,23 +2651,23 @@ fun AppRowItem(
             }
 
             if (expanded && !app.isCritical) {
-                HorizontalDivider(color = Color(0xFF0E141B), thickness = 1.dp)
+                HorizontalDivider(color = mikudColors().line, thickness = 1.dp)
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(context.getString(R.string.ui_dash_webview_iab_mode_this_app), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text(context.getString(R.string.ui_dash_webview_iab_mode_this_app), color = mikudColors().ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     Text(
                         context.getString(R.string.ui_dash_controls_embedded_browsers_in_this),
-                        color = Color.LightGray,
+                        color = mikudColors().muted,
                         fontSize = 11.sp
                     )
                     if (webviewState) {
                         Text(
                             context.getString(R.string.ui_dash_hard_dns_webview_block_is),
-                            color = Color(0xFFF5C438),
+                            color = mikudColors().acc,
                             fontSize = 11.sp
                         )
                     }
@@ -2545,25 +2712,25 @@ fun AppRowItem(
                                 },
                                 label = { Text((if (selected) "✓ " else "") + label, fontSize = 11.sp) },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = Color(0xFFF5C438),
-                                    selectedLabelColor = Color(0xFF0E141B),
-                                    containerColor = Color(0xFF0E141B),
-                                    labelColor = Color.White
+                                    selectedContainerColor = mikudColors().acc,
+                                    selectedLabelColor = mikudColors().onAcc,
+                                    containerColor = mikudColors().bg,
+                                    labelColor = mikudColors().ink
                                 )
                             )
                         }
                     }
 
                     if (supportsInternetBlock) {
-                        HorizontalDivider(color = Color(0xFF0E141B), thickness = 1.dp)
+                        HorizontalDivider(color = mikudColors().line, thickness = 1.dp)
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(context.getString(R.string.ui_dash_internet_block_by_domain), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                                Text(context.getString(R.string.ui_dash_blocks_this_app_s_domains), color = Color.LightGray, fontSize = 11.sp)
+                                Text(context.getString(R.string.ui_dash_internet_block_by_domain), color = mikudColors().ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                Text(context.getString(R.string.ui_dash_blocks_this_app_s_domains), color = mikudColors().muted, fontSize = 11.sp)
                             }
                             Switch(
                                 checked = perAppNetState,
@@ -2573,8 +2740,8 @@ fun AppRowItem(
                                     Toast.makeText(context, context.getString(if (enabled) R.string.ui_dash_net_blocked_in else R.string.ui_dash_net_allowed_in, app.label), Toast.LENGTH_SHORT).show()
                                 },
                                 colors = SwitchDefaults.colors(
-                                    checkedThumbColor = Color(0xFF0E141B),
-                                    checkedTrackColor = Color(0xFFF5C438)
+                                    checkedThumbColor = mikudColors().onAcc,
+                                    checkedTrackColor = mikudColors().acc
                                 )
                             )
                         }
@@ -2596,10 +2763,10 @@ private fun InterruptorCompacto(etiqueta: String, activo: Boolean, alCambiar: (B
         onClick = { alCambiar(!activo) },
         label = { Text((if (activo) "✓ " else "") + etiqueta, fontSize = 12.sp) },
         colors = FilterChipDefaults.filterChipColors(
-            selectedContainerColor = Color(0xFFF5C438),
-            selectedLabelColor = Color(0xFF0E141B),
-            containerColor = Color(0xFF0E141B),
-            labelColor = Color.White
+            selectedContainerColor = mikudColors().acc,
+            selectedLabelColor = mikudColors().onAcc,
+            containerColor = mikudColors().bg,
+            labelColor = mikudColors().ink
         )
     )
 }
@@ -2636,7 +2803,7 @@ fun TempInstallWindowCard(refreshKey: Int, onChanged: () -> Unit) {
 
     Card(
         colors = CardDefaults.cardColors(
-            containerColor = if (status.active) Color(0xFF1D2C24) else Color(0xFF1A222C)
+            containerColor = if (status.active) mikudColors().okSoft else mikudColors().surface
         ),
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp)
@@ -2648,7 +2815,7 @@ fun TempInstallWindowCard(refreshKey: Int, onChanged: () -> Unit) {
             ) {
                 Text(
                     text = if (status.active) context.getString(R.string.ui_dash_temporary_installation_on) else context.getString(R.string.ui_dash_allow_installing_apps_temporary),
-                    color = if (status.active) Color(0xFF58D68D) else Color(0xFFF5C438),
+                    color = if (status.active) mikudColors().ok else mikudColors().acc,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f)
@@ -2656,7 +2823,7 @@ fun TempInstallWindowCard(refreshKey: Int, onChanged: () -> Unit) {
             }
             Text(
                 text = context.getString(R.string.ui_dash_unlocks_play_store_and_lifts),
-                color = Color.White.copy(alpha = 0.75f),
+                color = mikudColors().muted,
                 fontSize = 12.sp
             )
 
@@ -2669,19 +2836,19 @@ fun TempInstallWindowCard(refreshKey: Int, onChanged: () -> Unit) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(8.dp))
-                        .background(Color(0xFF27AE60).copy(alpha = 0.18f))
+                        .background(mikudColors().ok.copy(alpha = 0.18f))
                         .padding(10.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
                         text = context.getString(R.string.ui_dash_remaining, org.nivut.app.mdm.TempInstallWindowClock.formatRemaining(remainingMs)),
-                        color = Color(0xFF82E0AA),
+                        color = mikudColors().ok,
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.sp
                     )
                     Text(
                         text = context.getString(R.string.ui_dash_relock_at, formattedDeadline),
-                        color = Color.White.copy(alpha = 0.8f),
+                        color = mikudColors().muted,
                         fontSize = 12.sp
                     )
                 }
@@ -2691,7 +2858,7 @@ fun TempInstallWindowCard(refreshKey: Int, onChanged: () -> Unit) {
                         Toast.makeText(context, context.getString(R.string.ui_dash_temporary_installation_closed_restrictions_restored), Toast.LENGTH_SHORT).show()
                         onChanged()
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC0392B), contentColor = Color.White),
+                    colors = ButtonDefaults.buttonColors(containerColor = mikudColors().danger, contentColor = mikudColors().onAcc),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(context.getString(R.string.ui_dash_block_now), fontWeight = FontWeight.Bold)
@@ -2699,7 +2866,7 @@ fun TempInstallWindowCard(refreshKey: Int, onChanged: () -> Unit) {
             } else if (status.lastCloseReason.isNotBlank()) {
                 Text(
                     text = context.getString(R.string.ui_dash_last_close, status.lastCloseReason),
-                    color = Color.White.copy(alpha = 0.55f),
+                    color = mikudColors().muted,
                     fontSize = 11.sp
                 )
             }
@@ -2726,10 +2893,10 @@ fun TempInstallWindowCard(refreshKey: Int, onChanged: () -> Unit) {
                         },
                         label = { Text(label, fontSize = 11.sp) },
                         colors = FilterChipDefaults.filterChipColors(
-                            containerColor = Color(0xFF0E141B),
-                            labelColor = Color.White.copy(alpha = 0.85f),
-                            selectedContainerColor = Color(0xFFF5C438),
-                            selectedLabelColor = Color(0xFF0E141B)
+                            containerColor = mikudColors().bg,
+                            labelColor = mikudColors().muted,
+                            selectedContainerColor = mikudColors().acc,
+                            selectedLabelColor = mikudColors().onAcc
                         )
                     )
                 }
@@ -2751,10 +2918,10 @@ fun TempInstallWindowCard(refreshKey: Int, onChanged: () -> Unit) {
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color(0xFFF5C438),
-                        unfocusedBorderColor = Color.White.copy(alpha = 0.4f),
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White
+                        focusedBorderColor = mikudColors().acc,
+                        unfocusedBorderColor = mikudColors().line,
+                        focusedTextColor = mikudColors().ink,
+                        unfocusedTextColor = mikudColors().ink
                     ),
                     modifier = Modifier.weight(1f)
                 )
@@ -2768,10 +2935,10 @@ fun TempInstallWindowCard(refreshKey: Int, onChanged: () -> Unit) {
                         onClick = { unitMultiplierMs = mult },
                         label = { Text(uLabel, fontSize = 11.sp) },
                         colors = FilterChipDefaults.filterChipColors(
-                            containerColor = Color(0xFF0E141B),
-                            labelColor = Color.White.copy(alpha = 0.85f),
-                            selectedContainerColor = Color(0xFFF5C438),
-                            selectedLabelColor = Color(0xFF0E141B)
+                            containerColor = mikudColors().bg,
+                            labelColor = mikudColors().muted,
+                            selectedContainerColor = mikudColors().acc,
+                            selectedLabelColor = mikudColors().onAcc
                         )
                     )
                 }
@@ -2805,7 +2972,7 @@ fun TempInstallWindowCard(refreshKey: Int, onChanged: () -> Unit) {
                         }
                     }
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF5C438), contentColor = Color(0xFF0E141B)),
+                colors = ButtonDefaults.buttonColors(containerColor = mikudColors().acc, contentColor = mikudColors().onAcc),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
@@ -2911,27 +3078,27 @@ fun PresetsTabContent(context: Context) {
         }
         item {
             Card(
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF1A222C)),
+                colors = CardDefaults.cardColors(containerColor = mikudColors().surface),
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(context.getString(R.string.ui_dash_save_current_settings_preset), color = Color(0xFFF5C438), fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text(context.getString(R.string.ui_dash_save_current_settings_preset), color = mikudColors().acc, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     Text(
                         context.getString(R.string.ui_dash_saves_all_active_policies_and),
-                        color = Color.White.copy(alpha = 0.7f),
+                        color = mikudColors().muted,
                         fontSize = 12.sp
                     )
                     OutlinedTextField(
                         value = presetNameInput,
                         onValueChange = { presetNameInput = it },
-                        placeholder = { Text(context.getString(R.string.ui_dash_e_g_strong_block_a), color = Color.Gray) },
+                        placeholder = { Text(context.getString(R.string.ui_dash_e_g_strong_block_a), color = mikudColors().muted) },
                         singleLine = true,
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = Color(0xFFF5C438),
-                            unfocusedBorderColor = Color.White.copy(alpha = 0.5f),
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White
+                            focusedBorderColor = mikudColors().acc,
+                            unfocusedBorderColor = mikudColors().line,
+                            focusedTextColor = mikudColors().ink,
+                            unfocusedTextColor = mikudColors().ink
                         ),
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -2957,7 +3124,7 @@ fun PresetsTabContent(context: Context) {
                                     Toast.makeText(context, context.getString(R.string.ui_dash_profile_saved_successfully), Toast.LENGTH_SHORT).show()
                                 }
                             },
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF5C438), contentColor = Color(0xFF0E141B))
+                            colors = ButtonDefaults.buttonColors(containerColor = mikudColors().acc, contentColor = mikudColors().onAcc)
                         ) {
                             Text(context.getString(R.string.ui_dash_save_on_device), fontWeight = FontWeight.Bold)
                         }
@@ -2979,7 +3146,7 @@ fun PresetsTabContent(context: Context) {
                                     }
                                 }
                             },
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2980B9), contentColor = Color.White)
+                            colors = ButtonDefaults.buttonColors(containerColor = mikudColors().surfaceSub, contentColor = mikudColors().ink)
                         ) {
                             Text(context.getString(R.string.ui_dash_export_to_file), fontWeight = FontWeight.Bold)
                         }
@@ -2990,15 +3157,15 @@ fun PresetsTabContent(context: Context) {
 
         item {
             Card(
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF1A222C)),
+                colors = CardDefaults.cardColors(containerColor = mikudColors().surface),
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(context.getString(R.string.ui_dash_import_backup_nivut), color = Color(0xFFF5C438), fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text(context.getString(R.string.ui_dash_import_backup_nivut), color = mikudColors().acc, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     Text(
                         context.getString(R.string.ui_dash_select_a_nivut_backup_file),
-                        color = Color.White.copy(alpha = 0.7f),
+                        color = mikudColors().muted,
                         fontSize = 12.sp
                     )
                     Button(
@@ -3011,7 +3178,7 @@ fun PresetsTabContent(context: Context) {
                                 Toast.makeText(context, context.getString(R.string.ui_error_fmt, e.message ?: ""), Toast.LENGTH_SHORT).show()
                             }
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF5C438), contentColor = Color(0xFF0E141B)),
+                        colors = ButtonDefaults.buttonColors(containerColor = mikudColors().acc, contentColor = mikudColors().onAcc),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(context.getString(R.string.ui_dash_load_nivut_file), fontWeight = FontWeight.Bold)
@@ -3021,18 +3188,18 @@ fun PresetsTabContent(context: Context) {
         }
 
         item {
-            Text(context.getString(R.string.ui_dash_profiles_saved_on_the_device), color = Color(0xFFF5C438), fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            Text(context.getString(R.string.ui_dash_profiles_saved_on_the_device), color = mikudColors().acc, fontWeight = FontWeight.Bold, fontSize = 16.sp)
         }
 
         if (presetsMap.isEmpty()) {
             item {
-                Text(context.getString(R.string.ui_dash_no_saved_profiles_yet), color = Color.Gray, fontSize = 13.sp)
+                Text(context.getString(R.string.ui_dash_no_saved_profiles_yet), color = mikudColors().muted, fontSize = 13.sp)
             }
         } else {
             items(presetsMap.keys.toList()) { name ->
                 val jsonStr = presetsMap[name] ?: ""
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF1A222C)),
+                    colors = CardDefaults.cardColors(containerColor = mikudColors().surface),
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(8.dp)
                 ) {
@@ -3040,7 +3207,7 @@ fun PresetsTabContent(context: Context) {
                         modifier = Modifier.padding(12.dp).fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text(name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text(name, color = mikudColors().ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                         FlowRow(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -3063,7 +3230,7 @@ fun PresetsTabContent(context: Context) {
                                         }
                                     }
                                 },
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF27AE60)),
+                                colors = ButtonDefaults.buttonColors(containerColor = mikudColors().ok),
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
                             ) {
                                 Text(context.getString(R.string.ui_dash_apply), fontSize = 10.sp)
@@ -3080,7 +3247,7 @@ fun PresetsTabContent(context: Context) {
                                         Toast.makeText(context, context.getString(R.string.ui_dash_export_error, e.message ?: ""), Toast.LENGTH_SHORT).show()
                                     }
                                 },
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2980B9)),
+                                colors = ButtonDefaults.buttonColors(containerColor = mikudColors().surfaceSub),
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
                             ) {
                                 Text(context.getString(R.string.ui_dash_export), fontSize = 10.sp)
@@ -3107,8 +3274,8 @@ fun PresetsTabContent(context: Context) {
 @Composable
 fun StatusLabelRow(label: String, value: String) {
     Column(modifier = Modifier.padding(vertical = 4.dp)) {
-        Text(label, color = Color.LightGray, fontSize = 12.sp)
-        Text(value, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        Text(label, color = mikudColors().muted, fontSize = 12.sp)
+        Text(value, color = mikudColors().ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.height(4.dp))
     }
 }
@@ -3144,8 +3311,8 @@ fun ServicesTabContent(
         false
     }
 
-    val navyMedium = Color(0xFF1A222C)
-    val accentOrange = Color(0xFFF5C438)
+    val navyMedium = mikudColors().surface
+    val accentOrange = mikudColors().acc
 
     LazyColumn(
         modifier = Modifier
@@ -3201,7 +3368,7 @@ fun ServicesTabContent(
 
                         AlertDialog(
                             onDismissRequest = { showChangePinDialog = false },
-                            containerColor = Color(0xFF0E141B),
+                            containerColor = mikudColors().bg,
                             title = {
                                 Text(
                                     context.getString(R.string.ui_dash_change_admin_pin),
@@ -3214,13 +3381,13 @@ fun ServicesTabContent(
                                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                     Text(
                                         context.getString(R.string.ui_dash_the_new_pin_must_have),
-                                        color = Color.White,
+                                        color = mikudColors().ink,
                                         fontSize = 13.sp
                                     )
                                     OutlinedTextField(
                                         value = newPin,
                                         onValueChange = { if (it.all { c -> c.isDigit() }) newPin = it },
-                                        label = { Text(context.getString(R.string.ui_dash_new_pin), color = Color.White.copy(alpha = 0.8f)) },
+                                        label = { Text(context.getString(R.string.ui_dash_new_pin), color = mikudColors().muted) },
                                         visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
                                         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                                             keyboardType = androidx.compose.ui.text.input.KeyboardType.NumberPassword
@@ -3228,16 +3395,16 @@ fun ServicesTabContent(
                                         singleLine = true,
                                         colors = OutlinedTextFieldDefaults.colors(
                                             focusedBorderColor = accentOrange,
-                                            unfocusedBorderColor = Color.White.copy(alpha = 0.5f),
-                                            focusedTextColor = Color.White,
-                                            unfocusedTextColor = Color.White
+                                            unfocusedBorderColor = mikudColors().line,
+                                            focusedTextColor = mikudColors().ink,
+                                            unfocusedTextColor = mikudColors().ink
                                         ),
                                         modifier = Modifier.fillMaxWidth()
                                     )
                                     OutlinedTextField(
                                         value = confirmPin,
                                         onValueChange = { if (it.all { c -> c.isDigit() }) confirmPin = it },
-                                        label = { Text(context.getString(R.string.ui_dash_confirm_pin), color = Color.White.copy(alpha = 0.8f)) },
+                                        label = { Text(context.getString(R.string.ui_dash_confirm_pin), color = mikudColors().muted) },
                                         visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
                                         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                                             keyboardType = androidx.compose.ui.text.input.KeyboardType.NumberPassword
@@ -3245,9 +3412,9 @@ fun ServicesTabContent(
                                         singleLine = true,
                                         colors = OutlinedTextFieldDefaults.colors(
                                             focusedBorderColor = accentOrange,
-                                            unfocusedBorderColor = Color.White.copy(alpha = 0.5f),
-                                            focusedTextColor = Color.White,
-                                            unfocusedTextColor = Color.White
+                                            unfocusedBorderColor = mikudColors().line,
+                                            focusedTextColor = mikudColors().ink,
+                                            unfocusedTextColor = mikudColors().ink
                                         ),
                                         modifier = Modifier.fillMaxWidth()
                                     )
@@ -3279,14 +3446,14 @@ fun ServicesTabContent(
                                             }
                                         }
                                     },
-                                    colors = ButtonDefaults.buttonColors(containerColor = accentOrange, contentColor = Color(0xFF0E141B))
+                                    colors = ButtonDefaults.buttonColors(containerColor = accentOrange, contentColor = mikudColors().onAcc)
                                 ) {
                                     Text(context.getString(R.string.ui_dash_save), fontWeight = FontWeight.Bold)
                                 }
                             },
                             dismissButton = {
                                 TextButton(onClick = { showChangePinDialog = false }) {
-                                    Text(context.getString(R.string.ui_dash_cancel), color = Color.LightGray)
+                                    Text(context.getString(R.string.ui_dash_cancel), color = mikudColors().muted)
                                 }
                             }
                         )
@@ -3303,7 +3470,7 @@ fun ServicesTabContent(
                     // Change PIN button
                     Button(
                         onClick = { showChangePinDialog = true },
-                        colors = ButtonDefaults.buttonColors(containerColor = accentOrange, contentColor = Color(0xFF0E141B)),
+                        colors = ButtonDefaults.buttonColors(containerColor = accentOrange, contentColor = mikudColors().onAcc),
                         shape = RoundedCornerShape(8.dp),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -3336,13 +3503,13 @@ fun ServicesTabContent(
                         }
                         Text(
                             context.getString(R.string.ui_dash_recovery_code, recoveryCode.ltr()),
-                            color = Color.White,
+                            color = mikudColors().ink,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
                             context.getString(R.string.ui_dash_used_for_the_emergency_purge),
-                            color = Color.LightGray,
+                            color = mikudColors().muted,
                             fontSize = 11.sp,
                             modifier = Modifier.padding(bottom = 16.dp)
                         )
@@ -3360,10 +3527,10 @@ fun ServicesTabContent(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(context.getString(R.string.ui_dash_notify_about_new_versions), color = Color.White, fontSize = 14.sp)
+                            Text(context.getString(R.string.ui_dash_notify_about_new_versions), color = mikudColors().ink, fontSize = 14.sp)
                             Text(
                                 context.getString(R.string.ui_dash_once_a_day_it_checks),
-                                color = Color.LightGray,
+                                color = mikudColors().muted,
                                 fontSize = 11.sp,
                                 modifier = Modifier.padding(top = 2.dp)
                             )
@@ -3387,9 +3554,9 @@ fun ServicesTabContent(
                         val accRunning = org.nivut.app.util.AccessibilityEnforcer.isServiceRunning(context)
                         val accZombie = !accRunning && org.nivut.app.util.AccessibilityEnforcer.isZombie(context)
                         val badgeColor = when {
-                            accRunning -> Color(0xFF27AE60)
-                            accZombie -> Color(0xFFD35400)
-                            else -> Color(0xFFE74C3C)
+                            accRunning -> mikudColors().ok
+                            accZombie -> mikudColors().warn
+                            else -> mikudColors().danger
                         }
                         val badgeLabel = when {
                             accRunning -> context.getString(R.string.ui_dash_active)
@@ -3399,7 +3566,7 @@ fun ServicesTabContent(
 
                         Column(modifier = Modifier.weight(1f)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(context.getString(R.string.ui_dash_accessibility_service), color = Color.White, fontSize = 14.sp)
+                                Text(context.getString(R.string.ui_dash_accessibility_service), color = mikudColors().ink, fontSize = 14.sp)
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Box(
                                     modifier = Modifier
@@ -3409,7 +3576,7 @@ fun ServicesTabContent(
                                 ) {
                                     Text(
                                         text = badgeLabel,
-                                        color = Color.White,
+                                        color = mikudColors().ink,
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.Bold
                                     )
@@ -3417,13 +3584,13 @@ fun ServicesTabContent(
                             }
                             Text(
                                 context.getString(R.string.ui_dash_required_to_block_webviews_and),
-                                color = Color.LightGray,
+                                color = mikudColors().muted,
                                 fontSize = 11.sp,
                                 modifier = Modifier.padding(top = 2.dp)
                             )
                         }
                         
-                        val navyDark = Color(0xFF0E141B)
+                        val navyDark = mikudColors().bg
                         Button(
                             onClick = {
                                 try {
@@ -3476,17 +3643,17 @@ fun ServicesTabContent(
 
                         Column(modifier = Modifier.weight(1f)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(context.getString(R.string.ui_dash_network_filtering_vpn_dns), color = Color.White, fontSize = 14.sp)
+                                Text(context.getString(R.string.ui_dash_network_filtering_vpn_dns), color = mikudColors().ink, fontSize = 14.sp)
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Box(
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(4.dp))
-                                        .background(if (vpnActive) Color(0xFF27AE60) else Color(0xFFE74C3C))
+                                        .background(if (vpnActive) mikudColors().ok else mikudColors().danger)
                                         .padding(horizontal = 6.dp, vertical = 2.dp)
                                 ) {
                                     Text(
                                         text = if (vpnActive) context.getString(R.string.ui_dash_active) else context.getString(R.string.ui_dash_inactive),
-                                        color = Color.White,
+                                        color = mikudColors().ink,
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.Bold
                                     )
@@ -3494,13 +3661,13 @@ fun ServicesTabContent(
                             }
                             Text(
                                 context.getString(R.string.ui_dash_dns_filter_that_blocks_non),
-                                color = Color.LightGray,
+                                color = mikudColors().muted,
                                 fontSize = 11.sp,
                                 modifier = Modifier.padding(top = 2.dp)
                             )
                         }
 
-                        val navyDark = Color(0xFF0E141B)
+                        val navyDark = mikudColors().bg
                         Button(
                             onClick = {
                                 val activity = context as? Activity
@@ -3570,17 +3737,17 @@ fun ServicesTabContent(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(context.getString(R.string.ui_dash_mdm_permissions_qr_no_pc), color = Color.White, fontSize = 14.sp)
+                                    Text(context.getString(R.string.ui_dash_mdm_permissions_qr_no_pc), color = mikudColors().ink, fontSize = 14.sp)
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Box(
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(4.dp))
-                                            .background(Color(0xFFD35400))
+                                            .background(mikudColors().warn)
                                             .padding(horizontal = 6.dp, vertical = 2.dp)
                                     ) {
                                         Text(
                                             text = context.getString(R.string.ui_dash_pending),
-                                            color = Color.White,
+                                            color = mikudColors().ink,
                                             fontSize = 10.sp,
                                             fontWeight = FontWeight.Bold
                                         )
@@ -3596,13 +3763,13 @@ fun ServicesTabContent(
                                 }
                                 Text(
                                     desc,
-                                    color = Color.LightGray,
+                                    color = mikudColors().muted,
                                     fontSize = 11.sp,
                                     modifier = Modifier.padding(top = 2.dp)
                                 )
                             }
 
-                            val navyDark = Color(0xFF0E141B)
+                            val navyDark = mikudColors().bg
                             Button(
                                 onClick = {
                                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
@@ -3650,7 +3817,7 @@ fun ServicesTabContent(
 
                     Text(
                         context.getString(R.string.ui_dash_if_the_device_is_factory),
-                        color = Color.LightGray,
+                        color = mikudColors().muted,
                         fontSize = 12.sp
                     )
 
@@ -3667,7 +3834,7 @@ fun ServicesTabContent(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(context.getString(R.string.ui_dash_turn_on_frp_lock), color = Color.White, fontSize = 14.sp)
+                        Text(context.getString(R.string.ui_dash_turn_on_frp_lock), color = mikudColors().ink, fontSize = 14.sp)
                         Switch(
                             checked = frpEnabled,
                             onCheckedChange = { enabled ->
@@ -3688,7 +3855,7 @@ fun ServicesTabContent(
                                 }
                             },
                             colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color(0xFF0E141B),
+                                checkedThumbColor = mikudColors().onAcc,
                                 checkedTrackColor = accentOrange
                             )
                         )
@@ -3701,10 +3868,10 @@ fun ServicesTabContent(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(context.getString(R.string.ui_dash_use_the_default_administrator_id), color = Color.White, fontSize = 14.sp)
+                            Text(context.getString(R.string.ui_dash_use_the_default_administrator_id), color = mikudColors().ink, fontSize = 14.sp)
                             Text(
                                 context.getString(R.string.ui_dash_keeps_the_default_id_protected),
-                                color = Color.LightGray,
+                                color = mikudColors().muted,
                                 fontSize = 11.sp,
                                 modifier = Modifier.padding(top = 2.dp)
                             )
@@ -3715,7 +3882,7 @@ fun ServicesTabContent(
                                 useDefaultFrp = useDef
                             },
                             colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color(0xFF0E141B),
+                                checkedThumbColor = mikudColors().onAcc,
                                 checkedTrackColor = accentOrange
                             )
                         )
@@ -3723,7 +3890,7 @@ fun ServicesTabContent(
 
                     if (useDefaultFrp) {
                         Card(
-                            colors = CardDefaults.cardColors(containerColor = Color(0xFF0E141B)),
+                            colors = CardDefaults.cardColors(containerColor = mikudColors().bg),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
@@ -3738,22 +3905,22 @@ fun ServicesTabContent(
                         OutlinedTextField(
                             value = frpAccountsText,
                             onValueChange = { frpAccountsText = it },
-                            label = { Text(context.getString(R.string.ui_dash_custom_google_ids_21_digits), color = Color.White.copy(alpha = 0.8f)) },
-                            placeholder = { Text(context.getString(R.string.ui_dash_e_g_id_1_id), color = Color.Gray) },
+                            label = { Text(context.getString(R.string.ui_dash_custom_google_ids_21_digits), color = mikudColors().muted) },
+                            placeholder = { Text(context.getString(R.string.ui_dash_e_g_id_1_id), color = mikudColors().muted) },
                             singleLine = true,
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = accentOrange,
-                                unfocusedBorderColor = Color.White.copy(alpha = 0.5f),
+                                unfocusedBorderColor = mikudColors().line,
                                 focusedLabelColor = accentOrange,
-                                unfocusedLabelColor = Color.White,
-                                focusedTextColor = Color.White,
-                                unfocusedTextColor = Color.White
+                                unfocusedLabelColor = mikudColors().ink,
+                                focusedTextColor = mikudColors().ink,
+                                unfocusedTextColor = mikudColors().ink
                             ),
                             modifier = Modifier.fillMaxWidth()
                         )
                         Text(
                             text = context.getString(R.string.ui_dash_frp_how_to_get_id),
-                            color = Color.LightGray,
+                            color = mikudColors().muted,
                             fontSize = 11.sp,
                             modifier = Modifier.padding(top = 6.dp)
                         )
@@ -3776,7 +3943,7 @@ fun ServicesTabContent(
                                 }
                             }
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = accentOrange, contentColor = Color(0xFF0E141B)),
+                        colors = ButtonDefaults.buttonColors(containerColor = accentOrange, contentColor = mikudColors().onAcc),
                         shape = RoundedCornerShape(8.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -3785,7 +3952,7 @@ fun ServicesTabContent(
 
                     Text(
                         context.getString(R.string.ui_dash_note_google_requires_the_account),
-                        color = Color.Gray,
+                        color = mikudColors().muted,
                         fontSize = 11.sp
                     )
                 }
@@ -3813,7 +3980,7 @@ fun ServicesTabContent(
 
                     Text(
                         context.getString(R.string.ui_dash_warning_these_actions_cannot_be),
-                        color = Color.LightGray,
+                        color = mikudColors().muted,
                         fontSize = 11.sp
                     )
 
@@ -3826,7 +3993,7 @@ fun ServicesTabContent(
                             onClick = {
                                 onTriggerPermissionsReauth()
                             },
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE67E22)),
+                            colors = ButtonDefaults.buttonColors(containerColor = mikudColors().warn),
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(8.dp)
                         ) {
@@ -3918,7 +4085,7 @@ fun DnsActivityTabContent(context: Context) {
             Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
                 Text(
                     context.getString(R.string.ui_dash_custom_dns_rules),
-                    color = Color(0xFFFF6D00),
+                    color = mikudColors().acc,
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp
                 )
@@ -3927,7 +4094,7 @@ fun DnsActivityTabContent(context: Context) {
                     context.getString(R.string.ui_dash_force_block_force_allow_beats) +
                     context.getString(R.string.ui_dash_webview_adblocker_etc_a_normal) +
                     context.getString(R.string.ui_dash_if_no_other_policy_already),
-                    color = Color.White.copy(alpha = 0.6f),
+                    color = mikudColors().muted,
                     fontSize = 11.sp
                 )
                 Spacer(modifier = Modifier.height(8.dp))
@@ -3938,8 +4105,8 @@ fun DnsActivityTabContent(context: Context) {
                     placeholder = { Text(context.getString(R.string.ui_dash_e_g_example_com)) },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color(0xFFFF6D00),
-                        cursorColor = Color(0xFFFF6D00)
+                        focusedBorderColor = mikudColors().acc,
+                        cursorColor = mikudColors().acc
                     )
                 )
                 Spacer(modifier = Modifier.height(6.dp))
@@ -3957,7 +4124,7 @@ fun DnsActivityTabContent(context: Context) {
                                 refreshKey++
                             }
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB71C1C)),
+                        colors = ButtonDefaults.buttonColors(containerColor = mikudColors().danger),
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
                     ) { Text(context.getString(R.string.ui_dash_block), fontSize = 10.sp) }
                     Button(
@@ -3969,7 +4136,7 @@ fun DnsActivityTabContent(context: Context) {
                                 refreshKey++
                             }
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFF1744)),
+                        colors = ButtonDefaults.buttonColors(containerColor = mikudColors().danger),
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
                     ) { Text(context.getString(R.string.ui_dash_force_block), fontSize = 10.sp) }
                     Button(
@@ -3981,7 +4148,7 @@ fun DnsActivityTabContent(context: Context) {
                                 refreshKey++
                             }
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2E7D32)),
+                        colors = ButtonDefaults.buttonColors(containerColor = mikudColors().ok),
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
                     ) { Text(context.getString(R.string.ui_dash_allow), fontSize = 10.sp) }
                     Button(
@@ -3993,7 +4160,7 @@ fun DnsActivityTabContent(context: Context) {
                                 refreshKey++
                             }
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00E676), contentColor = Color.Black),
+                        colors = ButtonDefaults.buttonColors(containerColor = mikudColors().ok, contentColor = mikudColors().onAcc),
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
                     ) { Text(context.getString(R.string.ui_dash_force_allow), fontSize = 10.sp) }
                 }
@@ -4001,7 +4168,7 @@ fun DnsActivityTabContent(context: Context) {
                 Text(
                     if (customRules.isEmpty()) context.getString(R.string.ui_dash_no_saved_rules_yet)
                     else context.getString(R.string.ui_dash_saved_rules, customRules.size),
-                    color = Color.Gray,
+                    color = mikudColors().muted,
                     fontSize = 12.sp
                 )
             }
@@ -4021,14 +4188,14 @@ fun DnsActivityTabContent(context: Context) {
                     refreshKey++
                 }
             )
-            HorizontalDivider(color = Color.White.copy(alpha = 0.1f), thickness = 0.5.dp)
+            HorizontalDivider(color = mikudColors().line, thickness = 0.5.dp)
         }
 
         item {
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 context.getString(R.string.ui_dash_recent_activity),
-                color = Color(0xFFFF6D00),
+                color = mikudColors().acc,
                 fontWeight = FontWeight.Bold,
                 fontSize = 16.sp,
                 modifier = Modifier.padding(horizontal = 16.dp)
@@ -4043,8 +4210,8 @@ fun DnsActivityTabContent(context: Context) {
                         onClick = { windowMinutes = minutes; refreshKey++ },
                         label = { Text(if (minutes == 60) context.getString(R.string.ui_dash_preset_hour, 1) else context.getString(R.string.ui_dash_preset_min, minutes)) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Color(0xFFFF6D00),
-                            selectedLabelColor = Color.White
+                            selectedContainerColor = mikudColors().acc,
+                            selectedLabelColor = mikudColors().onAcc
                         )
                     )
                 }
@@ -4057,8 +4224,8 @@ fun DnsActivityTabContent(context: Context) {
                 leadingIcon = { Icon(Icons.Default.Search, context.getString(R.string.ui_dash_search)) },
                 singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Color(0xFFFF6D00),
-                    cursorColor = Color(0xFFFF6D00)
+                    focusedBorderColor = mikudColors().acc,
+                    cursorColor = mikudColors().acc
                 )
             )
             Spacer(modifier = Modifier.height(8.dp))
@@ -4066,7 +4233,7 @@ fun DnsActivityTabContent(context: Context) {
                 context.getString(R.string.ui_dash_domains_in_window, activity.size, windowMinutes),
                 modifier = Modifier.padding(horizontal = 16.dp),
                 style = MaterialTheme.typography.bodySmall,
-                color = Color.Gray
+                color = mikudColors().muted
             )
             Spacer(modifier = Modifier.height(4.dp))
         }
@@ -4078,7 +4245,7 @@ fun DnsActivityTabContent(context: Context) {
                         context.getString(R.string.ui_dash_no_dns_activity_in_this) +
                         context.getString(R.string.ui_dash_open_an_app_and_come),
                         textAlign = TextAlign.Center,
-                        color = Color.Gray
+                        color = mikudColors().muted
                     )
                 }
             }
@@ -4100,7 +4267,7 @@ fun DnsActivityTabContent(context: Context) {
                     }
                 )
                 HorizontalDivider(
-                    color = Color.White.copy(alpha = 0.1f),
+                    color = mikudColors().line,
                     thickness = 0.5.dp
                 )
             }
@@ -4123,10 +4290,10 @@ private fun DnsCustomRuleRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         val (estado, color) = when (rule) {
-            RuleType.FORCE_BLOCK -> context.getString(R.string.ui_dash_force_blocked) to Color(0xFFFF1744)
-            RuleType.BLOCK -> context.getString(R.string.ui_dash_blocked_normal) to Color(0xFFFF5252)
-            RuleType.FORCE_ALLOW -> context.getString(R.string.ui_dash_force_allowed) to Color(0xFF00E676)
-            RuleType.ALLOW -> context.getString(R.string.ui_dash_allowed_normal) to Color(0xFF69F0AE)
+            RuleType.FORCE_BLOCK -> context.getString(R.string.ui_dash_force_blocked) to mikudColors().danger
+            RuleType.BLOCK -> context.getString(R.string.ui_dash_blocked_normal) to mikudColors().danger
+            RuleType.FORCE_ALLOW -> context.getString(R.string.ui_dash_force_allowed) to mikudColors().ok
+            RuleType.ALLOW -> context.getString(R.string.ui_dash_allowed_normal) to mikudColors().ok
         }
         Box(
             modifier = Modifier
@@ -4136,16 +4303,16 @@ private fun DnsCustomRuleRow(
         )
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(domain.ltr(), fontWeight = FontWeight.Medium, color = Color.White, fontSize = 13.sp, maxLines = 1)
+            Text(domain.ltr(), fontWeight = FontWeight.Medium, color = mikudColors().ink, fontSize = 13.sp, maxLines = 1)
             Text(estado, color = color, style = MaterialTheme.typography.labelSmall)
         }
         if (rule == RuleType.BLOCK || rule == RuleType.ALLOW) {
             TextButton(onClick = onForce) {
-                Text(context.getString(R.string.ui_dash_force), color = Color(0xFFFFD180), fontSize = 11.sp)
+                Text(context.getString(R.string.ui_dash_force), color = mikudColors().warn, fontSize = 11.sp)
             }
         }
         TextButton(onClick = onRemove) {
-            Text(context.getString(R.string.ui_dash_remove), color = Color(0xFFFF5252), fontSize = 11.sp)
+            Text(context.getString(R.string.ui_dash_remove), color = mikudColors().danger, fontSize = 11.sp)
         }
     }
 }
@@ -4167,9 +4334,9 @@ private fun DnsActivityRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         val indicatorColor = when (summary.effectiveRule) {
-            RuleType.BLOCK, RuleType.FORCE_BLOCK -> Color(0xFFFF1744)
-            RuleType.ALLOW, RuleType.FORCE_ALLOW -> Color(0xFF00E676)
-            else -> Color(0xFFFF6D00)
+            RuleType.BLOCK, RuleType.FORCE_BLOCK -> mikudColors().danger
+            RuleType.ALLOW, RuleType.FORCE_ALLOW -> mikudColors().ok
+            else -> mikudColors().acc
         }
         Box(
             modifier = Modifier
@@ -4184,7 +4351,7 @@ private fun DnsActivityRow(
             Text(
                 summary.domain.ltr(),
                 fontWeight = FontWeight.Medium,
-                color = Color.White,
+                color = mikudColors().ink,
                 fontSize = 13.sp,
                 maxLines = 1
             )
@@ -4197,20 +4364,20 @@ private fun DnsActivityRow(
             Text(
                 "$rango  ·  ${summary.hitCount}x",
                 style = MaterialTheme.typography.bodySmall,
-                color = Color.Gray
+                color = mikudColors().muted
             )
 
             val (estado, color) = when {
                 summary.effectiveRule == RuleType.FORCE_BLOCK ->
-                    context.getString(R.string.ui_dash_force_blocked) to Color(0xFFFF5252)
+                    context.getString(R.string.ui_dash_force_blocked) to mikudColors().danger
                 summary.effectiveRule == RuleType.FORCE_ALLOW ->
-                    context.getString(R.string.ui_dash_force_allowed) to Color(0xFF69F0AE)
+                    context.getString(R.string.ui_dash_force_allowed) to mikudColors().ok
                 summary.effectiveRule == RuleType.BLOCK && summary.explicitRule == null ->
-                    context.getString(R.string.ui_dash_blocked_inherited) to Color(0xFFFF5252)
+                    context.getString(R.string.ui_dash_blocked_inherited) to mikudColors().danger
                 summary.effectiveRule == RuleType.BLOCK ->
-                    context.getString(R.string.ui_dash_blocked_normal) to Color(0xFFFF5252)
+                    context.getString(R.string.ui_dash_blocked_normal) to mikudColors().danger
                 summary.effectiveRule == RuleType.ALLOW ->
-                    context.getString(R.string.ui_dash_allowed_normal) to Color(0xFF69F0AE)
+                    context.getString(R.string.ui_dash_allowed_normal) to mikudColors().ok
                 else ->
                     "" to Color.Transparent
             }
@@ -4222,15 +4389,15 @@ private fun DnsActivityRow(
         when {
             (summary.effectiveRule == RuleType.BLOCK || summary.effectiveRule == RuleType.FORCE_BLOCK) && summary.explicitRule == null ->
                 TextButton(onClick = onAllow) {
-                    Text(context.getString(R.string.ui_dash_allow), color = Color(0xFF69F0AE), fontSize = 11.sp)
+                    Text(context.getString(R.string.ui_dash_allow), color = mikudColors().ok, fontSize = 11.sp)
                 }
             summary.explicitRule != null ->
                 TextButton(onClick = onClearRule) {
-                    Text(context.getString(R.string.ui_dash_remove), color = Color(0xFFFF5252), fontSize = 11.sp)
+                    Text(context.getString(R.string.ui_dash_remove), color = mikudColors().danger, fontSize = 11.sp)
                 }
             else ->
                 TextButton(onClick = onBlock) {
-                    Text(context.getString(R.string.ui_dash_block), color = Color(0xFFFF5252), fontSize = 11.sp)
+                    Text(context.getString(R.string.ui_dash_block), color = mikudColors().danger, fontSize = 11.sp)
                 }
         }
     }

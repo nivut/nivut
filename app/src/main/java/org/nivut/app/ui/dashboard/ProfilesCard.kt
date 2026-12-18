@@ -37,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import org.nivut.app.ui.theme.mikudColors
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -58,10 +59,6 @@ import org.nivut.app.security.PinGatePolicy
 import org.nivut.app.security.PinManager
 import org.nivut.app.security.SessionManager
 
-private val CardBg = Color(0xFF1A222C)
-private val Accent = Color(0xFFF5C438)
-private val Green = Color(0xFF27AE60)
-private val DialogBg = Color(0xFF0B2447)
 
 /**
  * Dialog that asks for the PIN again for a specific action, even when the admin panel is
@@ -75,11 +72,11 @@ fun PinConfirmDialog(message: String, onDismiss: () -> Unit, onConfirmed: () -> 
     var error by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = DialogBg,
-        title = { Text(stringResource(R.string.pin_dialog_title), color = Accent, fontWeight = FontWeight.Bold) },
+        containerColor = mikudColors().surface,
+        title = { Text(stringResource(R.string.pin_dialog_title), color = mikudColors().acc, fontWeight = FontWeight.Bold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(message, color = Color.White, fontSize = 13.sp)
+                Text(message, color = mikudColors().ink, fontSize = 13.sp)
                 OutlinedTextField(
                     value = pin,
                     onValueChange = { pin = it; error = "" },
@@ -110,10 +107,10 @@ fun PinConfirmDialog(message: String, onDismiss: () -> Unit, onConfirmed: () -> 
                         }
                     }
                 }
-            }) { Text(stringResource(R.string.pin_dialog_confirm), color = Color(0xFF2ECC71), fontWeight = FontWeight.Bold) }
+            }) { Text(stringResource(R.string.pin_dialog_confirm), color = mikudColors().ok, fontWeight = FontWeight.Bold) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.pin_dialog_cancel), color = Color.White.copy(alpha = 0.7f)) }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.pin_dialog_cancel), color = mikudColors().muted) }
         }
     )
 }
@@ -169,22 +166,22 @@ fun MasterProfilesCard(policyManager: PolicyManager, onApplied: () -> Unit) {
     }
 
     Card(
-        colors = CardDefaults.cardColors(containerColor = CardBg),
+        colors = CardDefaults.cardColors(containerColor = mikudColors().surface),
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.profiles_card_title), color = Accent, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-            Text(stringResource(R.string.profiles_card_subtitle), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp)
-            Text(stringResource(R.string.ui_profiles_explain), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp)
+            Text(stringResource(R.string.profiles_card_title), color = mikudColors().acc, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            Text(stringResource(R.string.profiles_card_subtitle), color = mikudColors().muted, fontSize = 12.sp)
+            Text(stringResource(R.string.ui_profiles_explain), color = mikudColors().muted, fontSize = 12.sp)
 
             if (choicePending) {
-                Banner(stringResource(R.string.profiles_choice_pending), Color(0xFFE67E22))
+                Banner(stringResource(R.string.profiles_choice_pending), mikudColors().warn)
             }
             if (graceActive) {
                 Banner(
                     stringResource(R.string.grace_active, ProfileNotifier.formatRemaining(graceRemaining)),
-                    Color(0xFF3498DB)
+                    mikudColors().acc
                 )
                 OutlinedButton(
                     onClick = {
@@ -194,7 +191,7 @@ fun MasterProfilesCard(policyManager: PolicyManager, onApplied: () -> Unit) {
                     },
                     enabled = !busy,
                     modifier = Modifier.fillMaxWidth()
-                ) { Text(stringResource(R.string.grace_end_now), color = Accent, fontSize = 13.sp) }
+                ) { Text(stringResource(R.string.grace_end_now), color = mikudColors().acc, fontSize = 13.sp) }
             }
 
             EnrollmentProfiles.SELECTABLE.forEach { profile ->
@@ -204,15 +201,15 @@ fun MasterProfilesCard(policyManager: PolicyManager, onApplied: () -> Unit) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
-                        .background(if (isApplied || isTarget) Green.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.05f))
+                        .background(if (isApplied || isTarget) mikudColors().ok.copy(alpha = 0.16f) else mikudColors().surface)
                         .padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Text(profile.label, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                    if (isApplied) Text(stringResource(R.string.profiles_applied), color = Color(0xFF2ECC71), fontSize = 11.sp)
-                    if (isTarget) Text(stringResource(R.string.profiles_chosen_for_grace), color = Color(0xFF2ECC71), fontSize = 11.sp)
-                    Text(profile.summary, color = Color.White.copy(alpha = 0.75f), fontSize = 12.sp)
-                    profile.warning?.let { Text("⚠️ $it", color = Accent, fontSize = 11.sp) }
+                    Text(profile.label, color = mikudColors().ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    if (isApplied) Text(stringResource(R.string.profiles_applied), color = mikudColors().ok, fontSize = 11.sp)
+                    if (isTarget) Text(stringResource(R.string.profiles_chosen_for_grace), color = mikudColors().ok, fontSize = 11.sp)
+                    Text(profile.summary, color = mikudColors().muted, fontSize = 12.sp)
+                    profile.warning?.let { Text("⚠️ $it", color = mikudColors().acc, fontSize = 11.sp) }
                     Button(
                         onClick = {
                             val msg = profile.label
@@ -232,12 +229,12 @@ fun MasterProfilesCard(policyManager: PolicyManager, onApplied: () -> Unit) {
                             }
                         },
                         enabled = !busy && !isApplied,
-                        colors = ButtonDefaults.buttonColors(containerColor = Green),
+                        colors = ButtonDefaults.buttonColors(containerColor = mikudColors().ok),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
                             stringResource(if (graceActive) R.string.profiles_choose else R.string.profiles_apply_now),
-                            color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp
+                            color = mikudColors().ink, fontWeight = FontWeight.Bold, fontSize = 13.sp
                         )
                     }
                 }
@@ -257,14 +254,14 @@ fun MasterProfilesCard(policyManager: PolicyManager, onApplied: () -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(10.dp))
-                    .background(Color.White.copy(alpha = 0.05f))
+                    .background(mikudColors().surface)
                     .padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         stringResource(R.string.install_pin_switch_title),
-                        color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+                        color = mikudColors().ink, fontWeight = FontWeight.Bold, fontSize = 13.sp,
                         modifier = Modifier.weight(1f)
                     )
                     Switch(
@@ -285,10 +282,10 @@ fun MasterProfilesCard(policyManager: PolicyManager, onApplied: () -> Unit) {
                 }
                 Text(
                     stringResource(if (installPinRequired) R.string.install_pin_switch_on else R.string.install_pin_switch_off),
-                    color = Color.White.copy(alpha = 0.7f), fontSize = 11.sp
+                    color = mikudColors().muted, fontSize = 11.sp
                 )
                 if (graceActive) {
-                    Text(stringResource(R.string.install_pin_switch_grace), color = Color(0xFF8FC4E8), fontSize = 11.sp)
+                    Text(stringResource(R.string.install_pin_switch_grace), color = mikudColors().acc, fontSize = 11.sp)
                 }
             }
         }
@@ -308,11 +305,11 @@ fun MasterProfilesCard(policyManager: PolicyManager, onApplied: () -> Unit) {
     if (showEndGraceChooser) {
         AlertDialog(
             onDismissRequest = { showEndGraceChooser = false },
-            containerColor = DialogBg,
-            title = { Text(stringResource(R.string.grace_end_now_dialog_title), color = Accent, fontWeight = FontWeight.Bold) },
+            containerColor = mikudColors().surface,
+            title = { Text(stringResource(R.string.grace_end_now_dialog_title), color = mikudColors().acc, fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.grace_end_now_dialog_text), color = Color.White, fontSize = 13.sp)
+                    Text(stringResource(R.string.grace_end_now_dialog_text), color = mikudColors().ink, fontSize = 13.sp)
                     EnrollmentProfiles.SELECTABLE.forEach { profile ->
                         Button(
                             onClick = {
@@ -320,16 +317,16 @@ fun MasterProfilesCard(policyManager: PolicyManager, onApplied: () -> Unit) {
                                 // applyMasterProfile cancels the setup period before applying.
                                 applyProfile(profile.id)
                             },
-                            colors = ButtonDefaults.buttonColors(containerColor = Green),
+                            colors = ButtonDefaults.buttonColors(containerColor = mikudColors().ok),
                             modifier = Modifier.fillMaxWidth()
-                        ) { Text(profile.label, color = Color.White, fontSize = 13.sp) }
+                        ) { Text(profile.label, color = mikudColors().ink, fontSize = 13.sp) }
                     }
                 }
             },
             confirmButton = {},
             dismissButton = {
                 TextButton(onClick = { showEndGraceChooser = false }) {
-                    Text(stringResource(R.string.pin_dialog_cancel), color = Color.White.copy(alpha = 0.7f))
+                    Text(stringResource(R.string.pin_dialog_cancel), color = mikudColors().muted)
                 }
             }
         )
@@ -340,7 +337,7 @@ fun MasterProfilesCard(policyManager: PolicyManager, onApplied: () -> Unit) {
 private fun Banner(text: String, color: Color) {
     Text(
         text,
-        color = Color.White,
+        color = mikudColors().ink,
         fontSize = 12.sp,
         modifier = Modifier
             .fillMaxWidth()
@@ -411,24 +408,24 @@ private fun InternetAllowlistSection(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
-            .background(Color.White.copy(alpha = 0.05f))
+            .background(mikudColors().surface)
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Text(stringResource(R.string.internet_list_title), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-        Text(stringResource(R.string.internet_list_subtitle), color = Color.White.copy(alpha = 0.7f), fontSize = 11.sp)
+        Text(stringResource(R.string.internet_list_title), color = mikudColors().ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+        Text(stringResource(R.string.internet_list_subtitle), color = mikudColors().muted, fontSize = 11.sp)
         if (!profileUsesList) {
-            Text(stringResource(R.string.internet_list_inactive), color = Color(0xFF8FC4E8), fontSize = 11.sp)
+            Text(stringResource(R.string.internet_list_inactive), color = mikudColors().acc, fontSize = 11.sp)
         }
         if (list.isEmpty()) {
-            Text(stringResource(R.string.internet_list_empty), color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+            Text(stringResource(R.string.internet_list_empty), color = mikudColors().muted, fontSize = 12.sp)
         }
         list.forEach { pkg ->
             val label = labelOf(context, pkg)
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(label, color = Color.White, fontSize = 13.sp)
-                    Text(pkg.ltr(), color = Color.White.copy(alpha = 0.5f), fontSize = 10.sp)
+                    Text(label, color = mikudColors().ink, fontSize = 13.sp)
+                    Text(pkg.ltr(), color = mikudColors().muted, fontSize = 10.sp)
                 }
                 TextButton(onClick = {
                     requirePin(PinGatePolicy.Action.REMOVE_INTERNET_APP, "− $label") {
@@ -438,14 +435,14 @@ private fun InternetAllowlistSection(
                             Toast.makeText(context, context.getString(R.string.internet_list_removed, label), Toast.LENGTH_SHORT).show()
                         }
                     }
-                }) { Text(stringResource(R.string.internet_list_remove), color = Color(0xFFEF4444), fontSize = 12.sp) }
+                }) { Text(stringResource(R.string.internet_list_remove), color = mikudColors().danger, fontSize = 12.sp) }
             }
         }
         OutlinedButton(onClick = { showPicker = true }, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.internet_list_add_installed), color = Accent, fontSize = 13.sp)
+            Text(stringResource(R.string.internet_list_add_installed), color = mikudColors().acc, fontSize = 13.sp)
         }
 
-        Text(stringResource(R.string.internet_list_suggestions), color = Accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+        Text(stringResource(R.string.internet_list_suggestions), color = mikudColors().acc, fontWeight = FontWeight.Bold, fontSize = 12.sp)
         IsraeliAppCatalog.notYetIn(list).forEach { s ->
             val installed = remember(s.packageName, tick) { isInstalled(context, s.packageName) }
             Row(
@@ -456,9 +453,9 @@ private fun InternetAllowlistSection(
                     .clickable { add(s.packageName) }
                     .padding(vertical = 6.dp, horizontal = 4.dp)
             ) {
-                Text("+ ${s.label}", color = Color.White, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                Text("+ ${s.label}", color = mikudColors().ink, fontSize = 13.sp, modifier = Modifier.weight(1f))
                 if (!installed) {
-                    Text(stringResource(R.string.internet_list_not_installed), color = Color.White.copy(alpha = 0.45f), fontSize = 10.sp)
+                    Text(stringResource(R.string.internet_list_not_installed), color = mikudColors().muted, fontSize = 10.sp)
                 }
             }
         }
@@ -469,8 +466,8 @@ private fun InternetAllowlistSection(
         val apps = remember { launchableApps(context).filter { policyManager.canHaveInternet(it.packageName) } }
         AlertDialog(
             onDismissRequest = { showPicker = false },
-            containerColor = DialogBg,
-            title = { Text(stringResource(R.string.internet_list_pick_title), color = Accent, fontWeight = FontWeight.Bold) },
+            containerColor = mikudColors().surface,
+            title = { Text(stringResource(R.string.internet_list_pick_title), color = mikudColors().acc, fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
@@ -496,8 +493,8 @@ private fun InternetAllowlistSection(
                                     }
                                     .padding(vertical = 8.dp)
                             ) {
-                                Text(app.label, color = Color.White, fontSize = 13.sp)
-                                Text(app.packageName.ltr(), color = Color.White.copy(alpha = 0.5f), fontSize = 10.sp)
+                                Text(app.label, color = mikudColors().ink, fontSize = 13.sp)
+                                Text(app.packageName.ltr(), color = mikudColors().muted, fontSize = 10.sp)
                             }
                         }
                     }
@@ -506,7 +503,7 @@ private fun InternetAllowlistSection(
             confirmButton = {},
             dismissButton = {
                 TextButton(onClick = { showPicker = false }) {
-                    Text(stringResource(R.string.pin_dialog_cancel), color = Color.White.copy(alpha = 0.7f))
+                    Text(stringResource(R.string.pin_dialog_cancel), color = mikudColors().muted)
                 }
             }
         )

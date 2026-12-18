@@ -33,6 +33,7 @@ import org.nivut.app.R
 import org.nivut.app.security.PinManager
 import org.nivut.app.security.SessionManager
 import org.nivut.app.ui.dashboard.DashboardActivity
+import org.nivut.app.ui.theme.mikudColors
 
 class SetupPinActivity : ComponentActivity() {
 
@@ -94,12 +95,8 @@ fun SetupPinScreen(onPinSet: (String) -> Unit) {
     val pinWeakError = stringResource(R.string.ui_pin_weak)
     val pinMismatchError = stringResource(R.string.ui_pin_mismatch)
 
-    // Dark-mode colors
-    val navyDark = Color(0xFF0E141B)
+    val mk = mikudColors()
     val compacto = androidx.compose.ui.platform.LocalConfiguration.current.let { it.screenWidthDp < 360 || it.screenHeightDp < 600 }
-    val navyMedium = Color(0xFF1A222C)
-    val accentOrange = Color(0xFFF5C438)
-    val alertRed = Color(0xFFF87171)
 
     val scrollState = rememberScrollState()
     val focusRequester = remember { FocusRequester() }
@@ -111,7 +108,7 @@ fun SetupPinScreen(onPinSet: (String) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(navyDark)
+            .background(mk.bg)
             .verticalScroll(scrollState)
             .focusRequester(focusRequester)
             .focusable()
@@ -191,7 +188,7 @@ fun SetupPinScreen(onPinSet: (String) -> Unit) {
         ) {
             Text(
                 text = stringResource(R.string.ui_app_name),
-                color = accentOrange,
+                color = mk.acc,
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center
@@ -199,7 +196,7 @@ fun SetupPinScreen(onPinSet: (String) -> Unit) {
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = headerText,
-                color = Color.White,
+                color = mk.ink,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center
@@ -207,7 +204,7 @@ fun SetupPinScreen(onPinSet: (String) -> Unit) {
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = subtext,
-                color = Color.LightGray,
+                color = mk.muted,
                 fontSize = 14.sp,
                 textAlign = TextAlign.Center
             )
@@ -216,7 +213,7 @@ fun SetupPinScreen(onPinSet: (String) -> Unit) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = errorMessage,
-                    color = alertRed,
+                    color = mk.danger,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center
@@ -241,7 +238,7 @@ fun SetupPinScreen(onPinSet: (String) -> Unit) {
                         .padding(horizontal = dotMargin)
                         .size(dotSize)
                         .clip(CircleShape)
-                        .background(if (filled) accentOrange else navyMedium)
+                        .background(if (filled) mk.acc else mk.surfaceSub)
                 )
             }
         }
@@ -303,8 +300,8 @@ fun SetupPinScreen(onPinSet: (String) -> Unit) {
                                 }
                             },
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = if (key == "OK") accentOrange else navyMedium,
-                                contentColor = if (key == "OK") navyDark else Color.White
+                                containerColor = if (key == "OK") mk.acc else mk.surface,
+                                contentColor = if (key == "OK") mk.onAcc else mk.ink
                             ),
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier
@@ -328,7 +325,7 @@ fun SetupPinScreen(onPinSet: (String) -> Unit) {
         if (!isDeviceOwner) {
             OutlinedButton(
                 onClick = { showMultimediaDialog = true },
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = accentOrange),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = mk.acc),
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {

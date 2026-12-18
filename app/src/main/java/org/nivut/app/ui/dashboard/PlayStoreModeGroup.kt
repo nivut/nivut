@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import org.nivut.app.ui.theme.mikudColors
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -55,7 +56,7 @@ fun PlayStoreModeGroup(refreshKey: Int, onChanged: () -> Unit) {
     PolicyGroupCard(title = stringResource(R.string.ui_ps_title)) {
         Text(
             text = stringResource(R.string.ui_ps_subtitle),
-            color = Color.White.copy(alpha = 0.7f),
+            color = mikudColors().muted,
             fontSize = 12.sp,
             modifier = Modifier.padding(bottom = 8.dp)
         )
@@ -74,7 +75,7 @@ fun PlayStoreModeGroup(refreshKey: Int, onChanged: () -> Unit) {
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(8.dp))
                         .background(
-                            if (selected) Color(0xFFF5C438).copy(alpha = 0.14f) else Color.Transparent
+                            if (selected) mikudColors().accSoft else Color.Transparent
                         )
                         .clickable { choose() }
                         .padding(horizontal = 4.dp, vertical = 6.dp),
@@ -84,20 +85,20 @@ fun PlayStoreModeGroup(refreshKey: Int, onChanged: () -> Unit) {
                         selected = selected,
                         onClick = { choose() },
                         colors = RadioButtonDefaults.colors(
-                            selectedColor = Color(0xFFF5C438),
-                            unselectedColor = Color.White.copy(alpha = 0.6f)
+                            selectedColor = mikudColors().acc,
+                            unselectedColor = mikudColors().muted
                         )
                     )
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = option.second,
-                            color = Color.White,
+                            color = mikudColors().ink,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
                             text = option.third,
-                            color = Color.White.copy(alpha = 0.65f),
+                            color = mikudColors().muted,
                             fontSize = 11.sp
                         )
                     }

@@ -14,7 +14,7 @@ android {
         minSdk = 24
         targetSdk = 34
         versionCode = 1
-        versionName = "1.0.0"
+        versionName = "0.05"
 
         ndk {
             // 64 bits (arm64-v8a) y 32 bits (armeabi-v7a): muchos equipos económicos

@@ -1959,6 +1959,24 @@ class PolicyManager(private val context: Context) {
         return PrefsHelper.getMdmPrefs(context).getBoolean("whatsapp_block_channels", false)
     }
 
+    /**
+     * Bloqueo de medios de WhatsApp por red (DNS): corta `mmg.whatsapp.net`. A diferencia de
+     * Estados/Canales (accesibilidad), cambia las reglas DNS, así que recarga el trie del filtro
+     * para que el cambio tome efecto al instante (modo whitelist y blacklist).
+     */
+    fun setWhatsAppBlockMedia(enabled: Boolean): Boolean {
+        WhatsAppMediaPolicy.setEnabled(context, enabled)
+        return try {
+            WhitelistManager(context).reload()
+            true
+        } catch (e: Exception) {
+            android.util.Log.w("PolicyManager", "setWhatsAppBlockMedia: reload failed: ${e.message}")
+            true
+        }
+    }
+
+    fun isWhatsAppBlockMediaEnabled(): Boolean = WhatsAppMediaPolicy.isEnabled(context)
+
     // ─────────────────────────────────────────────
     // GOOGLE ACCOUNT SETTINGS (history and activity)
     //

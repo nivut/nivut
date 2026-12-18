@@ -214,6 +214,7 @@ class NivutApplication : Application(), Configuration.Provider {
     override fun onCreate() {
         super.onCreate()
         org.nivut.app.util.AppText.init(this)
+        org.nivut.app.ui.theme.MikudMode.init(this)
 
         // Registro de diagnóstico local: lo PRIMERO, antes de cualquier otra
         // inicialización, para que queden anotadas también las fallas del arranque. Usa el

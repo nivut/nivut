@@ -11,16 +11,25 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.RectF
+import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.IBinder
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
 import androidx.core.app.NotificationCompat
+import org.nivut.app.mdm.WatermarkConfig
 
 /**
- * Servicio foreground que dibuja el sello circular de agua "מוגן" estilo NetFree
- * en la esquina inferior derecha de la pantalla de forma persistente.
+ * Servicio foreground que dibuja la marca de agua ("סימן מים") por encima de todas las apps.
+ *
+ * Qué dibuja depende de [WatermarkConfig]:
+ *  - Estilo: sello circular, etiqueta de texto o insignia con logo.
+ *  - Contenido: "מוגן" + perfil activo (reglas 1 y 2).
+ *  - Si la protección NO está activa pero la marca está encendida, pinta un aviso rojo
+ *    "ללא הגנה" en vez del sello (regla 3), para que el apagado no pase desapercibido.
+ *  - Posición (4 esquinas) y opacidad también salen de la config (solo el admin con PIN
+ *    las cambia desde el panel — regla 4).
  */
 class WatermarkService : Service() {
 
@@ -111,7 +120,7 @@ class WatermarkService : Service() {
         }
 
         isRunning = true
-        addWatermarkView()
+        refreshView()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -139,22 +148,70 @@ class WatermarkService : Service() {
             return START_NOT_STICKY
         }
         isRunning = true
-        if (watermarkView == null) {
-            addWatermarkView()
-        }
+        // En cada ciclo (el Watchdog nos vuelve a llamar) reevaluamos config, perfil y
+        // estado de protección: así el aviso de "sin protección" y los cambios de perfil
+        // se reflejan sin depender solo de la UI.
+        refreshView()
         return START_STICKY
     }
 
-    private fun addWatermarkView() {
+    private fun gravityFor(position: WatermarkConfig.Position): Int = when (position) {
+        WatermarkConfig.Position.TOP_START -> Gravity.TOP or Gravity.START
+        WatermarkConfig.Position.TOP_END -> Gravity.TOP or Gravity.END
+        WatermarkConfig.Position.BOTTOM_START -> Gravity.BOTTOM or Gravity.START
+        WatermarkConfig.Position.BOTTOM_END -> Gravity.BOTTOM or Gravity.END
+    }
+
+    private fun removeWatermarkView() {
+        watermarkView?.let { view ->
+            try {
+                windowManager?.removeView(view)
+            } catch (e: Exception) {
+                android.util.Log.w("WatermarkService", "Error removing the watermark", e)
+            }
+        }
+        watermarkView = null
+    }
+
+    /** Vuelve a dibujar (o quita) la marca según la config y el estado actual. */
+    fun refreshView() {
         try {
-            if (watermarkView != null) return
+            if (!WatermarkConfig.isEnabled(this)) {
+                removeWatermarkView()
+                return
+            }
             val wm = getSystemService(Context.WINDOW_SERVICE) as? WindowManager ?: return
             windowManager = wm
+            removeWatermarkView()
 
-            val sizePx = (56 * resources.displayMetrics.density).toInt()
+            val protectedNow = WatermarkConfig.isProtectionActive(this)
+            val style = WatermarkConfig.getStyle(this)
+            val position = WatermarkConfig.getPosition(this)
+            val opacity = (WatermarkConfig.getOpacity(this).coerceIn(10, 100)) / 100f
+            val profile = if (protectedNow) WatermarkConfig.getProfileLabel(this) else ""
+            val mainText = if (protectedNow) {
+                getString(org.nivut.app.R.string.watermark_protected)
+            } else {
+                getString(org.nivut.app.R.string.watermark_unprotected)
+            }
+            val icon: Drawable? = if (style == WatermarkConfig.Style.LOGO) {
+                try { packageManager.getApplicationIcon(packageName) } catch (_: Throwable) { null }
+            } else {
+                null
+            }
+
+            val view = WatermarkView(
+                context = this,
+                style = style,
+                mainText = mainText,
+                profile = profile,
+                warning = !protectedNow,
+                iconDrawable = icon
+            )
+
             val params = WindowManager.LayoutParams(
-                sizePx,
-                sizePx,
+                WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.WRAP_CONTENT,
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                     WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
                 } else {
@@ -167,17 +224,17 @@ class WatermarkService : Service() {
                         WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                 PixelFormat.TRANSLUCENT
             ).apply {
-                gravity = Gravity.BOTTOM or Gravity.END
-                x = 16
-                y = 16
-                alpha = 0.7f
+                gravity = gravityFor(position)
+                val margin = (12 * resources.displayMetrics.density).toInt()
+                x = margin
+                y = margin
+                alpha = opacity
             }
 
-            val view = CircularNetFreeWatermarkView(this)
             wm.addView(view, params)
             watermarkView = view
         } catch (e: Exception) {
-            android.util.Log.e("WatermarkService", "Error adding circular watermark", e)
+            android.util.Log.e("WatermarkService", "Error refreshing watermark", e)
         }
     }
 
@@ -185,14 +242,7 @@ class WatermarkService : Service() {
         super.onDestroy()
         isRunning = false
         if (instance === this) instance = null
-        watermarkView?.let { view ->
-            try {
-                windowManager?.removeView(view)
-            } catch (e: Exception) {
-                android.util.Log.w("WatermarkService", "Error removing the watermark", e)
-            }
-        }
-        watermarkView = null
+        removeWatermarkView()
     }
 
     private fun createNotificationChannel() {
@@ -226,18 +276,8 @@ class WatermarkService : Service() {
         private const val CHANNEL_ID = "nivut_watermark_channel"
 
         /**
-         * ¿El servicio está vivo en este proceso?
-         *
-         * (batería). El Watchdog llamaba a `startForegroundService(WatermarkService)`
-         * en CADA ciclo de 20 s mientras el launcher kosher estuviera activo — 4.320 veces
-         * por día. Aunque `onStartCommand` no haga nada, cada llamada es una transacción
-         * Binder contra ActivityManagerService que despierta al proceso y lo obliga a
-         * reafirmar el primer plano. Con esta bandera el Watchdog solo arranca el servicio
-         * cuando de verdad no está corriendo (y, por las dudas, fuerza un reintento cada
-         * pocos minutos: ver WATERMARK_FORCE_MS en WatchdogForegroundService).
-         *
-         * Si el proceso muere, el campo vuelve a `false` solo, porque se reinicializa con
-         * la clase. O sea que no puede quedar mintiendo "está vivo" tras un reinicio.
+         * ¿El servicio está vivo en este proceso? (Lo usa el Watchdog para no re-arrancarlo
+         * en cada ciclo.) Si el proceso muere, el campo vuelve a `false` solo.
          */
         @Volatile
         var isRunning: Boolean = false
@@ -249,67 +289,143 @@ class WatermarkService : Service() {
         fun syncForegroundIfRunning() {
             instance?.syncForegroundFromPolicy(resetFallback = true)
         }
+
+        /**
+         * Reaplica la config de la marca al instante. Lo llama el panel al cambiar
+         * cualquier ajuste. Si el servicio no corre y la marca quedó encendida, lo arranca.
+         */
+        @JvmStatic
+        fun refresh(context: Context) {
+            val inst = instance
+            if (inst != null) {
+                inst.refreshView()
+                return
+            }
+            if (WatermarkConfig.isEnabled(context)) {
+                try {
+                    context.startService(Intent(context, WatermarkService::class.java))
+                } catch (_: Throwable) { }
+            }
+        }
     }
 
     /**
-     * Vista personalizada que dibuja el sello circular "מוגן" transparente (estilo NetFree)
+     * Vista que dibuja la marca de agua en uno de los tres estilos.
+     * Los colores viran a rojo cuando [warning] (protección apagada).
      */
-    private class CircularNetFreeWatermarkView(context: Context) : View(context) {
+    private class WatermarkView(
+        context: Context,
+        private val style: WatermarkConfig.Style,
+        private val mainText: String,
+        private val profile: String,
+        private val warning: Boolean,
+        private val iconDrawable: Drawable?
+    ) : View(context) {
 
-        private val outerCirclePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = 3f
-            color = Color.argb(70, 180, 210, 240) // Translucent light slate/blue
-        }
+        private val d = resources.displayMetrics.density
+        private fun dp(v: Float) = v * d
 
-        private val innerCirclePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = 1.8f
-            color = Color.argb(50, 180, 210, 240)
-        }
-
-        private val bannerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.FILL
-            color = Color.argb(45, 15, 25, 40)
-        }
+        private val accent = if (warning) Color.argb(240, 229, 57, 53) else Color.argb(200, 180, 210, 240)
+        private val fg = if (warning) Color.argb(255, 255, 235, 235) else Color.argb(190, 225, 238, 255)
+        private val bg = if (warning) Color.argb(205, 70, 12, 12) else Color.argb(90, 12, 20, 34)
 
         private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.argb(100, 220, 235, 255)
+            color = fg
             textAlign = Paint.Align.CENTER
             isFakeBoldText = true
-            setShadowLayer(2f, 1f, 1f, Color.argb(80, 0, 0, 0))
+            setShadowLayer(2f, 1f, 1f, Color.argb(90, 0, 0, 0))
+            textSize = dp(12.5f)
+        }
+        private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.FILL
+            color = bg
+        }
+        private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = dp(1.5f)
+            color = accent
+        }
+
+        private fun labelText(): String =
+            if (!warning && profile.isNotBlank()) "$mainText · $profile" else mainText
+
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            val wPx: Float
+            val hPx: Float
+            when (style) {
+                WatermarkConfig.Style.CIRCLE -> {
+                    wPx = dp(56f); hPx = dp(56f)
+                }
+                WatermarkConfig.Style.LABEL -> {
+                    wPx = textPaint.measureText(labelText()) + dp(28f); hPx = dp(30f)
+                }
+                WatermarkConfig.Style.LOGO -> {
+                    wPx = dp(26f) + dp(6f) + textPaint.measureText(mainText) + dp(24f); hPx = dp(36f)
+                }
+            }
+            setMeasuredDimension(wPx.toInt(), hPx.toInt())
         }
 
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
+            when (style) {
+                WatermarkConfig.Style.CIRCLE -> drawCircle(canvas)
+                WatermarkConfig.Style.LABEL -> drawLabel(canvas)
+                WatermarkConfig.Style.LOGO -> drawLogo(canvas)
+            }
+        }
 
+        private fun drawCircle(canvas: Canvas) {
             val cx = width / 2f
             val cy = height / 2f
-            val radius = (width.coerceAtMost(height) / 2f) - 6f
-
+            val radius = (width.coerceAtMost(height) / 2f) - dp(3f)
             if (radius <= 0) return
-
             canvas.save()
-            // Rotar ligeramente (-15 grados) para dar estética de sello estampado
             canvas.rotate(-15f, cx, cy)
-
-            // Círculo exterior
-            canvas.drawCircle(cx, cy, radius, outerCirclePaint)
-
-            // Círculo interior
-            canvas.drawCircle(cx, cy, radius * 0.82f, innerCirclePaint)
-
-            // Ribbon/Banda horizontal central
-            val bannerHeight = radius * 0.65f
-            val bannerRect = RectF(cx - radius, cy - bannerHeight / 2f, cx + radius, cy + bannerHeight / 2f)
-            canvas.drawRect(bannerRect, bannerPaint)
-
-            // Texto "מוגן"
-            textPaint.textSize = radius * 0.55f
-            val textBaseline = cy - ((textPaint.descent() + textPaint.ascent()) / 2f)
-            canvas.drawText("מוגן", cx, textBaseline, textPaint)
-
+            strokePaint.strokeWidth = dp(1.6f)
+            canvas.drawCircle(cx, cy, radius, strokePaint)
+            canvas.drawCircle(cx, cy, radius * 0.82f, strokePaint)
+            val bannerHeight = radius * 0.7f
+            canvas.drawRect(
+                RectF(cx - radius, cy - bannerHeight / 2f, cx + radius, cy + bannerHeight / 2f),
+                bgPaint
+            )
+            textPaint.textSize = radius * 0.5f
+            canvas.drawText(mainText, cx, cy - (textPaint.descent() + textPaint.ascent()) / 2f, textPaint)
             canvas.restore()
+        }
+
+        private fun drawLabel(canvas: Canvas) {
+            val r = dp(8f)
+            canvas.drawRoundRect(RectF(0f, 0f, width.toFloat(), height.toFloat()), r, r, bgPaint)
+            val border = Paint(strokePaint).apply { strokeWidth = dp(1f) }
+            canvas.drawRoundRect(
+                RectF(dp(0.5f), dp(0.5f), width - dp(0.5f), height - dp(0.5f)), r, r, border
+            )
+            textPaint.textSize = dp(12.5f)
+            canvas.drawText(
+                labelText(), width / 2f, height / 2f - (textPaint.descent() + textPaint.ascent()) / 2f, textPaint
+            )
+        }
+
+        private fun drawLogo(canvas: Canvas) {
+            val r = dp(8f)
+            canvas.drawRoundRect(RectF(0f, 0f, width.toFloat(), height.toFloat()), r, r, bgPaint)
+            val iconSize = dp(24f).toInt()
+            val iy = (height - iconSize) / 2
+            val ix = dp(8f).toInt()
+            iconDrawable?.let { dr ->
+                dr.setBounds(ix, iy, ix + iconSize, iy + iconSize)
+                dr.alpha = if (warning) 120 else 255
+                dr.draw(canvas)
+            }
+            textPaint.textSize = dp(12.5f)
+            textPaint.textAlign = Paint.Align.LEFT
+            val tx = ix + iconSize + dp(6f)
+            canvas.drawText(
+                mainText, tx, height / 2f - (textPaint.descent() + textPaint.ascent()) / 2f, textPaint
+            )
+            textPaint.textAlign = Paint.Align.CENTER
         }
     }
 }

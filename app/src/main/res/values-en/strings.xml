@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Nivut</string>
-    <string name="app_label_admin">Nivut Admin</string>
-    <string name="device_admin_description">Applies Nivut\'s restriction policies and protects them from being changed or removed.</string>
-    <string name="accessibility_description">Lets Nivut protect its security settings and prevent unauthorized bypass or removal of the app.</string>
+    <string name="app_name">Mikud</string>
+    <string name="app_label_admin">Mikud Admin</string>
+    <string name="device_admin_description">Applies Mikud\'s restriction policies and protects them from being changed or removed.</string>
+    <string name="accessibility_description">Lets Mikud protect its security settings and prevent unauthorized bypass or removal of the app.</string>
 
     <!-- Profile 1 / Profile 2, setup period, internet list and PIN -->
-    <string name="profile_channel_name">Nivut profile</string>
+    <string name="profile_channel_name">Mikud profile</string>
     <string name="profile_channel_desc">Updates about the setup period and the profile that was applied.</string>
-    <string name="grace_remind_title">Choose your Nivut profile</string>
-    <string name="grace_remind_text">The setup period ends in %1$s. Open Nivut and use your PIN to choose Profile 1 (No internet) or Profile 2 (Selected apps online). If you don\'t choose, Profile 1 will be applied.</string>
+    <string name="grace_remind_title">Choose your Mikud profile</string>
+    <string name="grace_remind_text">The setup period ends in %1$s. Open Mikud and use your PIN to choose Profile 1 (No internet) or Profile 2 (Selected apps online). If you don\'t choose, Profile 1 will be applied.</string>
     <string name="grace_ended_title">The setup period has ended</string>
     <string name="grace_ended_chosen_text">The profile you chose was applied: %1$s.</string>
-    <string name="grace_ended_fallback_text">No profile was chosen, so Profile 1 (No internet) was applied. You can change it in Nivut with your PIN.</string>
+    <string name="grace_ended_fallback_text">No profile was chosen, so Profile 1 (No internet) was applied. You can change it in Mikud with your PIN.</string>
     <string name="profiles_card_title">Phone profile</string>
     <string name="profiles_card_subtitle">Web browsers are always blocked, in every profile and during the setup period.</string>
     <string name="profiles_applied">✓ applied</string>
@@ -57,22 +57,22 @@
     <string name="profile_1_warning">Apps that need internet will stop working. You cannot sign in with a Google account in this profile. The Wi-Fi hotspot is blocked.</string>
     <string name="profile_2_label">Profile 2 – Selected apps online</string>
     <string name="profile_2_summary">Same as Profile 1, but Gmail, Waze and the apps you add (with your PIN) have internet. You can add a Google account and sync Gmail. Browsers are always blocked.</string>
-    <string name="profile_2_warning">Apps on the list reach the internet without the DNS filter; what stops them from browsing is the Accessibility service (blocking of built-in browsers). Keep Nivut\'s Accessibility service on. \"Manage your Google Account\" is blocked on this device (you can manage it from a computer).</string>
+    <string name="profile_2_warning">Apps on the list reach the internet without the DNS filter; what stops them from browsing is the Accessibility service (blocking of built-in browsers). Keep Mikud\'s Accessibility service on. \"Manage your Google Account\" is blocked on this device (you can manage it from a computer).</string>
     <string name="profile_grace_label">Setup period (3 days)</string>
     <string name="profile_grace_summary">Open internet with filtering so you can install and set up apps. Browsers are always blocked. When it ends, the chosen profile is applied (or Profile 1).</string>
-    <string name="profile_default_name">Nivut profile</string>
+    <string name="profile_default_name">Mikud profile</string>
     <string name="duration_days_hours">%1$d d %2$d h</string>
     <string name="duration_hours_minutes">%1$d h %2$d min</string>
     <string name="duration_minutes">%1$d min</string>
 
     <!-- Receivers and toasts -->
-    <string name="admin_enabled_toast">Nivut: device admin enabled</string>
-    <string name="admin_disabled_toast">Nivut: device admin disabled</string>
-    <string name="admin_disable_requested">Nivut\'s device administration can\'t be turned off from here.</string>
-    <string name="provision_base_toast">Nivut was installed with basic protection. You can apply a profile from inside the app.</string>
-    <string name="provision_profile_failed_toast">Nivut: the profile \"%1$s\" could not be applied. You can apply it from inside the app.</string>
-    <string name="provision_profile_pending_toast">Nivut is set up. Add a Google account and a language, then finish the setup inside the app.</string>
-    <string name="provision_profile_done_toast">Nivut is set up with the profile \"%1$s\".</string>
+    <string name="admin_enabled_toast">Mikud: device admin enabled</string>
+    <string name="admin_disabled_toast">Mikud: device admin disabled</string>
+    <string name="admin_disable_requested">Mikud\'s device administration can\'t be turned off from here.</string>
+    <string name="provision_base_toast">Mikud was installed with basic protection. You can apply a profile from inside the app.</string>
+    <string name="provision_profile_failed_toast">Mikud: the profile \"%1$s\" could not be applied. You can apply it from inside the app.</string>
+    <string name="provision_profile_pending_toast">Mikud is set up. Add a Google account and a language, then finish the setup inside the app.</string>
+    <string name="provision_profile_done_toast">Mikud is set up with the profile \"%1$s\".</string>
     <string name="toast_uninstall_ok">App uninstalled successfully</string>
     <string name="toast_uninstall_failed">Could not uninstall the app</string>
     <string name="toast_install_ok">Installation completed successfully</string>
@@ -83,31 +83,33 @@
 
     <!-- Services: Watchdog, VPN, watermark, release check -->
     <string name="nag_channel_name">Accessibility protection</string>
-    <string name="nag_channel_desc">Warns when Nivut\'s Accessibility service is turned off</string>
+    <string name="nag_channel_desc">Warns when Mikud\'s Accessibility service is turned off</string>
     <string name="nag_title">⚠️ Protection is off</string>
-    <string name="nag_text">Nivut\'s Accessibility service is off. %1$s</string>
-    <string name="nag_big_text">Content filtering is not working because Nivut\'s Accessibility service was turned off. The device will stay restricted until it is turned back on.\n\n%1$s</string>
+    <string name="nag_text">Mikud\'s Accessibility service is off. %1$s</string>
+    <string name="nag_big_text">Content filtering is not working because Mikud\'s Accessibility service was turned off. The device will stay restricted until it is turned back on.\n\n%1$s</string>
     <string name="nag_count">Alert #%1$d.</string>
     <plurals name="nag_off_minutes">
         <item quantity="one">It has been off for %1$d minute.</item>
         <item quantity="other">It has been off for %1$d minutes.</item>
     </plurals>
-    <string name="wd_channel_name">Nivut security services</string>
-    <string name="wd_channel_desc">Keeps Nivut\'s policies active</string>
-    <string name="wd_notif_title">Nivut – system protection</string>
+    <string name="wd_channel_name">Mikud security services</string>
+    <string name="wd_channel_desc">Keeps Mikud\'s policies active</string>
+    <string name="wd_notif_title">Mikud – system protection</string>
     <string name="wd_notif_text">The security service is active.</string>
     <string name="vpn_channel_name">DNS filter service</string>
-    <string name="vpn_channel_desc">Nivut\'s DNS filter</string>
-    <string name="vpn_notif_title">Nivut content filter</string>
+    <string name="vpn_channel_desc">Mikud\'s DNS filter</string>
+    <string name="vpn_notif_title">Mikud content filter</string>
     <string name="vpn_notif_text">Filtering internet connections.</string>
-    <string name="vpn_session_name">Nivut</string>
+    <string name="vpn_session_name">Mikud</string>
     <string name="watermark_channel_name">Protection seal</string>
     <string name="watermark_channel_desc">Keeps the device protection seal visible</string>
-    <string name="watermark_notif_title">Nivut protection</string>
+    <string name="watermark_notif_title">Mikud protection</string>
     <string name="watermark_notif_text">Device protected</string>
-    <string name="release_channel_name">New Nivut versions</string>
-    <string name="release_notif_title">Nivut %1$s is available</string>
-    <string name="release_notif_text">A new version of Nivut is available (%1$s). Tap to see the release page.</string>
+    <string name="watermark_protected">Protected</string>
+    <string name="watermark_unprotected">No protection</string>
+    <string name="release_channel_name">New Mikud versions</string>
+    <string name="release_notif_title">Mikud %1$s is available</string>
+    <string name="release_notif_text">A new version of Mikud is available (%1$s). Tap to see the release page.</string>
 
     <!-- Android Auto helper components -->
     <string name="aa_app_google_name">Google app</string>
@@ -148,7 +150,7 @@
     <string name="upd_stage_queued">Google Play is preparing the download…</string>
     <string name="upd_stage_downloading">Downloading the update…</string>
     <string name="upd_stage_installing">Installing…</string>
-    <string name="upd_stage_hosted_downloading">Downloading from the Nivut store…</string>
+    <string name="upd_stage_hosted_downloading">Downloading from the Mikud store…</string>
     <string name="upd_stage_hosted_verifying">Verifying the store copy…</string>
     <string name="upd_stage_hosted_installing">Installing silently…</string>
     <string name="upd_stage_finishing">Finishing and securing the device…</string>
@@ -157,15 +159,15 @@
     <string name="upd_channel_desc">Progress of app updates and installations</string>
     <string name="upd_label_default">The app</string>
     <string name="upd_installer_unknown">unknown (loose APK, ADB or preinstalled)</string>
-    <string name="upd_installer_nivut_store">the Nivut store</string>
+    <string name="upd_installer_nivut_store">the Mikud store</string>
     <string name="upd_err_no_pkg">No app was specified.</string>
-    <string name="upd_err_nivut_suspended">Nivut is suspended: Google Play is free, so you can update the app directly.</string>
+    <string name="upd_err_nivut_suspended">Mikud is suspended: Google Play is free, so you can update the app directly.</string>
     <string name="upd_err_update_running_same">An update of this app is already in progress.</string>
     <string name="upd_err_install_running_same">An installation of this app is already in progress.</string>
     <string name="upd_err_update_running_other">An update is already in progress (%1$s). Wait for it to finish or cancel it.</string>
     <string name="upd_err_install_running_other">An installation is already in progress (%1$s). Wait for it to finish or cancel it.</string>
     <string name="upd_err_other_install">Another installation is in progress on this device. Wait for it to finish.</string>
-    <string name="upd_err_a11y_off">Nivut\'s Accessibility service is not active. Without it the update would leave Google Play open without protection.</string>
+    <string name="upd_err_a11y_off">Mikud\'s Accessibility service is not active. Without it the update would leave Google Play open without protection.</string>
     <string name="upd_err_already_installed">The app %1$s is already installed on this device.</string>
     <string name="upd_err_not_offered">The app %1$s is not available in this device\'s store.</string>
     <string name="upd_err_not_installed">The app %1$s is not installed on this device.</string>
@@ -174,7 +176,7 @@
     <string name="upd_err_play_disabled">Google Play is disabled on this device. Enable it before updating.</string>
     <string name="upd_err_flow_closed">The update process is already closed.</string>
     <string name="upd_err_cannot_open_play">Google Play could not be opened on this device.</string>
-    <string name="upd_err_interrupted">The update of %1$s was interrupted because Nivut restarted. Try again.</string>
+    <string name="upd_err_interrupted">The update of %1$s was interrupted because Mikud restarted. Try again.</string>
     <string name="upd_result_install_up_to_date">%1$s was already installed.</string>
     <string name="upd_result_install_done">✓ %1$s installed.</string>
     <string name="upd_result_install_cancelled">Installation cancelled.</string>
@@ -212,7 +214,7 @@
     <string name="upd_step_session_failed">A Google Play install session ended unsuccessfully (it may be an intermediate one; still watching).</string>
     <string name="upd_step_cancel_too_late">Cancel was requested, but the installation is already in the system\'s hands and can\'t be stopped: letting it finish.</string>
     <string name="upd_step_cancelled_by_user">Cancelled by the user.</string>
-    <string name="upd_step_orphan_installed">Nivut restarted in the middle of the process, but the new version was already installed.</string>
+    <string name="upd_step_orphan_installed">Mikud restarted in the middle of the process, but the new version was already installed.</string>
     <string name="upd_step_done_installed_ver">Done: installed (version %1$s).</string>
     <string name="upd_step_done_installed">Done: installed.</string>
     <string name="upd_step_done_updated_ver">Done: updated to version %1$s.</string>
@@ -224,18 +226,18 @@
     <string name="upd_step_ended_no_update">Ended without updating (%1$s)%2$s</string>
 
     <!-- Accessibility service: toasts and Play update automation -->
-    <string name="toast_webview_blocked">Built-in browser blocked by Nivut</string>
-    <string name="toast_google_account_restricted">🚫 Google account settings are restricted by Nivut</string>
-    <string name="toast_photo_picker_blocked">🚫 Photo selection was blocked by Nivut</string>
-    <string name="toast_captive_closed">🚫 The network window was closed by Nivut: %1$s</string>
+    <string name="toast_webview_blocked">Built-in browser blocked by Mikud</string>
+    <string name="toast_google_account_restricted">🚫 Google account settings are restricted by Mikud</string>
+    <string name="toast_photo_picker_blocked">🚫 Photo selection was blocked by Mikud</string>
+    <string name="toast_captive_closed">🚫 The network window was closed by Mikud: %1$s</string>
     <string name="captive_reason_connected">the network is already connected</string>
     <string name="captive_reason_unused">the window was left open unused</string>
     <string name="captive_reason_timeout">the sign-in time ran out</string>
-    <string name="toast_action_denied">Action denied by Nivut\'s security policy</string>
+    <string name="toast_action_denied">Action denied by Mikud\'s security policy</string>
     <string name="wa_type_channel">Channel</string>
     <string name="wa_type_status">Status</string>
-    <string name="toast_whatsapp_blocked">%1$s blocked by Nivut</string>
-    <string name="toast_gemini_blocked">🚫 Gemini in Google Messages is restricted by Nivut</string>
+    <string name="toast_whatsapp_blocked">%1$s blocked by Mikud</string>
+    <string name="toast_gemini_blocked">🚫 Gemini in Google Messages is restricted by Mikud</string>
     <string name="upd_block_hidden">hidden</string>
     <string name="upd_block_suspended">suspended</string>
     <string name="upd_block_kiosk">blocked by kiosk mode</string>
@@ -245,7 +247,7 @@
     <string name="upd_play_state">Google Play is %1$s</string>
     <string name="upd_step_play_not_visible">Google Play does not show up; in front is: %1$s.</string>
     <string name="upd_absence_front">in front was: %1$s</string>
-    <string name="upd_front_nivut">a Nivut screen</string>
+    <string name="upd_front_nivut">a Mikud screen</string>
     <string name="upd_front_system_dialog">a system dialog (maybe \"Google Play stopped\")</string>
     <string name="upd_front_home">the home screen</string>
     <string name="upd_err_play_not_opened">Google Play did not open on this device.</string>
@@ -269,8 +271,8 @@
     <string name="upd_step_locked">The phone is locked: waiting for it to be unlocked to continue with Google Play (the screen is not covered, so it can be unlocked).</string>
     <string name="upd_notif_installing">Installing %1$s</string>
     <string name="upd_notif_updating">Updating %1$s</string>
-    <string name="upd_notif_unlock_install">Unlock the phone so Nivut can finish installing %1$s.</string>
-    <string name="upd_notif_unlock_update">Unlock the phone so Nivut can finish updating %1$s.</string>
+    <string name="upd_notif_unlock_install">Unlock the phone so Mikud can finish installing %1$s.</string>
+    <string name="upd_notif_unlock_update">Unlock the phone so Mikud can finish updating %1$s.</string>
     <string name="upd_step_unlocked">Unlocked after %1$d s: continuing with Google Play.</string>
     <string name="upd_err_play_not_opened_why">Google Play did not open on this device. (%1$s)</string>
     <string name="upd_step_wait_network">Google Play shows \"%1$s\". If it stays like this for a few seconds, I will stop and report it.</string>
@@ -297,13 +299,13 @@
     <!-- Wireless debugging provisioning -->
     <string name="adb_chan_name">Wireless debugging pairing</string>
     <string name="adb_chan_desc">Interactive notification to enter the 6-digit pairing code without leaving Settings.</string>
-    <string name="adb_title_pairing">Nivut · Pairing…</string>
-    <string name="adb_title_connecting">Nivut · Connecting…</string>
-    <string name="adb_title_searching">Nivut · Looking for the pairing window…</string>
-    <string name="adb_title_enter_code">Nivut · Enter the code (%1$s)</string>
-    <string name="adb_title_activating">Nivut · Turning on device management…</string>
-    <string name="adb_title_granting">Nivut · Granting permissions…</string>
-    <string name="adb_title_default">Nivut · Setup through wireless debugging</string>
+    <string name="adb_title_pairing">Mikud · Pairing…</string>
+    <string name="adb_title_connecting">Mikud · Connecting…</string>
+    <string name="adb_title_searching">Mikud · Looking for the pairing window…</string>
+    <string name="adb_title_enter_code">Mikud · Enter the code (%1$s)</string>
+    <string name="adb_title_activating">Mikud · Turning on device management…</string>
+    <string name="adb_title_granting">Mikud · Granting permissions…</string>
+    <string name="adb_title_default">Mikud · Setup through wireless debugging</string>
     <string name="adb_body_processing_code">Processing the pairing code…</string>
     <string name="adb_body_connecting">Connecting to the wireless debugging channel…</string>
     <string name="adb_instructions">1. Open Settings → Developer options → Wireless debugging.\n2. Turn on \"Wireless debugging\" (if it is off).\n3. Tap \"Pair device with pairing code\".\n4. Type the 6-digit code shown in that window here, in this notification.\nDon\'t switch to another app halfway: the code window would close.</string>
@@ -321,11 +323,11 @@
     <string name="adb_err_no_connect_port_detail">Make sure \"Wireless debugging\" stayed on after pairing.</string>
     <string name="adb_status_activating">Turning on device management over the wireless connection (port %1$d)…</string>
     <string name="adb_status_granting">Granting advanced permissions over the wireless connection…</string>
-    <string name="adb_done_activated_title">Nivut is active, no computer needed!</string>
+    <string name="adb_done_activated_title">Mikud is active, no computer needed!</string>
     <string name="adb_done_activated_detail">Device management is on (%1$s).</string>
     <string name="adb_done_granted_title">Advanced permissions granted!</string>
     <string name="adb_done_granted_detail">The required permissions are ready. Debugging was closed.</string>
-    <string name="adb_tap_to_return">Tap to go back to Nivut.</string>
+    <string name="adb_tap_to_return">Tap to go back to Mikud.</string>
     <string name="adb_expired_title">The pairing session expired</string>
     <string name="adb_expired_detail">5 minutes passed without a code being entered.</string>
     <string name="adb_input_label">6-digit code</string>
@@ -353,7 +355,7 @@
     <string name="adb_channel_already_active">already active</string>
 
     <!-- Widgets and launcher labels -->
-    <string name="widget_admin_label">Nivut admin</string>
+    <string name="widget_admin_label">Mikud admin</string>
     <string name="widget_admin_title">Admin</string>
     <string name="widget_verify_label">Google verification</string>
     <string name="widget_verify_title">Verify</string>
@@ -361,7 +363,7 @@
 
     <!-- Extra restrictions -->
     <string name="restr_privateDns_label">Block private DNS</string>
-    <string name="restr_privateDns_desc">Prevents turning on DNS-over-TLS, which blinds the domain filter. It is the most important restriction in this list: without it Nivut has to re-impose the setting every 60 seconds, and during that window the filter sees nothing.</string>
+    <string name="restr_privateDns_desc">Prevents turning on DNS-over-TLS, which blinds the domain filter. It is the most important restriction in this list: without it Mikud has to re-impose the setting every 60 seconds, and during that window the filter sees nothing.</string>
     <string name="restr_sms_label">Block SMS</string>
     <string name="restr_sms_desc">The device cannot send or receive text messages.</string>
     <string name="restr_outgoingCalls_label">Block outgoing calls</string>
@@ -404,7 +406,7 @@
     <!-- Temp install window close reasons and domain rejections -->
     <string name="close_cancelled">cancelled</string>
     <string name="close_cancelled_phone">cancelled from the phone</string>
-    <string name="close_nivut_suspended">Nivut was suspended</string>
+    <string name="close_nivut_suspended">Mikud was suspended</string>
     <string name="close_full_purge">full purge</string>
     <string name="close_invalid_state">invalid state</string>
     <string name="close_expired">expired</string>
@@ -426,7 +428,7 @@
     <string name="import_invalid">invalid</string>
     <string name="import_invalid_package">invalid package</string>
     <string name="import_err_format">The file is not in the domain catalog format (%1$s).</string>
-    <string name="preset_default_name">Nivut profile</string>
+    <string name="preset_default_name">Mikud profile</string>
     <string name="backup_signature_invalid">The backup file signature is invalid. The file was altered without authorization.</string>
 
     <!-- store / surgical / checksum -->
@@ -435,7 +437,7 @@
     <string name="store_app_installed">%1$s is already installed.</string>
     <string name="surg_admin_update_running">An administrator update is already in progress.</string>
     <string name="surg_download_open">A download is already open in Google Play.</string>
-    <string name="surg_enable_accessibility">Turn on Nivut\'s Accessibility to use Google Play safely.</string>
+    <string name="surg_enable_accessibility">Turn on Mikud\'s Accessibility to use Google Play safely.</string>
     <string name="surg_play_unavailable">Google Play Store is not available on this phone.</string>
     <string name="surg_no_space">Not enough free space (about %1$d MB missing). Free up space and try again.</string>
     <string name="surg_unlock_screen">Unlock the screen to continue.</string>

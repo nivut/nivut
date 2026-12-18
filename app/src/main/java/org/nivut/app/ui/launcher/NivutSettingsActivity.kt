@@ -37,6 +37,10 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.ui.res.stringResource
 import org.nivut.app.R
 import org.nivut.app.ui.auth.LoginActivity
+import org.nivut.app.ui.theme.NivutM3Theme
+import org.nivut.app.ui.theme.MikudMode
+import org.nivut.app.ui.theme.mikudColors
+import org.nivut.app.ui.theme.nivutSwitchColors
 
 
 class NivutSettingsActivity : ComponentActivity() {
@@ -139,29 +143,20 @@ fun NivutSettingsScreen(onBack: () -> Unit) {
 
     val scrollState = rememberScrollState()
 
-    // Dark Premium Theme
-    MaterialTheme(
-        colorScheme = darkColorScheme(
-            primary = Color(0xFFF5C438), // M3 Gold Primary
-            background = Color(0xFF0E141B),
-            surface = Color(0xFF1E1E1E),
-            onBackground = Color.White,
-            onSurface = Color.White
-        )
-    ) {
+    NivutM3Theme {
         Scaffold(
             topBar = {
                 TopAppBar(
-                    title = { Text(stringResource(R.string.ui_settings_title), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White) },
+                    title = { Text(stringResource(R.string.ui_settings_title), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = mikudColors().ink) },
                     navigationIcon = {
                         IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.ui_back), tint = Color.White)
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.ui_back), tint = mikudColors().ink)
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFF1A1A1A))
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = mikudColors().barBg)
                 )
             },
-            containerColor = Color(0xFF121212)
+            containerColor = mikudColors().bg
         ) { padding ->
             Column(
                 modifier = Modifier
@@ -174,9 +169,9 @@ fun NivutSettingsScreen(onBack: () -> Unit) {
                 // Volume section
                 SettingsGroup(title = stringResource(R.string.ui_settings_sound)) {
                     Column(modifier = Modifier.padding(8.dp)) {
-                        Text(stringResource(R.string.ui_settings_vol_media), fontSize = 14.sp, color = Color.LightGray)
+                        Text(stringResource(R.string.ui_settings_vol_media), fontSize = 14.sp, color = mikudColors().muted)
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, tint = Color.LightGray)
+                            Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, tint = mikudColors().muted)
                             Spacer(modifier = Modifier.width(8.dp))
                             Slider(
                                 value = musicVol,
@@ -201,9 +196,9 @@ fun NivutSettingsScreen(onBack: () -> Unit) {
                         
                         Spacer(modifier = Modifier.height(8.dp))
                         
-                        Text(stringResource(R.string.ui_settings_vol_alarm), fontSize = 14.sp, color = Color.LightGray)
+                        Text(stringResource(R.string.ui_settings_vol_alarm), fontSize = 14.sp, color = mikudColors().muted)
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Filled.Alarm, contentDescription = null, tint = Color.LightGray)
+                            Icon(Icons.Filled.Alarm, contentDescription = null, tint = mikudColors().muted)
                             Spacer(modifier = Modifier.width(8.dp))
                             Slider(
                                 value = alarmVol,
@@ -226,7 +221,7 @@ fun NivutSettingsScreen(onBack: () -> Unit) {
                             )
                         }
                         if (volumeBlocked) {
-                            Text(stringResource(R.string.ui_settings_vol_blocked), fontSize = 11.sp, color = Color.Gray)
+                            Text(stringResource(R.string.ui_settings_vol_blocked), fontSize = 11.sp, color = mikudColors().muted)
                         }
                     }
                 }
@@ -235,7 +230,7 @@ fun NivutSettingsScreen(onBack: () -> Unit) {
                 SettingsGroup(title = stringResource(R.string.ui_settings_brightness)) {
                     Column(modifier = Modifier.padding(8.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Filled.BrightnessMedium, contentDescription = null, tint = Color.LightGray)
+                            Icon(Icons.Filled.BrightnessMedium, contentDescription = null, tint = mikudColors().muted)
                             Spacer(modifier = Modifier.width(8.dp))
                             Slider(
                                 value = brightness,
@@ -284,13 +279,34 @@ fun NivutSettingsScreen(onBack: () -> Unit) {
                                         }
                                     }
                                 },
-                                colors = ButtonDefaults.buttonColors(containerColor = Color.DarkGray),
+                                colors = ButtonDefaults.buttonColors(containerColor = mikudColors().surfaceSub),
                                 shape = RoundedCornerShape(8.dp),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(stringResource(R.string.ui_settings_brightness_perm), fontSize = 12.sp)
                             }
                         }
+                    }
+                }
+
+                // Display theme (light / dark) — available to everyone
+                SettingsGroup(title = stringResource(R.string.ui_settings_theme)) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(stringResource(R.string.ui_settings_theme_dark), fontSize = 14.sp, color = mikudColors().ink, fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.ui_settings_theme_dark_desc), fontSize = 12.sp, color = mikudColors().muted)
+                        }
+                        Switch(
+                            checked = MikudMode.isDark,
+                            onCheckedChange = { MikudMode.set(context, it) },
+                            colors = nivutSwitchColors()
+                        )
                     }
                 }
 
@@ -304,8 +320,8 @@ fun NivutSettingsScreen(onBack: () -> Unit) {
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text(stringResource(R.string.ui_settings_keypad_mode), fontSize = 14.sp, color = Color.White, fontWeight = FontWeight.SemiBold)
-                                    Text(stringResource(R.string.ui_settings_keypad_mode_desc), fontSize = 12.sp, color = Color.Gray)
+                                    Text(stringResource(R.string.ui_settings_keypad_mode), fontSize = 14.sp, color = mikudColors().ink, fontWeight = FontWeight.SemiBold)
+                                    Text(stringResource(R.string.ui_settings_keypad_mode_desc), fontSize = 12.sp, color = mikudColors().muted)
                                 }
                                 Switch(
                                     checked = nokiaModeActive,
@@ -328,8 +344,8 @@ fun NivutSettingsScreen(onBack: () -> Unit) {
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
-                                        Text(stringResource(R.string.ui_settings_keypad_touch), fontSize = 14.sp, color = Color.White)
-                                        Text(stringResource(R.string.ui_settings_keypad_touch_desc), fontSize = 11.sp, color = Color.Gray)
+                                        Text(stringResource(R.string.ui_settings_keypad_touch), fontSize = 14.sp, color = mikudColors().ink)
+                                        Text(stringResource(R.string.ui_settings_keypad_touch_desc), fontSize = 11.sp, color = mikudColors().muted)
                                     }
                                     Switch(
                                         checked = nokiaTouchActive,
@@ -561,14 +577,14 @@ fun SettingsGroup(title: String, content: @Composable () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1E1E))
+        colors = CardDefaults.cardColors(containerColor = mikudColors().surface)
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Text(
                 text = title,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color(0xFFFF9100),
+                color = mikudColors().acc,
                 modifier = Modifier.padding(bottom = 8.dp)
             )
             content()
@@ -589,10 +605,10 @@ fun SettingsButton(label: String, icon: ImageVector, onClick: () -> Unit) {
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(icon, contentDescription = null, tint = Color.White)
+            Icon(icon, contentDescription = null, tint = mikudColors().ink)
             Spacer(modifier = Modifier.width(16.dp))
-            Text(label, color = Color.White, fontSize = 14.sp, modifier = Modifier.weight(1f))
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = Color.LightGray)
+            Text(label, color = mikudColors().ink, fontSize = 14.sp, modifier = Modifier.weight(1f))
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = mikudColors().muted)
         }
     }
 }

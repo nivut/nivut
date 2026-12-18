@@ -51,6 +51,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import org.nivut.app.ui.theme.mikudColors
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -422,14 +423,14 @@ private fun ScannerOverlay(notice: String?, onCancel: () -> Unit) {
             Box(
                 modifier = Modifier
                     .size(reticleSize)
-                    .border(3.dp, Color(0xFFFF9100), RoundedCornerShape(16.dp))
+                    .border(3.dp, mikudColors().acc, RoundedCornerShape(16.dp))
             )
 
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 if (notice != null) {
                     Text(
                         text = notice,
-                        color = Color(0xFFFFD180),
+                        color = mikudColors().acc,
                         fontSize = 13.sp,
                         textAlign = TextAlign.Center,
                         modifier = Modifier
@@ -463,7 +464,7 @@ private fun ScannerMessage(text: String, onCancel: () -> Unit, onRetry: (() -> U
         Icon(
             imageVector = Icons.Default.Warning,
             contentDescription = null,
-            tint = Color(0xFFFF9100),
+            tint = mikudColors().acc,
             modifier = Modifier.size(40.dp)
         )
         Spacer(modifier = Modifier.height(12.dp))
@@ -472,10 +473,10 @@ private fun ScannerMessage(text: String, onCancel: () -> Unit, onRetry: (() -> U
         if (onRetry != null) {
             Button(
                 onClick = onRetry,
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFF9100)),
+                colors = ButtonDefaults.buttonColors(containerColor = mikudColors().acc),
                 shape = RoundedCornerShape(8.dp)
             ) {
-                Text(stringResource(R.string.ui_retry), color = Color.Black, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.ui_retry), color = mikudColors().onAcc, fontWeight = FontWeight.Bold)
             }
             Spacer(modifier = Modifier.height(8.dp))
         }

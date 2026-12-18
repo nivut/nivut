@@ -16,6 +16,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import org.nivut.app.ui.theme.mikudColors
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import org.nivut.app.R
@@ -87,11 +88,7 @@ fun MultimediaProvisioningDialog(
         launchWirelessPairingFlow()
     }
 
-    val navyDark = Color(0xFF0E141B)
-    val navyCard = Color(0xFF1A222C)
-    val accentGold = Color(0xFFF5C438)
-    val okGreen = Color(0xFF2ECC71)
-    val alertRed = Color(0xFFF87171)
+    val mk = mikudColors()
 
     fun refreshProbe() {
         scope.launch {
@@ -194,7 +191,7 @@ fun MultimediaProvisioningDialog(
                 .fillMaxWidth(0.94f)
                 .wrapContentHeight(),
             shape = RoundedCornerShape(24.dp),
-            color = navyDark
+            color = mk.bg
         ) {
             Column(
                 modifier = Modifier
@@ -204,20 +201,20 @@ fun MultimediaProvisioningDialog(
             ) {
                 Text(
                     text = stringResource(R.string.ui_setup_easy_install),
-                    color = accentGold,
+                    color = mk.acc,
                     fontSize = 19.sp,
                     fontWeight = FontWeight.Bold
                 )
 
                 Text(
                     text = stringResource(R.string.ui_mm_intro),
-                    color = Color.White.copy(alpha = 0.8f),
+                    color = mk.muted,
                     fontSize = 13.sp
                 )
 
                 // Current status card
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = navyCard),
+                    colors = CardDefaults.cardColors(containerColor = mk.surface),
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -227,21 +224,21 @@ fun MultimediaProvisioningDialog(
                     ) {
                         Text(
                             text = statusTitle,
-                            color = Color.White,
+                            color = mk.ink,
                             fontWeight = FontWeight.Bold,
                             fontSize = 14.sp
                         )
                         if (statusDetail.isNotEmpty()) {
                             Text(
                                 text = statusDetail,
-                                color = Color.White.copy(alpha = 0.8f),
+                                color = mk.muted,
                                 fontSize = 13.sp
                             )
                         }
                         if (showAuthPromptNotice) {
                             Text(
                                 text = stringResource(R.string.ui_mm_auth_notice),
-                                color = accentGold,
+                                color = mk.acc,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 13.sp
                             )
@@ -249,7 +246,7 @@ fun MultimediaProvisioningDialog(
                         if (errorDetail.isNotEmpty()) {
                             Text(
                                 text = stringResource(R.string.ui_mm_tech_detail, errorDetail),
-                                color = alertRed,
+                                color = mk.danger,
                                 fontSize = 12.sp
                             )
                         }
@@ -267,7 +264,7 @@ fun MultimediaProvisioningDialog(
                                         else R.string.ui_mm_wireless_off
                                     )
                                 ),
-                                color = Color.White.copy(alpha = 0.65f),
+                                color = mk.muted,
                                 fontSize = 12.sp
                             )
                         }
@@ -277,7 +274,7 @@ fun MultimediaProvisioningDialog(
                 // Security alert if any account package is still pending restoration
                 if (pendingRestore.isNotEmpty()) {
                     Card(
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFF7B241C)),
+                        colors = CardDefaults.cardColors(containerColor = mk.danger),
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -287,7 +284,7 @@ fun MultimediaProvisioningDialog(
                         ) {
                             Text(
                                 text = stringResource(R.string.ui_mm_restore_pending, pendingRestore.size),
-                                color = Color.White,
+                                color = mk.ink,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 14.sp
                             )
@@ -307,8 +304,8 @@ fun MultimediaProvisioningDialog(
                                 },
                                 enabled = !isBusy,
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = accentGold,
-                                    contentColor = navyDark
+                                    containerColor = mk.acc,
+                                    contentColor = mk.onAcc
                                 ),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
@@ -326,13 +323,13 @@ fun MultimediaProvisioningDialog(
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        CircularProgressIndicator(color = accentGold, modifier = Modifier.size(28.dp))
+                        CircularProgressIndicator(color = mk.acc, modifier = Modifier.size(28.dp))
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
                             text = stringResource(
                                 if (isWaitingForToggle) R.string.ui_mm_waiting_toggle else R.string.ui_mm_processing
                             ),
-                            color = Color.White,
+                            color = mk.ink,
                             fontSize = 13.sp
                         )
                     }
@@ -343,9 +340,9 @@ fun MultimediaProvisioningDialog(
                     onClick = { runActivation() },
                     enabled = !isBusy,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = accentGold,
-                        contentColor = navyDark
-                    ),
+                        containerColor = mk.acc,
+                        contentColor = mk.onAcc
+),
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -359,7 +356,7 @@ fun MultimediaProvisioningDialog(
                 // Native wireless ADB pairing (Android 11+, no PC or port 5555 needed)
                 if (WirelessDebugLocator.isSupported()) {
                     Card(
-                        colors = CardDefaults.cardColors(containerColor = navyCard),
+                        colors = CardDefaults.cardColors(containerColor = mk.surface),
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -369,13 +366,13 @@ fun MultimediaProvisioningDialog(
                         ) {
                             Text(
                                 text = stringResource(R.string.ui_mm_wireless_title),
-                                color = accentGold,
+                                color = mk.acc,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 13.sp
                             )
                             Text(
                                 text = stringResource(R.string.ui_mm_wireless_steps),
-                                color = Color.White.copy(alpha = 0.82f),
+                                color = mk.muted,
                                 fontSize = 12.sp
                             )
 
@@ -385,9 +382,9 @@ fun MultimediaProvisioningDialog(
                                 Text(
                                     text = wirelessState.statusMessage,
                                     color = when (wirelessState.phase) {
-                                        WirelessProvisioningState.Phase.SUCCEEDED -> okGreen
-                                        WirelessProvisioningState.Phase.ERROR -> alertRed
-                                        else -> Color.White
+                                        WirelessProvisioningState.Phase.SUCCEEDED -> mk.ok
+                                        WirelessProvisioningState.Phase.ERROR -> mk.danger
+                                        else -> mk.ink
                                     },
                                     fontWeight = FontWeight.SemiBold,
                                     fontSize = 12.sp
@@ -398,7 +395,7 @@ fun MultimediaProvisioningDialog(
                             ) {
                                 Text(
                                     text = wirelessState.errorMessage!!,
-                                    color = alertRed,
+                                    color = mk.danger,
                                     fontSize = 11.sp
                                 )
                             }
@@ -420,8 +417,8 @@ fun MultimediaProvisioningDialog(
                                 },
                                 enabled = !isBusy,
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = accentGold,
-                                    contentColor = navyDark
+                                    containerColor = mk.acc,
+                                    contentColor = mk.onAcc
                                 ),
                                 shape = RoundedCornerShape(12.dp),
                                 modifier = Modifier.fillMaxWidth()
@@ -438,7 +435,7 @@ fun MultimediaProvisioningDialog(
                             ) {
                                 Text(
                                     text = stringResource(R.string.ui_mm_split_alt),
-                                    color = Color.White.copy(alpha = 0.7f),
+                                    color = mk.muted,
                                     fontSize = 11.sp
                                 )
                                 Row(
@@ -456,10 +453,10 @@ fun MultimediaProvisioningDialog(
                                         singleLine = true,
                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                         colors = OutlinedTextFieldDefaults.colors(
-                                            focusedTextColor = Color.White,
-                                            unfocusedTextColor = Color.White,
-                                            focusedBorderColor = accentGold,
-                                            unfocusedBorderColor = Color.White.copy(alpha = 0.35f)
+                                            focusedTextColor = mk.ink,
+                                            unfocusedTextColor = mk.ink,
+                                            focusedBorderColor = mk.acc,
+                                            unfocusedBorderColor = mk.line
                                         ),
                                         modifier = Modifier.weight(1.2f)
                                     )
@@ -474,10 +471,10 @@ fun MultimediaProvisioningDialog(
                                         singleLine = true,
                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                         colors = OutlinedTextFieldDefaults.colors(
-                                            focusedTextColor = Color.White,
-                                            unfocusedTextColor = Color.White,
-                                            focusedBorderColor = accentGold,
-                                            unfocusedBorderColor = Color.White.copy(alpha = 0.35f)
+                                            focusedTextColor = mk.ink,
+                                            unfocusedTextColor = mk.ink,
+                                            focusedBorderColor = mk.acc,
+                                            unfocusedBorderColor = mk.line
                                         ),
                                         modifier = Modifier.weight(1f)
                                     )
@@ -497,8 +494,8 @@ fun MultimediaProvisioningDialog(
                                         },
                                         enabled = manualCodeInput.isNotBlank(),
                                         colors = ButtonDefaults.buttonColors(
-                                            containerColor = Color(0xFF27AE60),
-                                            contentColor = Color.White
+                                            containerColor = mk.ok,
+                                            contentColor = mk.onAcc
                                         ),
                                         modifier = Modifier.weight(1f)
                                     ) {
@@ -507,7 +504,7 @@ fun MultimediaProvisioningDialog(
                                     TextButton(
                                         onClick = { AdbPairingNotificationService.stop(appContext) }
                                     ) {
-                                        Text(stringResource(R.string.ui_mm_stop), color = alertRed, fontSize = 12.sp)
+                                        Text(stringResource(R.string.ui_mm_stop), color = mk.danger, fontSize = 12.sp)
                                     }
                                 }
                                 if (wirelessState.connectPort != null) {
@@ -517,7 +514,7 @@ fun MultimediaProvisioningDialog(
                                     ) {
                                         Text(
                                             stringResource(R.string.ui_mm_connect_existing, wirelessState.connectPort!!),
-                                            color = accentGold,
+                                            color = mk.acc,
                                             fontSize = 11.sp
                                         )
                                     }
@@ -529,7 +526,7 @@ fun MultimediaProvisioningDialog(
 
                 // Guided step to open port 5555 without a PC
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = navyCard),
+                    colors = CardDefaults.cardColors(containerColor = mk.surface),
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -539,13 +536,13 @@ fun MultimediaProvisioningDialog(
                     ) {
                         Text(
                             text = stringResource(R.string.ui_mm_port_help_title),
-                            color = accentGold,
+                            color = mk.acc,
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.sp
                         )
                         Text(
                             text = stringResource(R.string.ui_mm_port_help_steps),
-                            color = Color.White.copy(alpha = 0.8f),
+                            color = mk.muted,
                             fontSize = 12.sp
                         )
                         Button(
@@ -600,8 +597,8 @@ fun MultimediaProvisioningDialog(
                             },
                             enabled = !isBusy,
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF2A3647),
-                                contentColor = Color.White
+                                containerColor = mk.surfaceSub,
+                                contentColor = mk.ink
                             ),
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier.fillMaxWidth()
@@ -624,13 +621,13 @@ fun MultimediaProvisioningDialog(
                         onClick = { refreshProbe() },
                         enabled = !isBusy
                     ) {
-                        Text(stringResource(R.string.ui_mm_recheck), color = accentGold)
+                        Text(stringResource(R.string.ui_mm_recheck), color = mk.acc)
                     }
                     TextButton(
                         onClick = onDismiss,
                         enabled = !isBusy
                     ) {
-                        Text(stringResource(R.string.ui_close), color = Color.White.copy(alpha = 0.8f))
+                        Text(stringResource(R.string.ui_close), color = mk.muted)
                     }
                 }
             }

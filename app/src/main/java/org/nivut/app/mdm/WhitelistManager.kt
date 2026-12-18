@@ -1042,16 +1042,34 @@ class WhitelistManager(private val context: Context) {
             } catch (e: Exception) {
                 android.util.Log.w("WhitelistManager", "Play store: could not read its contribution: ${e.message}")
             }
-            return buildWhitelistModeRules(
-                catalog = catalog,
-                includeSharedCdn = isSharedCdnAllowed(),
-                extraAllowDomains = extraAllow,
-                extraBlockDomains = extraBlock,
-                rejected = rejected
+            return withWhatsAppMediaBlocks(
+                buildWhitelistModeRules(
+                    catalog = catalog,
+                    includeSharedCdn = isSharedCdnAllowed(),
+                    extraAllowDomains = extraAllow,
+                    extraBlockDomains = extraBlock,
+                    rejected = rejected
+                )
             )
         }
         val (decisions, custom) = withPlayStore(allDecisions(), customApps().associateBy { it.packageName })
-        return buildRules(decisions, custom, isSharedCdnAllowed())
+        return withWhatsAppMediaBlocks(buildRules(decisions, custom, isSharedCdnAllowed()))
+    }
+
+    /**
+     * Suma el bloqueo DNS de medios de WhatsApp ([WhatsAppMediaPolicy.BLOCK_DOMAINS], p. ej.
+     * `mmg.whatsapp.net`) como FORCE_BLOCK cuando el interruptor está encendido. Sirve en modo
+     * whitelist y en modo blacklist; una regla más específica le gana al ALLOW de `whatsapp.net`,
+     * así que el chat de texto sigue funcionando.
+     */
+    private fun withWhatsAppMediaBlocks(base: Map<String, RuleType>): Map<String, RuleType> {
+        if (!WhatsAppMediaPolicy.isEnabled(context)) return base
+        val merged = HashMap(base)
+        for (d in WhatsAppMediaPolicy.BLOCK_DOMAINS) {
+            val norm = normalizeDomain(d)
+            if (norm.isNotEmpty()) merged[norm] = RuleType.FORCE_BLOCK
+        }
+        return merged
     }
 
     /**

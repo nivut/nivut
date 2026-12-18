@@ -57,6 +57,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import org.nivut.app.ui.theme.mikudColors
 import androidx.compose.ui.res.stringResource
 import org.nivut.app.R
 import org.nivut.app.ui.ltr
@@ -122,11 +123,11 @@ fun WhitelistTabContent(
     var pendingCatalogImport by remember { mutableStateOf<WhitelistCatalogIo.CatalogParseResult?>(null) }
     var pendingListImport by remember { mutableStateOf<Pair<Boolean, WhitelistCatalogIo.DomainListParseResult>?>(null) }
 
-    val navyDark = Color(0xFF0E141B)
-    val navyMedium = Color(0xFF1A222C)
-    val accentOrange = Color(0xFFF5C438)
-    val greenOk = Color(0xFF34D399)
-    val redBad = Color(0xFFF87171)
+    val navyDark = mikudColors().bg
+    val navyMedium = mikudColors().surface
+    val accentOrange = mikudColors().acc
+    val greenOk = mikudColors().ok
+    val redBad = mikudColors().danger
 
     val installedApps = remember {
         try {
@@ -287,7 +288,7 @@ fun WhitelistTabContent(
                     stringResource(R.string.ui_wl_strict_text) + "\n\n" +
                         if (audit.isEmpty()) stringResource(R.string.ui_wl_strict_no_audit)
                         else stringResource(R.string.ui_wl_strict_audit, audit.size),
-                    color = Color.White,
+                    color = mikudColors().ink,
                     fontSize = 13.sp
                 )
             },
@@ -303,7 +304,7 @@ fun WhitelistTabContent(
                 ) { Text(stringResource(R.string.ui_wl_strict_confirm), fontWeight = FontWeight.Bold) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmStrictDialog = false }) { Text(stringResource(R.string.ui_cancel), color = Color.LightGray) }
+                TextButton(onClick = { confirmStrictDialog = false }) { Text(stringResource(R.string.ui_cancel), color = mikudColors().muted) }
             }
         )
     }
@@ -316,7 +317,7 @@ fun WhitelistTabContent(
             text = {
                 Text(
                     stringResource(R.string.ui_wl_off_text),
-                    color = Color.White,
+                    color = mikudColors().ink,
                     fontSize = 13.sp
                 )
             },
@@ -330,7 +331,7 @@ fun WhitelistTabContent(
                 ) { Text(stringResource(R.string.ui_wl_off_confirm), fontWeight = FontWeight.Bold) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmDisableDialog = false }) { Text(stringResource(R.string.ui_cancel), color = Color.LightGray) }
+                TextButton(onClick = { confirmDisableDialog = false }) { Text(stringResource(R.string.ui_cancel), color = mikudColors().muted) }
             }
         )
     }
@@ -343,7 +344,7 @@ fun WhitelistTabContent(
             text = {
                 Text(
                     stringResource(R.string.ui_wl_reset_text),
-                    color = Color.White,
+                    color = mikudColors().ink,
                     fontSize = 13.sp
                 )
             },
@@ -363,7 +364,7 @@ fun WhitelistTabContent(
                 ) { Text(stringResource(R.string.ui_wl_reset_confirm), fontWeight = FontWeight.Bold) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmResetDialog = false }) { Text(stringResource(R.string.ui_cancel), color = Color.LightGray) }
+                TextButton(onClick = { confirmResetDialog = false }) { Text(stringResource(R.string.ui_cancel), color = mikudColors().muted) }
             }
         )
     }
@@ -382,13 +383,13 @@ fun WhitelistTabContent(
                             R.string.ui_wl_import_text,
                             st.appCount, st.appAllow, st.appBlock, st.globalAllow, st.globalBlock
                         ),
-                        color = Color.White,
+                        color = mikudColors().ink,
                         fontSize = 13.sp
                     )
                     if (imp.warnings.isNotEmpty()) {
                         Text(
                             stringResource(R.string.ui_wl_import_warnings, imp.warnings.size, imp.warnings.take(4).joinToString(", ")),
-                            color = Color(0xFFFBBF24),
+                            color = mikudColors().warn,
                             fontSize = 11.sp
                         )
                     }
@@ -404,7 +405,7 @@ fun WhitelistTabContent(
                 ) { Text(stringResource(R.string.ui_replace), fontWeight = FontWeight.Bold) }
             },
             dismissButton = {
-                TextButton(onClick = { pendingCatalogImport = null }) { Text(stringResource(R.string.ui_cancel), color = Color.LightGray) }
+                TextButton(onClick = { pendingCatalogImport = null }) { Text(stringResource(R.string.ui_cancel), color = mikudColors().muted) }
             }
         )
     }
@@ -424,13 +425,13 @@ fun WhitelistTabContent(
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
                         stringResource(R.string.ui_wl_replace_text, res.domains.size),
-                        color = Color.White,
+                        color = mikudColors().ink,
                         fontSize = 13.sp
                     )
                     if (res.rejected.isNotEmpty()) {
                         Text(
                             stringResource(R.string.ui_wl_replace_rejected, res.rejected.size, res.rejected.take(4).joinToString { "${it.first} (${it.second})" }),
-                            color = Color(0xFFFBBF24),
+                            color = mikudColors().warn,
                             fontSize = 11.sp
                         )
                     }
@@ -447,7 +448,7 @@ fun WhitelistTabContent(
                 ) { Text(stringResource(R.string.ui_replace), fontWeight = FontWeight.Bold) }
             },
             dismissButton = {
-                TextButton(onClick = { pendingListImport = null }) { Text(stringResource(R.string.ui_cancel), color = Color.LightGray) }
+                TextButton(onClick = { pendingListImport = null }) { Text(stringResource(R.string.ui_cancel), color = mikudColors().muted) }
             }
         )
     }
@@ -548,12 +549,12 @@ fun WhitelistTabContent(
                                     catStats.enabledAppCount, catStats.appCount,
                                     catStats.globalAllow, catStats.globalBlock, domainCount
                                 ),
-                                color = Color.White.copy(alpha = 0.72f),
+                                color = mikudColors().muted,
                                 fontSize = 12.sp
                             )
                             Text(
                                 stringResource(if (hasCustomCatalog) R.string.ui_wl_custom else R.string.ui_wl_default_catalog),
-                                color = Color.White.copy(alpha = 0.52f),
+                                color = mikudColors().muted,
                                 fontSize = 11.sp
                             )
                         }
@@ -572,7 +573,7 @@ fun WhitelistTabContent(
                             )
                             Text(
                                 stringResource(if (simulation) R.string.ui_wl_sim_desc else R.string.ui_wl_strict_desc),
-                                color = Color.White.copy(alpha = 0.65f),
+                                color = mikudColors().muted,
                                 fontSize = 11.sp
                             )
                         }
@@ -592,10 +593,10 @@ fun WhitelistTabContent(
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(stringResource(R.string.ui_wl_cdn), color = Color.White, fontSize = 13.sp)
+                            Text(stringResource(R.string.ui_wl_cdn), color = mikudColors().ink, fontSize = 13.sp)
                             Text(
                                 stringResource(R.string.ui_wl_cdn_desc),
-                                color = Color.White.copy(alpha = 0.6f),
+                                color = mikudColors().muted,
                                 fontSize = 11.sp
                             )
                         }
@@ -623,21 +624,21 @@ fun WhitelistTabContent(
                         ) { Text(stringResource(R.string.ui_wl_new_app), fontSize = 12.sp, fontWeight = FontWeight.Bold) }
 
                         OutlinedButton(onClick = { showBackupsDialog = true }) {
-                            Text(stringResource(R.string.ui_wl_backups_btn), color = Color.White, fontSize = 12.sp)
+                            Text(stringResource(R.string.ui_wl_backups_btn), color = mikudColors().ink, fontSize = 12.sp)
                         }
                         OutlinedButton(onClick = {
                             DashboardActivity.isLaunchingInternalFlow = true
                             importCatalogLauncher.launch(arrayOf("text/plain", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "*/*"))
-                        }) { Text(stringResource(R.string.ui_wl_upload), color = Color.White, fontSize = 12.sp) }
+                        }) { Text(stringResource(R.string.ui_wl_upload), color = mikudColors().ink, fontSize = 12.sp) }
 
                         OutlinedButton(onClick = {
                             DashboardActivity.isLaunchingInternalFlow = true
                             val ts = SimpleDateFormat("yyyy-MM-dd_HH-mm", Locale.US).format(Date())
                             exportCatalogLauncher.launch("nivut-domains-$ts.txt")
-                        }) { Text(stringResource(R.string.ui_wl_download), color = Color.White, fontSize = 12.sp) }
+                        }) { Text(stringResource(R.string.ui_wl_download), color = mikudColors().ink, fontSize = 12.sp) }
 
                         OutlinedButton(onClick = { confirmResetDialog = true }) {
-                            Text(stringResource(R.string.ui_wl_default_btn), color = Color.White, fontSize = 12.sp)
+                            Text(stringResource(R.string.ui_wl_default_btn), color = mikudColors().ink, fontSize = 12.sp)
                         }
                     }
                 }
@@ -662,7 +663,7 @@ fun WhitelistTabContent(
                         label = { Text(title, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) },
                         colors = FilterChipDefaults.filterChipColors(
                             containerColor = navyMedium,
-                            labelColor = Color.White,
+                            labelColor = mikudColors().ink,
                             selectedContainerColor = accentOrange,
                             selectedLabelColor = navyDark
                         )
@@ -677,21 +678,21 @@ fun WhitelistTabContent(
                     OutlinedTextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
-                        placeholder = { Text(stringResource(R.string.ui_wl_search), color = Color.Gray) },
+                        placeholder = { Text(stringResource(R.string.ui_wl_search), color = mikudColors().muted) },
                         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = accentOrange) },
                         trailingIcon = {
                             if (searchQuery.isNotEmpty()) {
                                 IconButton(onClick = { searchQuery = "" }) {
-                                    Icon(Icons.Default.Close, contentDescription = null, tint = Color.White)
+                                    Icon(Icons.Default.Close, contentDescription = null, tint = mikudColors().ink)
                                 }
                             }
                         },
                         singleLine = true,
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = accentOrange,
-                            unfocusedBorderColor = Color.White.copy(alpha = 0.35f),
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White,
+                            unfocusedBorderColor = mikudColors().line,
+                            focusedTextColor = mikudColors().ink,
+                            unfocusedTextColor = mikudColors().ink,
                             focusedContainerColor = navyMedium,
                             unfocusedContainerColor = navyMedium
                         ),
@@ -714,7 +715,7 @@ fun WhitelistTabContent(
                                 label = { Text(lbl, fontSize = 11.sp) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     containerColor = navyMedium,
-                                    labelColor = Color.White.copy(alpha = 0.85f),
+                                    labelColor = mikudColors().muted,
                                     selectedContainerColor = accentOrange,
                                     selectedLabelColor = navyDark
                                 )
@@ -745,7 +746,7 @@ fun WhitelistTabContent(
                 item {
                     Text(
                         stringResource(R.string.ui_wl_no_match),
-                        color = Color.White.copy(alpha = 0.6f),
+                        color = mikudColors().muted,
                         fontSize = 13.sp,
                         modifier = Modifier.padding(vertical = 12.dp)
                     )
@@ -763,10 +764,10 @@ fun WhitelistTabContent(
                         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text(app.label, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                    Text(app.label, color = mikudColors().ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                                     Text(
                                         app.packageName.ltr(),
-                                        color = Color.White.copy(alpha = 0.55f),
+                                        color = mikudColors().muted,
                                         fontFamily = FontFamily.Monospace,
                                         fontSize = 11.sp
                                     )
@@ -781,7 +782,7 @@ fun WhitelistTabContent(
                                             Text(stringResource(R.string.ui_wl_noweb_badge), color = accentOrange, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                                         }
                                         if (isInstalled) {
-                                            Text(stringResource(R.string.ui_wl_installed_badge), color = Color.White.copy(alpha = 0.65f), fontSize = 11.sp)
+                                            Text(stringResource(R.string.ui_wl_installed_badge), color = mikudColors().muted, fontSize = 11.sp)
                                         }
                                     }
                                 }
@@ -801,14 +802,14 @@ fun WhitelistTabContent(
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Text(
                                     stringResource(R.string.ui_wl_counts, app.allow.size, app.block.size),
-                                    color = Color.White.copy(alpha = 0.7f),
+                                    color = mikudColors().muted,
                                     fontSize = 12.sp,
                                     modifier = Modifier.weight(1f)
                                 )
                                 TextButton(onClick = {
                                     expandedApps = if (isExp) expandedApps - app.packageName else expandedApps + app.packageName
                                 }) {
-                                    Text(stringResource(if (isExp) R.string.ui_wl_hide else R.string.ui_wl_domains), color = Color.LightGray, fontSize = 12.sp)
+                                    Text(stringResource(if (isExp) R.string.ui_wl_hide else R.string.ui_wl_domains), color = mikudColors().muted, fontSize = 12.sp)
                                 }
                                 TextButton(onClick = {
                                     isCreatingApp = false
@@ -823,7 +824,7 @@ fun WhitelistTabContent(
                                     Text(stringResource(R.string.ui_wl_allowed_label), color = greenOk, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                     Text(
                                         app.allow.joinToString(", "),
-                                        color = Color.White.copy(alpha = 0.85f),
+                                        color = mikudColors().muted,
                                         fontFamily = FontFamily.Monospace,
                                         fontSize = 11.sp
                                     )
@@ -832,7 +833,7 @@ fun WhitelistTabContent(
                                     Text(stringResource(R.string.ui_wl_blocked_label), color = redBad, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                     Text(
                                         app.block.joinToString(", "),
-                                        color = Color.White.copy(alpha = 0.85f),
+                                        color = mikudColors().muted,
                                         fontFamily = FontFamily.Monospace,
                                         fontSize = 11.sp
                                     )
@@ -934,7 +935,7 @@ fun WhitelistTabContent(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 stringResource(if (simulation) R.string.ui_wl_audit_sim else R.string.ui_wl_audit_title, audit.size),
-                                color = Color.White,
+                                color = mikudColors().ink,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 15.sp,
                                 modifier = Modifier.weight(1f)
@@ -947,13 +948,13 @@ fun WhitelistTabContent(
                         OutlinedTextField(
                             value = auditSearch,
                             onValueChange = { auditSearch = it },
-                            placeholder = { Text(stringResource(R.string.ui_wl_filter_domain), color = Color.Gray) },
+                            placeholder = { Text(stringResource(R.string.ui_wl_filter_domain), color = mikudColors().muted) },
                             singleLine = true,
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = accentOrange,
-                                unfocusedBorderColor = Color.White.copy(alpha = 0.35f),
-                                focusedTextColor = Color.White,
-                                unfocusedTextColor = Color.White
+                                unfocusedBorderColor = mikudColors().line,
+                                focusedTextColor = mikudColors().ink,
+                                unfocusedTextColor = mikudColors().ink
                             ),
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -967,7 +968,7 @@ fun WhitelistTabContent(
                 item {
                     Text(
                         stringResource(R.string.ui_wl_audit_empty),
-                        color = Color.White.copy(alpha = 0.6f),
+                        color = mikudColors().muted,
                         fontSize = 13.sp,
                         modifier = Modifier.padding(vertical = 12.dp)
                     )
@@ -980,8 +981,8 @@ fun WhitelistTabContent(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(dom.ltr(), color = Color.White, fontFamily = FontFamily.Monospace, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                            Text(stringResource(R.string.ui_wl_attempts, hits), color = Color.White.copy(alpha = 0.55f), fontSize = 11.sp)
+                            Text(dom.ltr(), color = mikudColors().ink, fontFamily = FontFamily.Monospace, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.ui_wl_attempts, hits), color = mikudColors().muted, fontSize = 11.sp)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 OutlinedButton(onClick = { auditPickAppDomain = dom }) {
                                     Text(stringResource(R.string.ui_wl_plus_app), color = accentOrange, fontSize = 11.sp)
@@ -1031,7 +1032,7 @@ private fun GlobalDomainBoxCard(
     onImportFile: () -> Unit,
     onExportFile: () -> Unit
 ) {
-    val navyMedium = Color(0xFF1A222C)
+    val navyMedium = mikudColors().surface
     val q = searchValue.trim().lowercase(Locale.ROOT)
     val visible = remember(domains, q) {
         if (q.isEmpty()) domains else domains.filter { it.contains(q) }
@@ -1044,44 +1045,44 @@ private fun GlobalDomainBoxCard(
     ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(title, color = accentColor, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-            Text(hint, color = Color.White.copy(alpha = 0.65f), fontSize = 11.sp)
+            Text(hint, color = mikudColors().muted, fontSize = 11.sp)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = inputValue,
                     onValueChange = onInputChange,
-                    placeholder = { Text(stringResource(R.string.ui_wl_domain_placeholder), color = Color.Gray) },
+                    placeholder = { Text(stringResource(R.string.ui_wl_domain_placeholder), color = mikudColors().muted) },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = accentColor,
-                        unfocusedBorderColor = Color.White.copy(alpha = 0.35f),
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White
+                        unfocusedBorderColor = mikudColors().line,
+                        focusedTextColor = mikudColors().ink,
+                        unfocusedTextColor = mikudColors().ink
                     ),
                     modifier = Modifier.weight(1f)
                 )
                 Button(
                     onClick = onAdd,
-                    colors = ButtonDefaults.buttonColors(containerColor = accentColor, contentColor = Color(0xFF0E141B))
+                    colors = ButtonDefaults.buttonColors(containerColor = accentColor, contentColor = mikudColors().onAcc)
                 ) { Text("+", fontWeight = FontWeight.Bold) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = onImportFile, modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.ui_wl_upload), color = Color.White, fontSize = 11.sp)
+                    Text(stringResource(R.string.ui_wl_upload), color = mikudColors().ink, fontSize = 11.sp)
                 }
                 OutlinedButton(onClick = onExportFile, modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.ui_wl_export_txt), color = Color.White, fontSize = 11.sp)
+                    Text(stringResource(R.string.ui_wl_export_txt), color = mikudColors().ink, fontSize = 11.sp)
                 }
             }
             OutlinedTextField(
                 value = searchValue,
                 onValueChange = onSearchChange,
-                placeholder = { Text(stringResource(R.string.ui_wl_search_list), color = Color.Gray) },
+                placeholder = { Text(stringResource(R.string.ui_wl_search_list), color = mikudColors().muted) },
                 singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = accentColor,
-                    unfocusedBorderColor = Color.White.copy(alpha = 0.25f),
-                    focusedTextColor = Color.White,
-                    unfocusedTextColor = Color.White
+                    unfocusedBorderColor = mikudColors().line,
+                    focusedTextColor = mikudColors().ink,
+                    unfocusedTextColor = mikudColors().ink
                 ),
                 modifier = Modifier.fillMaxWidth()
             )
@@ -1091,20 +1092,20 @@ private fun GlobalDomainBoxCard(
             ) {
                 visible.take(150).forEach { dom ->
                     Row(
-                        modifier = Modifier.fillMaxWidth().background(Color(0xFF0E141B), RoundedCornerShape(8.dp)).padding(horizontal = 10.dp, vertical = 6.dp),
+                        modifier = Modifier.fillMaxWidth().background(mikudColors().surfaceSub,RoundedCornerShape(8.dp)).padding(horizontal = 10.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(dom.ltr(), color = Color.White, fontFamily = FontFamily.Monospace, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                        Text(dom.ltr(), color = mikudColors().ink, fontFamily = FontFamily.Monospace, fontSize = 12.sp, modifier = Modifier.weight(1f))
                         Text(
                             "✕",
-                            color = Color(0xFFF87171),
+                            color = mikudColors().danger,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.clickable { onRemove(dom) }.padding(horizontal = 6.dp)
                         )
                     }
                 }
                 if (visible.size > 150) {
-                    Text(stringResource(R.string.ui_wl_more, visible.size - 150), color = Color.White.copy(alpha = 0.5f), fontSize = 11.sp)
+                    Text(stringResource(R.string.ui_wl_more, visible.size - 150), color = mikudColors().muted, fontSize = 11.sp)
                 }
             }
         }
@@ -1120,8 +1121,8 @@ private fun AppWhitelistEditorDialog(
     onDelete: (() -> Unit)?,
     onSave: (WhitelistAppEntry, List<String>) -> Unit
 ) {
-    val navyMedium = Color(0xFF1A222C)
-    val accentOrange = Color(0xFFF5C438)
+    val navyMedium = mikudColors().surface
+    val accentOrange = mikudColors().acc
     var label by remember { mutableStateOf(initial.label) }
     var pkg by remember { mutableStateOf(initial.packageName) }
     var enabled by remember { mutableStateOf(initial.status == WhitelistCatalogIo.STATUS_ENABLED) }
@@ -1150,7 +1151,7 @@ private fun AppWhitelistEditorDialog(
             ) {
                 if (isNew && installedApps.isNotEmpty()) {
                     OutlinedButton(onClick = { pickInstalledMenu = true }, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.ui_wl_pick_installed), color = Color.White, fontSize = 12.sp)
+                        Text(stringResource(R.string.ui_wl_pick_installed), color = mikudColors().ink, fontSize = 12.sp)
                     }
                     DropdownMenu(
                         expanded = pickInstalledMenu,
@@ -1159,7 +1160,7 @@ private fun AppWhitelistEditorDialog(
                     ) {
                         installedApps.take(80).forEach { ia ->
                             DropdownMenuItem(
-                                text = { Text("${ia.label} (${ia.packageName.ltr()})", color = Color.White, fontSize = 12.sp) },
+                                text = { Text("${ia.label} (${ia.packageName.ltr()})", color = mikudColors().ink, fontSize = 12.sp) },
                                 onClick = {
                                     pickInstalledMenu = false
                                     pkg = ia.packageName
@@ -1172,52 +1173,52 @@ private fun AppWhitelistEditorDialog(
                 OutlinedTextField(
                     value = label,
                     onValueChange = { label = it },
-                    label = { Text(stringResource(R.string.ui_wl_name), color = Color.LightGray) },
+                    label = { Text(stringResource(R.string.ui_wl_name), color = mikudColors().muted) },
                     singleLine = true,
-                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = accentOrange, focusedTextColor = Color.White, unfocusedTextColor = Color.White),
+                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = accentOrange, focusedTextColor = mikudColors().ink, unfocusedTextColor = mikudColors().ink),
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = pkg,
                     onValueChange = { pkg = it },
                     enabled = isNew,
-                    label = { Text(stringResource(R.string.ui_wl_package_label), color = Color.LightGray) },
+                    label = { Text(stringResource(R.string.ui_wl_package_label), color = mikudColors().muted) },
                     singleLine = true,
-                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = accentOrange, focusedTextColor = Color.White, unfocusedTextColor = Color.White),
+                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = accentOrange, focusedTextColor = mikudColors().ink, unfocusedTextColor = mikudColors().ink),
                     modifier = Modifier.fillMaxWidth()
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = enabled, onCheckedChange = { enabled = it }, colors = CheckboxDefaults.colors(checkedColor = accentOrange))
-                    Text(stringResource(R.string.ui_wl_enabled_check), color = Color.White, fontSize = 12.sp)
+                    Text(stringResource(R.string.ui_wl_enabled_check), color = mikudColors().ink, fontSize = 12.sp)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = noWeb, onCheckedChange = { noWeb = it }, colors = CheckboxDefaults.colors(checkedColor = accentOrange))
-                    Text(stringResource(R.string.ui_wl_noweb_check), color = Color.White, fontSize = 12.sp)
+                    Text(stringResource(R.string.ui_wl_noweb_check), color = mikudColors().ink, fontSize = 12.sp)
                 }
                 OutlinedTextField(
                     value = allowText,
                     onValueChange = { allowText = it },
-                    label = { Text(stringResource(R.string.ui_wl_allow_domains), color = Color(0xFF34D399)) },
+                    label = { Text(stringResource(R.string.ui_wl_allow_domains), color = mikudColors().ok) },
                     minLines = 3,
                     maxLines = 6,
-                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = accentOrange, focusedTextColor = Color.White, unfocusedTextColor = Color.White),
+                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = accentOrange, focusedTextColor = mikudColors().ink, unfocusedTextColor = mikudColors().ink),
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = blockText,
                     onValueChange = { blockText = it },
-                    label = { Text(stringResource(R.string.ui_wl_block_domains), color = Color(0xFFF87171)) },
+                    label = { Text(stringResource(R.string.ui_wl_block_domains), color = mikudColors().danger) },
                     minLines = 2,
                     maxLines = 5,
-                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = accentOrange, focusedTextColor = Color.White, unfocusedTextColor = Color.White),
+                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = accentOrange, focusedTextColor = mikudColors().ink, unfocusedTextColor = mikudColors().ink),
                     modifier = Modifier.fillMaxWidth()
                 )
                 if (errorMsg.isNotEmpty()) {
-                    Text(errorMsg, color = Color(0xFFF87171), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(errorMsg, color = mikudColors().danger, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
                 if (onDelete != null) {
                     TextButton(onClick = onDelete) {
-                        Text(stringResource(R.string.ui_wl_remove_app), color = Color(0xFFF87171), fontSize = 12.sp)
+                        Text(stringResource(R.string.ui_wl_remove_app), color = mikudColors().danger, fontSize = 12.sp)
                     }
                 }
             }
@@ -1242,11 +1243,11 @@ private fun AppWhitelistEditorDialog(
                     )
                     onSave(entry, allowRes.rejected.map { "${it.first} (${it.second})" })
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = accentOrange, contentColor = Color(0xFF0E141B))
+                colors = ButtonDefaults.buttonColors(containerColor = accentOrange, contentColor = mikudColors().onAcc)
             ) { Text(stringResource(R.string.ui_save), fontWeight = FontWeight.Bold) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.ui_cancel), color = Color.LightGray) }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.ui_cancel), color = mikudColors().muted) }
         }
     )
 }
@@ -1259,8 +1260,8 @@ private fun WhitelistBackupsDialog(
     onRestore: (DeviceWhitelistCatalog, WhitelistBackupStore.BackupMeta) -> Unit,
     onToast: (String) -> Unit
 ) {
-    val navyMedium = Color(0xFF1A222C)
-    val accentOrange = Color(0xFFF5C438)
+    val navyMedium = mikudColors().surface
+    val accentOrange = mikudColors().acc
     var backups by remember { mutableStateOf(backupStore.list()) }
     var onlyFavs by remember { mutableStateOf(false) }
     val backupSavedText = stringResource(R.string.ui_wl_backup_saved)
@@ -1278,9 +1279,9 @@ private fun WhitelistBackupsDialog(
                 OutlinedTextField(
                     value = noteDraft,
                     onValueChange = { noteDraft = it },
-                    placeholder = { Text(stringResource(R.string.ui_wl_backup_note_hint), color = Color.Gray) },
+                    placeholder = { Text(stringResource(R.string.ui_wl_backup_note_hint), color = mikudColors().muted) },
                     singleLine = true,
-                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = accentOrange, focusedTextColor = Color.White, unfocusedTextColor = Color.White),
+                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = accentOrange, focusedTextColor = mikudColors().ink, unfocusedTextColor = mikudColors().ink),
                     modifier = Modifier.fillMaxWidth()
                 )
             },
@@ -1292,10 +1293,10 @@ private fun WhitelistBackupsDialog(
                         backups = backupStore.list()
                         noteEditing = null
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = accentOrange, contentColor = Color(0xFF0E141B))
+                    colors = ButtonDefaults.buttonColors(containerColor = accentOrange, contentColor = mikudColors().onAcc)
                 ) { Text(stringResource(R.string.ui_save), fontWeight = FontWeight.Bold) }
             },
-            dismissButton = { TextButton(onClick = { noteEditing = null }) { Text(stringResource(R.string.ui_cancel), color = Color.LightGray) } }
+            dismissButton = { TextButton(onClick = { noteEditing = null }) { Text(stringResource(R.string.ui_cancel), color = mikudColors().muted) } }
         )
     }
 
@@ -1315,16 +1316,16 @@ private fun WhitelistBackupsDialog(
                             backups = backupStore.list()
                             onToast(backupSavedText)
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = accentOrange, contentColor = Color(0xFF0E141B))
+                        colors = ButtonDefaults.buttonColors(containerColor = accentOrange, contentColor = mikudColors().onAcc)
                     ) { Text(stringResource(R.string.ui_wl_backup_save_now), fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { onlyFavs = !onlyFavs }) {
                         Checkbox(checked = onlyFavs, onCheckedChange = { onlyFavs = it }, colors = CheckboxDefaults.colors(checkedColor = accentOrange))
-                        Text(stringResource(R.string.ui_wl_favs), color = Color.White, fontSize = 12.sp)
+                        Text(stringResource(R.string.ui_wl_favs), color = mikudColors().ink, fontSize = 12.sp)
                     }
                 }
                 val visible = if (onlyFavs) backups.filter { it.favorite } else backups
                 if (visible.isEmpty()) {
-                    Text(stringResource(R.string.ui_wl_backups_empty), color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+                    Text(stringResource(R.string.ui_wl_backups_empty), color = mikudColors().muted, fontSize = 12.sp)
                 } else {
                     Column(
                         modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
@@ -1332,18 +1333,18 @@ private fun WhitelistBackupsDialog(
                     ) {
                         visible.forEach { m ->
                             Column(
-                                modifier = Modifier.fillMaxWidth().background(Color(0xFF0E141B), RoundedCornerShape(10.dp)).padding(10.dp),
+                                modifier = Modifier.fillMaxWidth().background(mikudColors().surfaceSub,RoundedCornerShape(10.dp)).padding(10.dp),
                                 verticalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
                                 Text(
                                     "${sdf.format(Date(m.createdAt))} · ${m.reason}",
-                                    color = Color.White,
+                                    color = mikudColors().ink,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 12.sp
                                 )
                                 Text(
                                     stringResource(R.string.ui_wl_backup_counts, m.appCount, m.globalAllow, m.globalBlock),
-                                    color = Color.White.copy(alpha = 0.65f),
+                                    color = mikudColors().muted,
                                     fontSize = 11.sp
                                 )
                                 if (m.note.isNotBlank()) {
@@ -1363,7 +1364,7 @@ private fun WhitelistBackupsDialog(
                                         val parsed = WhitelistCatalogIo.parseCatalogText(raw)
                                         if (parsed.ok && parsed.catalog != null) onRestore(parsed.catalog, m)
                                         else onToast(backupUnreadableText)
-                                    }) { Text(stringResource(R.string.ui_wl_restore_btn), color = Color(0xFF34D399), fontSize = 11.sp) }
+                                    }) { Text(stringResource(R.string.ui_wl_restore_btn), color = mikudColors().ok, fontSize = 11.sp) }
                                     TextButton(onClick = {
                                         backupStore.delete(m.id)
                                         backups = backupStore.list()
@@ -1388,8 +1389,8 @@ private fun AuditPickAppDialog(
     onDismiss: () -> Unit,
     onSelectApp: (WhitelistAppEntry) -> Unit
 ) {
-    val navyMedium = Color(0xFF1A222C)
-    val accentOrange = Color(0xFFF5C438)
+    val navyMedium = mikudColors().surface
+    val accentOrange = mikudColors().acc
     var q by remember { mutableStateOf("") }
     val filtered = apps.filter {
         q.isBlank() || it.label.contains(q, ignoreCase = true) || it.packageName.contains(q, ignoreCase = true)
@@ -1404,22 +1405,22 @@ private fun AuditPickAppDialog(
                 OutlinedTextField(
                     value = q,
                     onValueChange = { q = it },
-                    placeholder = { Text(stringResource(R.string.ui_search_app), color = Color.Gray) },
+                    placeholder = { Text(stringResource(R.string.ui_search_app), color = mikudColors().muted) },
                     singleLine = true,
-                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = accentOrange, focusedTextColor = Color.White, unfocusedTextColor = Color.White),
+                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = accentOrange, focusedTextColor = mikudColors().ink, unfocusedTextColor = mikudColors().ink),
                     modifier = Modifier.fillMaxWidth()
                 )
                 Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     filtered.forEach { app ->
                         Row(
                             modifier = Modifier.fillMaxWidth()
-                                .background(Color(0xFF0E141B), RoundedCornerShape(8.dp))
+                                .background(mikudColors().surfaceSub,RoundedCornerShape(8.dp))
                                 .clickable { onSelectApp(app) }
                                 .padding(10.dp)
                         ) {
                             Column {
-                                Text(app.label, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                                Text(app.packageName.ltr(), color = Color.White.copy(alpha = 0.55f), fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+                                Text(app.label, color = mikudColors().ink, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                                Text(app.packageName.ltr(), color = mikudColors().muted, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
                             }
                         }
                     }
@@ -1427,6 +1428,6 @@ private fun AuditPickAppDialog(
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.ui_cancel), color = Color.LightGray) } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.ui_cancel), color = mikudColors().muted) } }
     )
 }

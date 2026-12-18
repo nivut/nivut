@@ -96,6 +96,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import org.nivut.app.ui.theme.mikudColors
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -383,16 +384,7 @@ class GoogleVerificationActivity : ComponentActivity() {
         })
 
         setContent {
-            MaterialTheme(
-                colorScheme = darkColorScheme(
-                    primary = Color(0xFFFF9100),
-                    background = Color(0xFF121212),
-                    surface = Color(0xFF1E1E1E),
-                    onPrimary = Color.Black,
-                    onBackground = Color.White,
-                    onSurface = Color.White
-                )
-            ) {
+            org.nivut.app.ui.theme.NivutM3Theme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
@@ -972,11 +964,11 @@ fun GoogleVerificationScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF121212))
+            .background(mikudColors().bg)
     ) {
         // ── Native top bar with secure-environment indicator ──
         Surface(
-            color = Color(0xFF1A1A1A),
+            color = mikudColors().barBg,
             tonalElevation = 4.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -992,7 +984,7 @@ fun GoogleVerificationScreen(
                             Icon(
                                 imageVector = Icons.Default.Home,
                                 contentDescription = stringResource(R.string.ui_gv_home),
-                                tint = Color(0xFFFFB74D)
+                                tint = mikudColors().warn
                             )
                         }
                     }
@@ -1001,7 +993,7 @@ fun GoogleVerificationScreen(
                         Icon(
                             imageVector = Icons.Default.Close,
                             contentDescription = stringResource(R.string.ui_close),
-                            tint = Color.White
+                            tint = mikudColors().ink
                         )
                     }
 
@@ -1012,32 +1004,32 @@ fun GoogleVerificationScreen(
                             Icon(
                                 imageVector = Icons.Default.Lock,
                                 contentDescription = null,
-                                tint = Color(0xFF00E676),
+                                tint = mikudColors().ok,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = stringResource(R.string.ui_gv_title),
-                                color = Color.White,
+                                color = mikudColors().ink,
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }
                         Text(
                             text = stringResource(if (hasSavedAccount) R.string.ui_gv_subtitle_saved else R.string.ui_gv_subtitle_confined),
-                            color = if (hasSavedAccount) Color(0xFF81C784) else Color(0xFF9E9E9E),
+                            color = if (hasSavedAccount) mikudColors().ok else mikudColors().muted,
                             fontSize = 12.sp
                         )
                     }
 
                     Box(
                         modifier = Modifier
-                            .background(Color(0xFF263238), RoundedCornerShape(4.dp))
+                            .background(mikudColors().surfaceSub, RoundedCornerShape(4.dp))
                             .padding(horizontal = 8.dp, vertical = 4.dp)
                     ) {
                         Text(
                             text = stringResource(R.string.ui_gv_badge),
-                            color = Color(0xFFFFB300),
+                            color = mikudColors().warn,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -1049,8 +1041,8 @@ fun GoogleVerificationScreen(
                     LinearProgressIndicator(
                         progress = { progress },
                         modifier = Modifier.fillMaxWidth(),
-                        color = Color(0xFFFF9100),
-                        trackColor = Color(0xFF2C2C2C)
+                        color = mikudColors().acc,
+                        trackColor = mikudColors().surfaceSub
                     )
                 }
 
@@ -1059,20 +1051,20 @@ fun GoogleVerificationScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(Color(0xFF3E1A1A))
+                            .background(mikudColors().dangerSoft)
                             .padding(horizontal = 12.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
                             imageVector = Icons.Default.Warning,
                             contentDescription = null,
-                            tint = Color(0xFFFF8A80),
+                            tint = mikudColors().danger,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = stringResource(R.string.ui_gv_blocked_banner, lastBlockedUrl.ltr()),
-                            color = Color(0xFFFFCDD2),
+                            color = mikudColors().dangerText,
                             fontSize = 11.sp,
                             lineHeight = 14.sp,
                             modifier = Modifier.weight(1f)
@@ -1084,7 +1076,7 @@ fun GoogleVerificationScreen(
                             Icon(
                                 imageVector = Icons.Default.Close,
                                 contentDescription = stringResource(R.string.ui_gv_dismiss_notice),
-                                tint = Color(0xFFFFCDD2),
+                                tint = mikudColors().dangerText,
                                 modifier = Modifier.size(16.dp)
                             )
                         }
@@ -1164,9 +1156,9 @@ private fun VerificationStartPanel(
     if (confirmSignOut) {
         AlertDialog(
             onDismissRequest = { confirmSignOut = false },
-            containerColor = Color(0xFF1E1E1E),
-            titleContentColor = Color.White,
-            textContentColor = Color(0xFFB0B0B0),
+            containerColor = mikudColors().surface,
+            titleContentColor = mikudColors().ink,
+            textContentColor = mikudColors().muted,
             title = { Text(stringResource(R.string.ui_gv_signout_title), fontWeight = FontWeight.Bold) },
             text = {
                 Text(stringResource(R.string.ui_gv_signout_text))
@@ -1178,12 +1170,12 @@ private fun VerificationStartPanel(
                         onSignOut()
                     }
                 ) {
-                    Text(stringResource(R.string.ui_gv_signout), color = Color(0xFFFF5252), fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.ui_gv_signout), color = mikudColors().danger, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { confirmSignOut = false }) {
-                    Text(stringResource(R.string.ui_cancel), color = Color(0xFFB0B0B0))
+                    Text(stringResource(R.string.ui_cancel), color = mikudColors().muted)
                 }
             }
         )
@@ -1200,7 +1192,7 @@ private fun VerificationStartPanel(
         // ── Saved-account status card ──
         Card(
             colors = CardDefaults.cardColors(
-                containerColor = if (hasSavedAccount) Color(0xFF162B1E) else Color(0xFF1E1E1E)
+                containerColor = if (hasSavedAccount) mikudColors().okSoft else mikudColors().surface
             ),
             shape = RoundedCornerShape(14.dp),
             modifier = Modifier.fillMaxWidth()
@@ -1210,14 +1202,14 @@ private fun VerificationStartPanel(
                     Icon(
                         imageVector = if (hasSavedAccount) Icons.Default.CheckCircle else Icons.Default.AccountCircle,
                         contentDescription = null,
-                        tint = if (hasSavedAccount) Color(0xFF00E676) else Color(0xFFFFB74D),
+                        tint = if (hasSavedAccount) mikudColors().ok else mikudColors().warn,
                         modifier = Modifier.size(24.dp)
                     )
                     Spacer(modifier = Modifier.width(10.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = stringResource(if (hasSavedAccount) R.string.ui_gv_account_saved else R.string.ui_gv_account_none),
-                            color = Color.White,
+                            color = mikudColors().ink,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -1225,7 +1217,7 @@ private fun VerificationStartPanel(
                             text = stringResource(
                                 if (hasSavedAccount) R.string.ui_gv_account_saved_desc else R.string.ui_gv_account_none_desc
                             ),
-                            color = Color(0xFFB0B0B0),
+                            color = mikudColors().muted,
                             fontSize = 12.sp,
                             lineHeight = 16.sp
                         )
@@ -1242,13 +1234,13 @@ private fun VerificationStartPanel(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.Logout,
                             contentDescription = null,
-                            tint = Color(0xFFFF8A80),
+                            tint = mikudColors().danger,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = stringResource(R.string.ui_gv_signout_switch),
-                            color = Color(0xFFFF8A80),
+                            color = mikudColors().danger,
                             fontSize = 12.sp
                         )
                     }
@@ -1261,13 +1253,13 @@ private fun VerificationStartPanel(
                         Icon(
                             imageVector = Icons.Default.AccountCircle,
                             contentDescription = null,
-                            tint = Color(0xFFFFB74D),
+                            tint = mikudColors().warn,
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = stringResource(R.string.ui_gv_signin),
-                            color = Color(0xFFFFB74D),
+                            color = mikudColors().warn,
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.sp
                         )
@@ -1280,7 +1272,7 @@ private fun VerificationStartPanel(
 
         // ── Main verification card ──
         Card(
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1E1E)),
+            colors = CardDefaults.cardColors(containerColor = mikudColors().surface),
             shape = RoundedCornerShape(16.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -1291,7 +1283,7 @@ private fun VerificationStartPanel(
                 Icon(
                     imageVector = Icons.Default.QrCodeScanner,
                     contentDescription = null,
-                    tint = Color(0xFFFF9100),
+                    tint = mikudColors().acc,
                     modifier = Modifier.size(44.dp)
                 )
 
@@ -1299,7 +1291,7 @@ private fun VerificationStartPanel(
 
                 Text(
                     text = stringResource(R.string.ui_gv_title),
-                    color = Color.White,
+                    color = mikudColors().ink,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -1308,7 +1300,7 @@ private fun VerificationStartPanel(
 
                 Text(
                     text = stringResource(R.string.ui_gv_intro),
-                    color = Color(0xFFB0B0B0),
+                    color = mikudColors().muted,
                     fontSize = 13.sp,
                     lineHeight = 19.sp
                 )
@@ -1320,19 +1312,19 @@ private fun VerificationStartPanel(
                     modifier = Modifier
                         .fillMaxWidth()
                         .focusRequester(scanFocus),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFF9100)),
+                    colors = ButtonDefaults.buttonColors(containerColor = mikudColors().acc),
                     shape = RoundedCornerShape(8.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.QrCodeScanner,
                         contentDescription = null,
-                        tint = Color.Black,
+                        tint = mikudColors().onAcc,
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = stringResource(R.string.ui_gv_scan_qr),
-                        color = Color.Black,
+                        color = mikudColors().onAcc,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -1342,19 +1334,19 @@ private fun VerificationStartPanel(
                 Button(
                     onClick = onOpenWebApproval,
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1565C0)),
+                    colors = ButtonDefaults.buttonColors(containerColor = mikudColors().surfaceSub),
                     shape = RoundedCornerShape(8.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.VerifiedUser,
                         contentDescription = null,
-                        tint = Color.White,
+                        tint = mikudColors().ink,
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = stringResource(R.string.ui_gv_approve_other),
-                        color = Color.White,
+                        color = mikudColors().ink,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -1369,13 +1361,13 @@ private fun VerificationStartPanel(
                     Icon(
                         imageVector = Icons.Default.Devices,
                         contentDescription = null,
-                        tint = Color(0xFFCFD8DC),
+                        tint = mikudColors().muted,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = stringResource(R.string.ui_gv_enter_code, "google.com/device".ltr()),
-                        color = Color(0xFFCFD8DC),
+                        color = mikudColors().muted,
                         fontSize = 13.sp
                     )
                 }
@@ -1384,7 +1376,7 @@ private fun VerificationStartPanel(
 
                 Text(
                     text = stringResource(R.string.ui_gv_confined_note),
-                    color = Color(0xFF9E9E9E),
+                    color = mikudColors().muted,
                     fontSize = 12.sp,
                     lineHeight = 16.sp
                 )
@@ -1394,7 +1386,7 @@ private fun VerificationStartPanel(
                 TextButton(onClick = { showManual = !showManual }) {
                     Text(
                         text = stringResource(if (showManual) R.string.ui_gv_hide_link else R.string.ui_gv_paste_link),
-                        color = Color(0xFFFFB74D),
+                        color = mikudColors().warn,
                         fontSize = 13.sp
                     )
                 }
@@ -1417,10 +1409,10 @@ private fun VerificationStartPanel(
                             ),
                             keyboardActions = KeyboardActions(onGo = { submitManual() }),
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = Color(0xFFFF9100),
-                                unfocusedBorderColor = Color(0xFF424242),
-                                focusedLabelColor = Color(0xFFFF9100),
-                                cursorColor = Color(0xFFFF9100)
+                                focusedBorderColor = mikudColors().acc,
+                                unfocusedBorderColor = mikudColors().line,
+                                focusedLabelColor = mikudColors().acc,
+                                cursorColor = mikudColors().acc
                             )
                         )
 
@@ -1430,13 +1422,13 @@ private fun VerificationStartPanel(
                                 Icon(
                                     imageVector = Icons.Default.Warning,
                                     contentDescription = null,
-                                    tint = Color(0xFFFF5252),
+                                    tint = mikudColors().danger,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = errorMessage ?: "",
-                                    color = Color(0xFFFF5252),
+                                    color = mikudColors().danger,
                                     fontSize = 12.sp
                                 )
                             }
@@ -1447,12 +1439,12 @@ private fun VerificationStartPanel(
                         Button(
                             onClick = submitManual,
                             modifier = Modifier.fillMaxWidth(),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF424242)),
+                            colors = ButtonDefaults.buttonColors(containerColor = mikudColors().surfaceSub),
                             shape = RoundedCornerShape(8.dp)
                         ) {
                             Text(
                                 text = stringResource(R.string.ui_gv_open_link),
-                                color = Color.White,
+                                color = mikudColors().ink,
                                 fontWeight = FontWeight.Bold
                             )
                         }
