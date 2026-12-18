@@ -171,7 +171,6 @@ object EnrollmentProfiles {
         "captivePortalCoverImages" to true,
         "contactPhotoPickerBlocked" to true,
         "geminiMessagesBlocked" to true,
-        "nivutLauncherEnabled" to false,
         "hideSuspendedApps" to true,
         "accessibilityProtection" to true,
         "accBounceSettings" to true,
@@ -180,8 +179,6 @@ object EnrollmentProfiles {
         "bootGateWaitAccessibility" to true,
         "accSuspendAll" to true,
         "kioskLockTask" to false,
-        "nokiaKeypadMode" to false,
-        "nokiaTouchEnabled" to true,
         // El corte de internet NO usa el proxy global (rompería a las apps permitidas):
         // lo hace la VPN según `networkMode`. Ver InternetAccessPolicy.
         "internetBlocked" to false,

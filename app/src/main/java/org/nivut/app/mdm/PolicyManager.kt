@@ -806,12 +806,6 @@ class PolicyManager(private val context: Context) {
         return true
     }
 
-    /**
-     * @param enabled  Turns the kosher launcher on or off.
-     * @param openImmediately  If true (default), on enable it opens NivutLauncherActivity right away
-     *                         and on disable it returns to the native launcher. Pass false when called
-     *                         from applyAllPolicies / Watchdog so the user is not interrupted.
-     */
     // ─────────────────────────────────────────────
     // REAL OPERATING-SYSTEM KIOSK (Lock Task)
     //
@@ -840,78 +834,6 @@ class PolicyManager(private val context: Context) {
     // be dialed**, and that is the device's recovery route. Nivut always adds itself; the dialer is
     // the administrator's decision. That is why the switch is OFF by default.
     // ─────────────────────────────────────────────
-
-    // ─────────────────────────────────────────────
-    // KEYPAD PHONE MODE
-    //
-    // Nokia-style home screen driven with the d-pad and numbers, with its own icons per FUNCTION
-    // (Calls, Contacts, Messages...) instead of each app's original icon. See
-    // ui/launcher/NokiaKeypadScreen.kt and NokiaIconSet.kt.
-    //
-    // There are TWO separate switches on purpose:
-    //   - `nokia_keypad_mode` changes the launcher screen. Harmless: can be turned on and off safely.
-    //   - `nokia_touch_enabled` turns off touch INSIDE the launcher. This one has an edge: on a
-    //     device without physical keys it leaves the home screen manageable only through the
-    //     admin screen (or the 3 s emergency gesture in the top-right corner). That is why it is ON
-    //     by default: turning touch off is an explicit decision.
-    // ─────────────────────────────────────────────
-
-    fun isNokiaKeypadMode(): Boolean =
-        PrefsHelper.getMdmPrefs(context).getBoolean("nokia_keypad_mode", false)
-
-    fun setNokiaKeypadMode(enable: Boolean): Boolean {
-        if (deferIfSuspended("nokia_keypad_mode", enable)) return true
-        PrefsHelper.getMdmPrefs(context).edit().putBoolean("nokia_keypad_mode", enable).apply()
-        if (enable) {
-            // Keypad mode requires the kosher launcher to be active
-            if (!isNivutLauncherEnabled()) {
-                setNivutLauncherEnabled(true, openImmediately = true)
-            } else {
-                try {
-                    val i = Intent(context, org.nivut.app.ui.launcher.NivutLauncherActivity::class.java).apply {
-                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                        putExtra("REFRESH_NOKIA", true)
-                    }
-                    context.startActivity(i)
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                }
-            }
-        } else {
-            if (isNivutLauncherEnabled()) {
-                try {
-                    val i = Intent(context, org.nivut.app.ui.launcher.NivutLauncherActivity::class.java).apply {
-                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                        putExtra("REFRESH_NOKIA", true)
-                    }
-                    context.startActivity(i)
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                }
-            }
-        }
-        return true
-    }
-
-    fun isNokiaTouchEnabled(): Boolean =
-        PrefsHelper.getMdmPrefs(context).getBoolean("nokia_touch_enabled", true)
-
-    fun setNokiaTouchEnabled(enable: Boolean): Boolean {
-        if (deferIfSuspended("nokia_touch_enabled", enable)) return true
-        PrefsHelper.getMdmPrefs(context).edit().putBoolean("nokia_touch_enabled", enable).apply()
-        if (isNivutLauncherEnabled()) {
-            try {
-                val i = Intent(context, org.nivut.app.ui.launcher.NivutLauncherActivity::class.java).apply {
-                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                    putExtra("REFRESH_NOKIA", true)
-                }
-                context.startActivity(i)
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-        }
-        return true
-    }
 
     fun isKioskLockTaskEnabled(): Boolean =
         PrefsHelper.getMdmPrefs(context).getBoolean("kiosk_lock_task_enabled", false)
@@ -1062,270 +984,27 @@ class PolicyManager(private val context: Context) {
         }
     }
 
-    private fun kosherLauncherComponent(): ComponentName =
-        ComponentName(context, "org.nivut.app.ui.launcher.NivutLauncherActivity")
-
-    internal fun setNivutLauncherComponentEnabled(enabled: Boolean): Boolean {
-        return try {
-            val pm = context.packageManager
-            val component = kosherLauncherComponent()
-            val currentState = pm.getComponentEnabledSetting(component)
-            if (!PolicyReconciler.hayQueCambiarComponenteLauncher(
-                    deseadoHabilitado = enabled,
-                    estadoActual = currentState,
-                    stateDefault = PackageManager.COMPONENT_ENABLED_STATE_DEFAULT,
-                    stateEnabled = PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-                    stateDisabled = PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-                )
-            ) {
-                return false
-            }
-            val targetState = if (enabled) {
-                PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-            } else {
-                PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-            }
-            pm.setComponentEnabledSetting(component, targetState, PackageManager.DONT_KILL_APP)
-            true
-        } catch (e: Exception) {
-            android.util.Log.w(
-                "PolicyManager",
-                "Could not change NivutLauncherActivity state (enabled=$enabled): ${e.message}"
-            )
-            false
-        }
-    }
-
-    fun syncNivutLauncherComponentState() {
-        val prefs = PrefsHelper.getMdmPrefs(context)
-        val shouldBeEnabled = !prefs.getBoolean("nivut_purged", false) &&
-            !isNivutSuspended() &&
-            isNivutLauncherEnabled()
-        val changed = setNivutLauncherComponentEnabled(shouldBeEnabled)
-        if (changed && shouldBeEnabled) {
-            prefs.edit().remove(KEY_HOME_PPA_TS).apply()
-        }
-    }
-
-    fun disableNivutLauncherIfInactive() {
-        val prefs = PrefsHelper.getMdmPrefs(context)
-        val shouldBeEnabled = !prefs.getBoolean("nivut_purged", false) &&
-            !isNivutSuspended() &&
-            isNivutLauncherEnabled()
-        if (!shouldBeEnabled) {
-            try {
-                dpm.clearPackagePersistentPreferredActivities(adminComponent, context.packageName)
-            } catch (_: Exception) {}
-            setNivutLauncherComponentEnabled(false)
-        }
-    }
-
-    fun setNivutLauncherEnabled(enabled: Boolean, openImmediately: Boolean = true): Boolean {
-        if (deferIfSuspended("nivut_launcher_enabled", enabled)) return true
-        val prefs = PrefsHelper.getMdmPrefs(context)
-        val wasEnabled = prefs.getBoolean("nivut_launcher_enabled", false)
-        return try {
-            prefs.edit().putBoolean("nivut_launcher_enabled", enabled).apply()
-            
-            val filter = android.content.IntentFilter(Intent.ACTION_MAIN).apply {
-                addCategory(Intent.CATEGORY_HOME)
-                addCategory(Intent.CATEGORY_DEFAULT)
-            }
-            val component = kosherLauncherComponent()
-            
-            if (enabled) {
-                // Habilitar componente ANTES de fijar HOME preferido (manifest enabled="false").
-                val componentJustEnabled = setNivutLauncherComponentEnabled(true)
-                if (componentJustEnabled) {
-                    prefs.edit().remove(KEY_HOME_PPA_TS).apply()
-                }
-                // Registrar launcher como preferido persistente (Device Owner)
-                if (openImmediately) {
-                    // Explicit request (admin screen, app, profile): always reaffirmed, as before.
-                    dpm.addPersistentPreferredActivity(adminComponent, filter, component)
-                    // On Android <= 13 this could add a duplicate: the next re-apply consolidates (removes all
-                    // own entries and leaves one).
-                    prefs.edit().remove(KEY_HOME_PPA_TS).apply()
-                } else {
-                    // Re-apply (15-min Watchdog, boot): only if needed. On Android <= 13 each call ADDED a
-                    // duplicate entry the system never removes. See reafirmarHomeSiHaceFalta.
-                    reafirmarHomeSiHaceFalta(filter, component)
-                }
-
-                // Apply wallpaper and dark MP3-style lock screen
-                applyLauncherMp3Wallpaper()
-
-                // Start the watermark service
-                if (android.provider.Settings.canDrawOverlays(context)) {
-                    try {
-                        val intent = Intent(context, org.nivut.app.service.WatermarkService::class.java)
-                        org.nivut.app.util.ManagedServiceStarter.start(context, intent)
-                    } catch (e: Exception) {
-                        android.util.Log.w("PolicyManager", "Could not start WatermarkService in the background: ${e.message}")
-                    }
-                }
-
-                // Only open the screen right away when it comes from the UI, not from the Watchdog
-                if (openImmediately) {
-                    val launchIntent = Intent(context, org.nivut.app.ui.launcher.NivutLauncherActivity::class.java).apply {
-                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                    }
-                    context.startActivity(launchIntent)
-                }
-            } else {
-                // Limpiar launcher preferido y deshabilitar componente
-                try {
-                    dpm.clearPackagePersistentPreferredActivities(adminComponent, context.packageName)
-                } catch (e: Exception) {
-                    android.util.Log.w("PolicyManager", "Could not clear preferred HOME: ${e.message}")
-                }
-                setNivutLauncherComponentEnabled(false)
-                prefs.edit()
-                    .remove("nivut_wallpaper_applied")
-                    .remove(KEY_HOME_PPA_TS)
-                    .apply()
-
-                // Stop the watermark service
-                try {
-                    val intent = Intent(context, org.nivut.app.service.WatermarkService::class.java)
-                    context.stopService(intent)
-                } catch (_: Exception) {}
-
-                // Only redirect to the native launcher when it comes from the UI and was active before
-                if (openImmediately && wasEnabled) {
-                    val homeIntent = Intent(Intent.ACTION_MAIN).apply {
-                        addCategory(Intent.CATEGORY_HOME)
-                        flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                    }
-                    val resolved = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        context.packageManager.resolveActivity(
-                            homeIntent,
-                            PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_DEFAULT_ONLY.toLong())
-                        )
-                    } else {
-                        @Suppress("DEPRECATION")
-                        context.packageManager.resolveActivity(homeIntent, PackageManager.MATCH_DEFAULT_ONLY)
-                    }
-                    val targetPkg = resolved?.activityInfo?.packageName
-                    if (targetPkg != null && targetPkg != context.packageName) {
-                        context.startActivity(homeIntent)
-                    }
-                }
-            }
-            true
-        } catch (e: Exception) {
-            if (enabled && !wasEnabled) {
-                try {
-                    prefs.edit().putBoolean("nivut_launcher_enabled", false).apply()
-                } catch (_: Exception) {}
-                setNivutLauncherComponentEnabled(false)
-            }
-            e.printStackTrace()
-            false
-        }
-    }
-
     /**
-     * Sets the kosher launcher as the home screen ONLY if needed, and without duplicates.
-     *
-     * THE DUPLICATE THAT ACCUMULATED FOREVER (Android <= 13). `reapplyAllRestrictions` called
-     * `addPersistentPreferredActivity` on every Watchdog round (every 15 min) and on every boot. On
-     * Android 13 and earlier the system does NOT deduplicate that list: `IntentResolver.addFilter`
-     * does `mFilters.add(f)` on an `ArraySet`, and neither `PersistentPreferredActivity` nor
-     * `IntentFilter` override `equals`, so each call adds a NEW entry (verified in AOSP 11 and 13).
-     * They are stored in `/data/system/users/0/package-restrictions.xml` and re-read at boot: about
-     * 96 per day, with no ceiling. That file is rewritten whole on each app state change, and each
-     * time Home is pressed the system walks the list. On Android 14+ the policy engine already
-     * deduplicates, but it still rewrote its own file on every call.
-     *
-     * Now it CONSOLIDATES (removes all own entries, which also removes duplicates accumulated by
-     * earlier versions, and sets ONE) in these cases:
-     *  1. The first time with this version, and each time Nivut adds or removes the entry on its own
-     *     (turning the launcher on or off, suspending).
-     *  2. If "Home" stopped opening our launcher. It is the same self-repair as before, now looking at
-     *     the result instead of writing blindly.
-     *  3. Once a day anyway (`HOME_PPA_VIGENCIA_MS`). There is no public way to read persistent
-     *     entries: if one were lost outside Nivut while "Home" kept opening ours through a regular
-     *     user preference, point 2 would not see it. This limits that gap to one day, and on
-     *     Android <= 13 nothing accumulates (it removes before setting).
-     * Result: from ~96 writes per day to 2, with no duplicates.
-     *
-     * It is the only persistent entry Nivut sets (verified with grep): removing "all own" touches
-     * nothing else.
+     * Migración única: el launcher propio ("modo MP3" kosher y "modo teclas") se eliminó. En
+     * equipos ya provisionados que lo tenían como HOME, limpia la actividad preferida persistente
+     * para que el teléfono vuelva al launcher del sistema, y borra las prefs del launcher.
+     * Idempotente: se corre una sola vez (flag `kosher_launcher_removed_v1`).
      */
-    private fun reafirmarHomeSiHaceFalta(filter: android.content.IntentFilter, component: ComponentName) {
+    fun migrateRemoveKosherLauncher() {
         val prefs = PrefsHelper.getMdmPrefs(context)
-        val ahora = System.currentTimeMillis()
-        val consolidada = PolicyReconciler.consolidacionVigente(
-            prefs.getLong(KEY_HOME_PPA_TS, 0L), ahora, HOME_PPA_VIGENCIA_MS
-        )
-        if (PolicyReconciler.homeAlDia(consolidada, consolidada && homeResuelveA(component))) return
+        if (prefs.getBoolean("kosher_launcher_removed_v1", false)) return
         try {
             dpm.clearPackagePersistentPreferredActivities(adminComponent, context.packageName)
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-        dpm.addPersistentPreferredActivity(adminComponent, filter, component)
-        prefs.edit().putLong(KEY_HOME_PPA_TS, ahora).apply()
-        android.util.Log.i("PolicyManager", "Launcher kosher fijado como inicio (una sola entrada).")
-    }
-
-    /** Does "Home" open this component today? On any error, `false` (i.e. it is reaffirmed). */
-    private fun homeResuelveA(component: ComponentName): Boolean = try {
-        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
-        val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            context.packageManager.resolveActivity(
-                home,
-                PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_DEFAULT_ONLY.toLong())
-            )
-        } else {
-            @Suppress("DEPRECATION")
-            context.packageManager.resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY)
-        }
-        val ai = info?.activityInfo
-        ai != null && ai.packageName == component.packageName && ai.name == component.className
-    } catch (e: Exception) {
-        false
-    }
-
-    private fun applyLauncherMp3Wallpaper() {
-        var bitmap: android.graphics.Bitmap? = null
-        try {
-            val prefs = PrefsHelper.getMdmPrefs(context)
-            if (prefs.getBoolean("nivut_wallpaper_applied", false)) return
-
-            val wallpaperManager = android.app.WallpaperManager.getInstance(context)
-            val bmp = android.graphics.Bitmap.createBitmap(1080, 1920, android.graphics.Bitmap.Config.ARGB_8888)
-            bitmap = bmp
-            val canvas = android.graphics.Canvas(bmp)
-            val paint = android.graphics.Paint()
-            
-            // Degradado elegante: Gris azulado oscuro a Negro pizarra
-            val shader = android.graphics.LinearGradient(
-                0f, 0f, 0f, 1920f,
-                android.graphics.Color.parseColor("#151821"),
-                android.graphics.Color.parseColor("#090A0F"),
-                android.graphics.Shader.TileMode.CLAMP
-            )
-            paint.shader = shader
-            canvas.drawRect(0f, 0f, 1080f, 1920f, paint)
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                wallpaperManager.setBitmap(bmp, null, true, android.app.WallpaperManager.FLAG_SYSTEM or android.app.WallpaperManager.FLAG_LOCK)
-            } else {
-                wallpaperManager.setBitmap(bmp)
-            }
-            prefs.edit().putBoolean("nivut_wallpaper_applied", true).apply()
-        } catch (e: Exception) {
-            android.util.Log.w("PolicyManager", "Error applying MP3-style wallpaper", e)
-        } finally {
-            try { bitmap?.recycle() } catch (_: Exception) {}
-        }
-    }
-
-
-    fun isNivutLauncherEnabled(): Boolean {
-        return PrefsHelper.getMdmPrefs(context).getBoolean("nivut_launcher_enabled", false)
+        } catch (_: Exception) {}
+        prefs.edit()
+            .remove("nivut_launcher_enabled")
+            .remove("nokia_keypad_mode")
+            .remove("nokia_touch_enabled")
+            .remove("nivut_wallpaper_applied")
+            .remove(KEY_HOME_PPA_TS)
+            .putBoolean("kosher_launcher_removed_v1", true)
+            .apply()
+        android.util.Log.i("PolicyManager", "Kosher launcher removed: HOME preferred activity cleared.")
     }
 
 
@@ -2476,7 +2155,6 @@ class PolicyManager(private val context: Context) {
         dataObj.put("whitelistSharedCdn", isWhitelistSharedCdnAllowed())
         // The mode goes as a boolean so it is handled as one more switch.
         dataObj.put("googleAccountBlockStrict", isGoogleAccountBlockStrict())
-        dataObj.put("nivutLauncherEnabled", isNivutLauncherEnabled())
         // Switches that exist in the app but that the profile did not save. Without this, "export the
         // profile of a well-configured device and apply it to another" left out exactly the newest
         // protections.
@@ -2492,8 +2170,6 @@ class PolicyManager(private val context: Context) {
         dataObj.put("bootGateWaitAccessibility", isBootGateWaitAccessibilityEnabled())
         dataObj.put("persistentNotificationsEnabled", isPersistentNotificationsEnabled())
         dataObj.put("kioskLockTask", isKioskLockTaskEnabled())
-        dataObj.put("nokiaKeypadMode", isNokiaKeypadMode())
-        dataObj.put("nokiaTouchEnabled", isNokiaTouchEnabled())
         dataObj.put("playStoreAppBlocked", isPlayStoreAppBlocked())
         dataObj.put("playStoreAccessibilityBlocked", isPlayStoreAccessibilityBlocked())
         dataObj.put("playStoreOpenNoImages", isPlayStoreOpenNoImagesEnabled())
@@ -2675,7 +2351,6 @@ class PolicyManager(private val context: Context) {
             setGoogleAccountBlockStrict(
                 dataObj.optBoolean("googleAccountBlockStrict", isGoogleAccountBlockStrict())
             )
-            setNivutLauncherEnabled(dataObj.optBoolean("nivutLauncherEnabled", false))
 
             // New profile switches. The default value is THE CURRENT ONE, not `false`, on purpose: an old
             // profile (saved before these keys existed) must not turn OFF protections the device already
@@ -2701,8 +2376,6 @@ class PolicyManager(private val context: Context) {
                 dataObj.optBoolean("persistentNotificationsEnabled", isPersistentNotificationsEnabled())
             )
             setKioskLockTaskEnabled(dataObj.optBoolean("kioskLockTask", isKioskLockTaskEnabled()))
-            setNokiaKeypadMode(dataObj.optBoolean("nokiaKeypadMode", isNokiaKeypadMode()))
-            setNokiaTouchEnabled(dataObj.optBoolean("nokiaTouchEnabled", isNokiaTouchEnabled()))
             val hasPlayStoreApp = dataObj.has("playStoreAppBlocked")
             val playStoreAppTarget = dataObj.optBoolean("playStoreAppBlocked", isPlayStoreAppBlocked())
             if (hasPlayStoreApp) {
@@ -3824,11 +3497,7 @@ class PolicyManager(private val context: Context) {
             }
             if (!yaBloqueada) setScreenCaptureBlocked(true)
         }
-        if (isNivutLauncherEnabled()) {
-            setNivutLauncherEnabled(true, openImmediately = false) // No interrumpir al usuario al re-aplicar políticas
-        } else {
-            setNivutLauncherComponentEnabled(false)
-        }
+        migrateRemoveKosherLauncher()
 
         // Real OS kiosk. It is ALWAYS re-applied (with the corresponding value), not only when on: the
         // Lock Task whitelist is system state, not a preference of ours, and if it stayed set with the
@@ -4352,9 +4021,8 @@ class PolicyManager(private val context: Context) {
             }
         }
 
-        // Kosher launcher: return the native launcher, disable the component and stop the watermark
+        // Kosher launcher (removed): return the native launcher and stop the watermark
         safely { dpm.clearPackagePersistentPreferredActivities(adminComponent, context.packageName) }
-        safely { setNivutLauncherComponentEnabled(false) }
         // The "home" entry was just removed, so on resume reapplyAllRestrictions must set it again without
         // asking. It is not a configuration preference (those are not touched here): it is technical state,
         // see reafirmarHomeSiHaceFalta.
@@ -4496,7 +4164,7 @@ class PolicyManager(private val context: Context) {
         setKeyguardDisabled(false)
         setStatusBarDisabled(false)
         setScreenCaptureBlocked(false)
-        setNivutLauncherEnabled(false, openImmediately = false)
+        migrateRemoveKosherLauncher()
 
 
         // Limpiar proxy global y BootGate

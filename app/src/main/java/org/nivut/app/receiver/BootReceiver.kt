@@ -101,7 +101,7 @@ class BootReceiver : BroadcastReceiver() {
             try {
                 val policyManager = PolicyManager(context)
                 if (!policyManager.isNivutSuspended() &&
-                    policyManager.isNivutLauncherEnabled() && android.provider.Settings.canDrawOverlays(context)) {
+                    org.nivut.app.mdm.WatermarkConfig.isEnabled(context) && android.provider.Settings.canDrawOverlays(context)) {
                     val watermarkIntent = Intent(context, org.nivut.app.service.WatermarkService::class.java)
                     org.nivut.app.util.ManagedServiceStarter.start(context, watermarkIntent)
                 }

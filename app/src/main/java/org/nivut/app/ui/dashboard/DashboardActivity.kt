@@ -725,7 +725,6 @@ fun PoliciesTabContent(context: Context) {
     var suspendSwitchSyncKey by remember { mutableIntStateOf(0) }
     var pendingSuspendConfirm by remember { mutableStateOf(false) }
     var pendingKioskConfirm by remember { mutableStateOf(false) }
-    var pendingNokiaTouchOffConfirm by remember { mutableStateOf(false) }
     var pendingIabEnforceConfirm by remember { mutableStateOf(false) }
     var policySearchQuery by rememberSaveable { mutableStateOf("") }
     var onlyEnabledPolicies by rememberSaveable { mutableStateOf(false) }
@@ -862,7 +861,7 @@ fun PoliciesTabContent(context: Context) {
                 }
             ),
             PolicySection(
-                title = context.getString(R.string.ui_dash_keypad_phone_mode),
+                title = context.getString(R.string.ui_dash_kiosk_mode_pin_to_the),
                 items = listOf(
                     PolicySwitchItem(
                         key = "kioskLockTaskEnabled",
@@ -875,30 +874,6 @@ fun PoliciesTabContent(context: Context) {
                                 false
                             } else {
                                 policyManager.setKioskLockTaskEnabled(false).also { refreshKey++ }
-                            }
-                        }
-                    ),
-                    PolicySwitchItem(
-                        key = "nokiaKeypadMode",
-                        label = context.getString(R.string.ui_dash_turn_on_keypad_phone_mode),
-                        isChecked = policyManager.isNokiaKeypadMode(),
-                        onCheckedChange = { isChecked ->
-                            if (isChecked && !policyManager.isNivutLauncherEnabled()) {
-                                policyManager.setNivutLauncherEnabled(true)
-                            }
-                            policyManager.setNokiaKeypadMode(isChecked).also { refreshKey++ }
-                        }
-                    ),
-                    PolicySwitchItem(
-                        key = "nokiaTouchEnabled",
-                        label = context.getString(R.string.ui_dash_touch_in_the_keypad_launcher),
-                        isChecked = policyManager.isNokiaTouchEnabled(),
-                        onCheckedChange = { wantTouch ->
-                            if (!wantTouch) {
-                                pendingNokiaTouchOffConfirm = true
-                                false
-                            } else {
-                                policyManager.setNokiaTouchEnabled(true).also { refreshKey++ }
                             }
                         }
                     )
@@ -1053,34 +1028,6 @@ fun PoliciesTabContent(context: Context) {
                         label = context.getString(R.string.ui_dash_disable_the_screen_lock_keyguard),
                         isChecked = policyManager.isKeyguardDisabled(),
                         onCheckedChange = { policyManager.setKeyguardDisabled(it).also { refreshKey++ } }
-                    ),
-                    PolicySwitchItem(
-                        key = "nivutLauncherEnabled",
-                        label = context.getString(R.string.ui_dash_turn_on_the_kosher_mp3),
-                        isChecked = policyManager.isNivutLauncherEnabled(),
-                        onCheckedChange = { isChecked ->
-                            if (isChecked && !android.provider.Settings.canDrawOverlays(context)) {
-                                try {
-                                    DashboardActivity.isLaunchingInternalFlow = true
-                                    val intent = Intent(
-                                        android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                        Uri.parse("package:${context.packageName}")
-                                    )
-                                    context.startActivity(intent)
-                                    Toast.makeText(context, context.getString(R.string.ui_dash_please_grant_the_draw_over), Toast.LENGTH_LONG).show()
-                                } catch (e: Exception) {
-                                    try {
-                                        DashboardActivity.isLaunchingInternalFlow = true
-                                        val intent = Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
-                                        context.startActivity(intent)
-                                    } catch (ex: Exception) {
-                                        DashboardActivity.isLaunchingInternalFlow = false
-                                        ex.printStackTrace()
-                                    }
-                                }
-                            }
-                            policyManager.setNivutLauncherEnabled(isChecked).also { refreshKey++ }
-                        }
                     )
                 )
             ),
@@ -1513,6 +1460,34 @@ fun PoliciesTabContent(context: Context) {
             }
         }
 
+        if (normalizedQuery.isBlank()) {
+            item(key = "theme_card") {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = mikudColors().surface),
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(
+                            context.getString(R.string.ui_settings_theme),
+                            color = mikudColors().acc, fontWeight = FontWeight.Bold, fontSize = 16.sp
+                        )
+                        PolicySwitchRow(
+                            label = context.getString(R.string.ui_settings_theme_dark),
+                            subtitle = context.getString(R.string.ui_settings_theme_dark_desc),
+                            isChecked = org.nivut.app.ui.theme.MikudMode.isDark,
+                            enabled = true,
+                            onCheckedChange = { want ->
+                                org.nivut.app.ui.theme.MikudMode.set(context, want)
+                                refreshKey++
+                                true
+                            }
+                        )
+                    }
+                }
+            }
+        }
+
         if (showSetupCards) {
             item {
                 Card(
@@ -1736,37 +1711,6 @@ fun PoliciesTabContent(context: Context) {
             },
             dismissButton = {
                 TextButton(onClick = { pendingKioskConfirm = false }) {
-                    Text(context.getString(R.string.ui_dash_cancel), color = mikudColors().muted)
-                }
-            }
-        )
-    }
-
-    if (pendingNokiaTouchOffConfirm) {
-        AlertDialog(
-            onDismissRequest = { pendingNokiaTouchOffConfirm = false },
-            containerColor = mikudColors().bg,
-            title = { Text(context.getString(R.string.ui_dash_turn_off_touch_in_the), color = mikudColors().ink, fontWeight = FontWeight.Bold) },
-            text = {
-                Text(
-                    context.getString(R.string.ui_dash_the_home_screen_will_respond) +
-                        context.getString(R.string.ui_dash_if_this_phone_has_no) +
-                        context.getString(R.string.ui_dash_emergency_exit_on_the_device),
-                    color = mikudColors().muted,
-                    fontSize = 13.sp
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    pendingNokiaTouchOffConfirm = false
-                    policyManager.setNokiaTouchEnabled(false)
-                    refreshKey++
-                }) {
-                    Text(context.getString(R.string.ui_dash_yes_turn_off_touch), color = mikudColors().warn, fontWeight = FontWeight.Bold)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { pendingNokiaTouchOffConfirm = false }) {
                     Text(context.getString(R.string.ui_dash_cancel), color = mikudColors().muted)
                 }
             }

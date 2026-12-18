@@ -356,7 +356,7 @@ class NivutApplication : Application(), Configuration.Provider {
         if (purged) {
             android.util.Log.i(TAG, "Nivut purged: skipping MDM initialization and services.")
             try {
-                org.nivut.app.mdm.PolicyManager(this).setNivutLauncherComponentEnabled(false)
+                org.nivut.app.mdm.PolicyManager(this).migrateRemoveKosherLauncher()
             } catch (_: Throwable) {}
             try {
                 org.nivut.app.util.ProcessHealth.cancelAll(this)
@@ -365,9 +365,9 @@ class NivutApplication : Application(), Configuration.Provider {
         }
 
         try {
-            org.nivut.app.mdm.PolicyManager(this).syncNivutLauncherComponentState()
+            org.nivut.app.mdm.PolicyManager(this).migrateRemoveKosherLauncher()
         } catch (t: Throwable) {
-            android.util.Log.w(TAG, "syncNivutLauncherComponentState failed: ${t.message}")
+            android.util.Log.w(TAG, "migrateRemoveKosherLauncher failed: ${t.message}")
         }
 
         try {

@@ -255,30 +255,6 @@
             android:name=".ui.dashboard.DashboardActivity"
             android:exported="false" />
 
-        <!-- KOSHER LAUNCHER (home screen)
-             Disabled by default and without priority="1000": under /system/priv-app/ (ROM),
-             an enabled HOME with priority="1000" hijacks the Android home and prevents
-             going back to the native launcher. PolicyManager enables/disables it dynamically. -->
-        <activity
-            android:name=".ui.launcher.NivutLauncherActivity"
-            android:enabled="false"
-            android:exported="true"
-            android:launchMode="singleInstance"
-            android:stateNotNeeded="true"
-            android:theme="@style/Theme.Nivut">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.HOME" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity>
-
-        <!-- KOSHER SETTINGS (custom settings panel) -->
-        <activity
-            android:name=".ui.launcher.NivutSettingsActivity"
-            android:exported="false"
-            android:theme="@style/Theme.Nivut" />
-
         <!-- WATERMARK SERVICE (system-wide watermark) -->
         <service
             android:name=".service.WatermarkService"

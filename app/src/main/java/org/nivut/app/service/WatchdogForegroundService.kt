@@ -369,7 +369,7 @@ class WatchdogForegroundService : Service() {
                 if (isScreenInteractive && (forceServiceRestart || !WatermarkService.isRunning)) {
                     val policyManager = org.nivut.app.mdm.PolicyManager(applicationContext)
                     if (!policyManager.isNivutSuspended() &&
-                        policyManager.isNivutLauncherEnabled() && Settings.canDrawOverlays(applicationContext)) {
+                        org.nivut.app.mdm.WatermarkConfig.isEnabled(applicationContext) && Settings.canDrawOverlays(applicationContext)) {
                         val watermarkIntent = Intent(applicationContext, WatermarkService::class.java)
                         org.nivut.app.util.ManagedServiceStarter.start(applicationContext, watermarkIntent)
                     }
