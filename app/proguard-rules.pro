@@ -54,3 +54,13 @@
 -keep class org.bouncycastle.jcajce.provider.symmetric.Poly1305$* { *; }
 -keep class org.bouncycastle.jcajce.provider.symmetric.TLSKDF$* { *; }
 -dontwarn org.bouncycastle.**
+
+# Google Tink (via androidx.security.crypto / EncryptedSharedPreferences) references
+# compile-only annotations that are not on the runtime classpath. They are safe to
+# ignore; these are the rules R8 itself generates in missing_rules.txt.
+-dontwarn com.google.errorprone.annotations.CanIgnoreReturnValue
+-dontwarn com.google.errorprone.annotations.CheckReturnValue
+-dontwarn com.google.errorprone.annotations.Immutable
+-dontwarn com.google.errorprone.annotations.RestrictedApi
+-dontwarn javax.annotation.Nullable
+-dontwarn javax.annotation.concurrent.GuardedBy
