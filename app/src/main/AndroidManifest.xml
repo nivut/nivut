@@ -1,0 +1,492 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- REQUIRED PERMISSIONS -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Not granted by Android to a regular app. Declared so that the `pm grant ... WRITE_SECURE_SETTINGS`
+         done during ADB enrollment (provisioning/adb/AuthenticatorPauseScript.kt) does not fail
+         silently: without the declaration, `pm grant` refuses. With the permission, the accessibility
+         zombie self-repair (util/AccessibilityZombieHealer.kt) takes the lightweight path (toggle the
+         service setting off and on) instead of reinstalling the APK. -->
+    <uses-permission
+        android:name="android.permission.WRITE_SECURE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.DELETE_PACKAGES" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:ignore="QueryAllPackagesPermission" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.GET_ACCOUNTS" />
+
+    <!-- Exact alarm: used by the update flow's 10-minute watchdog (UpdateFlowManager) as the last
+         fallback to remove the black screen and re-lock the device if everything else fails.
+         Without it, on Android 12+ setExactAndAllowWhileIdle throws SecurityException and the
+         watchdog would silently never be scheduled. USE_EXACT_ALARM is auto-granted on API 33+;
+         SCHEDULE_EXACT_ALARM covers API 31-32. Nivut is sideloaded as Device Owner, not through
+         Play, so Play's policy on USE_EXACT_ALARM does not apply. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+
+    <!-- Camera: ONLY for the QR scanner of the Google verification viewer. On Android 12+ the
+         system camera sends the QR link to the (suspended) browser and not to Nivut, so Nivut
+         reads the QR itself. As Device Owner it is granted automatically
+         (autoGrantDeclaredPermissions). If the administrator disabled the camera, the scanner
+         respects that and does not use it. `required="false"`: Nivut must be installable on
+         devices without a camera. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+
+
+    <!-- Samsung Knox SDK: only grants something once the KPE license is activated;
+         it has no effect on devices without Knox. See KnoxHardening.kt. -->
+    <uses-permission android:name="com.samsung.android.knox.permission.KNOX_RESTRICTION_MGMT" />
+
+    <application
+        android:name=".NivutApplication"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="false"
+        android:icon="@drawable/ic_logo"
+        android:label="@string/app_name"
+        android:roundIcon="@drawable/ic_logo"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Nivut"
+        tools:replace="android:allowBackup,android:icon,android:roundIcon">
+
+        <!-- DEVICE ADMIN RECEIVER: core of the device management -->
+        <receiver
+            android:name=".receiver.NivutAdminReceiver"
+            android:description="@string/device_admin_description"
+            android:label="@string/app_label_admin"
+            android:permission="android.permission.BIND_DEVICE_ADMIN"
+            android:exported="true">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/device_admin_policies" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- QR enrollment (Android 12+): the setup wizard asks the DPC for the enrollment mode
+             and for the final compliance step. -->
+        <activity
+            android:name=".provisioning.ProvisioningModeActivity"
+            android:exported="true"
+            android:permission="android.permission.BIND_DEVICE_ADMIN"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.app.action.GET_PROVISIONING_MODE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".provisioning.PolicyComplianceActivity"
+            android:exported="true"
+            android:permission="android.permission.BIND_DEVICE_ADMIN"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.app.action.ADMIN_POLICY_COMPLIANCE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- BOOT RECEIVER (persistence across reboots and OTA updates) -->
+        <receiver
+            android:name=".receiver.BootReceiver"
+            android:directBootAware="true"
+            android:exported="true">
+            <intent-filter android:priority="999">
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="org.nivut.app.action.BOOT_GATE_TIMEOUT" />
+            </intent-filter>
+        </receiver>
+
+        <!-- RESCUE ALARM + force-stop sentinel. Only fired by this package itself (own PendingIntent),
+             hence exported=false. See util/ProcessHealth.kt. -->
+        <receiver
+            android:name=".receiver.ReviveReceiver"
+            android:exported="false" />
+
+        <!-- SECRET CODE RECEIVER (phone dialer) -->
+        <receiver
+            android:name=".receiver.SecretCodeReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.provider.Telephony.SECRET_CODE" />
+                <data android:scheme="android_secret_code" android:host="64888" /> <!-- Open app -->
+                <data android:scheme="android_secret_code" android:host="78742" /> <!-- Emergency purge -->
+            </intent-filter>
+        </receiver>
+
+        <!-- WATCHDOG FOREGROUND SERVICE -->
+        <service
+            android:name=".service.WatchdogForegroundService"
+            android:foregroundServiceType="specialUse"
+            android:exported="false">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="mdm_watchdog_accessibility_policy_monitor" />
+        </service>
+
+        <!-- INTERACTIVE NOTIFICATION SERVICE FOR WIRELESS ADB (ANDROID 11+) -->
+        <service
+            android:name=".provisioning.adb.AdbPairingNotificationService"
+            android:foregroundServiceType="specialUse"
+            android:exported="false">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="adb_wireless_provisioning_pairing" />
+        </service>
+
+        <!-- ACCESSIBILITY SERVICE (anti-evasion in Settings) -->
+        <service
+            android:name="org.nivut.app.service.NivutAccessibilityService"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service_config" />
+        </service>
+
+
+        <!-- VPN SERVICE (layer 3 network filtering) -->
+        <service
+            android:name="org.nivut.app.service.NivutVpnService"
+            android:permission="android.permission.BIND_VPN_SERVICE"
+            android:foregroundServiceType="specialUse"
+            android:exported="false">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="dns_content_filter_vpn" />
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+        </service>
+
+        <!-- QUICK SETTINGS TILE SERVICE (opens the app from the quick panel on any phone) -->
+        <service
+            android:name=".service.NivutTileService"
+            android:icon="@drawable/ic_logo"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- LAUNCHER ALIAS (visible mode, enabled by default) -->
+        <activity-alias
+            android:name=".LauncherAlias"
+            android:targetActivity=".ui.auth.LoginActivity"
+            android:enabled="true"
+            android:icon="@drawable/ic_logo"
+            android:label="@string/app_name"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- LOGIN ACTIVITY (no alias, to allow stealth mode; reachable from Settings) -->
+        <activity
+            android:name=".ui.auth.LoginActivity"
+            android:exported="true"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true">
+            <!--
+                APPLICATION_PREFERENCES: Android standard.
+                Shows as a gear button in Settings → Apps → Nivut.
+                Works on stock Android, Pixel, OnePlus, Oppo and most OEMs.
+            -->
+            <intent-filter>
+                <action android:name="android.intent.action.APPLICATION_PREFERENCES" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <!--
+                MANAGE_APP_SETTINGS: used by Samsung One UI, Xiaomi MIUI/HyperOS
+                and some other OEMs that do not implement APPLICATION_PREFERENCES.
+                Adds an extra "Settings" button on the app detail screen.
+            -->
+            <intent-filter>
+                <action android:name="android.intent.action.MANAGE_APP_SETTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <!--
+                DEEP LINK (custom scheme): lets the app be opened by searching for or tapping
+                the "nivut://open" link from any browser or notes app.
+            -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="nivut" android:host="open" />
+            </intent-filter>
+        </activity>
+
+        <!-- SETUP PIN ACTIVITY -->
+        <activity
+            android:name=".ui.auth.SetupPinActivity"
+            android:exported="false"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true" />
+
+        <!-- DASHBOARD ACTIVITY -->
+        <activity
+            android:name=".ui.dashboard.DashboardActivity"
+            android:exported="false" />
+
+        <!-- KOSHER LAUNCHER (home screen)
+             Disabled by default and without priority="1000": under /system/priv-app/ (ROM),
+             an enabled HOME with priority="1000" hijacks the Android home and prevents
+             going back to the native launcher. PolicyManager enables/disables it dynamically. -->
+        <activity
+            android:name=".ui.launcher.NivutLauncherActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:launchMode="singleInstance"
+            android:stateNotNeeded="true"
+            android:theme="@style/Theme.Nivut">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- KOSHER SETTINGS (custom settings panel) -->
+        <activity
+            android:name=".ui.launcher.NivutSettingsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Nivut" />
+
+        <!-- WATERMARK SERVICE (system-wide watermark) -->
+        <service
+            android:name=".service.WatermarkService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="mdm_watchdog_accessibility_policy_monitor" />
+        </service>
+
+
+        <!-- EMERGENCY ACTIVITY (red purge menu) -->
+        <activity
+            android:name=".ui.emergency.EmergencyActivity"
+            android:exported="false"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true" />
+
+        <!-- BLOCK ACCESSIBILITY ACTIVITY -->
+        <activity
+            android:name=".ui.emergency.BlockAccessibilityActivity"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:excludeFromRecents="true"
+            android:resizeableActivity="false"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true" />
+
+        <!-- RECEIVER FOR UNINSTALL CALLBACKS -->
+        <receiver
+            android:name=".receiver.UninstallReceiver"
+            android:exported="false" />
+
+        <!-- RECEIVER FOR PROGRAMMATIC PACKAGE INSTALL STATUS -->
+        <receiver
+            android:name=".receiver.PackageInstallStatusReceiver"
+            android:exported="false" />
+
+        <!-- PACKAGE CHANGES RECEIVER (real-time sync when apps are installed/removed) -->
+        <!--
+            exported="false": PACKAGE_ADDED/REMOVED/REPLACED are protected broadcasts sent by
+            system_server (which ignores exported="false"), while exported="false" prevents
+            any third-party app from sending forged explicit intents such as
+            UPDATE_TIMEOUT or INSTALL_SAFETY_TIMEOUT to this receiver.
+        -->
+        <receiver
+            android:name=".receiver.PackageReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.PACKAGE_ADDED" />
+                <action android:name="android.intent.action.PACKAGE_REMOVED" />
+                <action android:name="android.intent.action.PACKAGE_REPLACED" />
+                <data android:scheme="package" />
+            </intent-filter>
+        </receiver>
+
+        <!-- ADMIN APP WIDGET PROVIDER (shortcut to the admin screen with a gear icon) -->
+        <receiver
+            android:name=".widget.AdminWidgetProvider"
+            android:label="@string/widget_admin_label"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/admin_widget_info" />
+        </receiver>
+
+        <!-- GOOGLE VERIFICATION WIDGET (shortcut to the Google verification QR scanner) -->
+        <receiver
+            android:name=".widget.GoogleVerifyWidgetProvider"
+            android:label="@string/widget_verify_label"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/google_verify_widget_info" />
+        </receiver>
+
+        <!-- GOOGLE VERIFICATION ACTIVITY (confined viewer for Google verifications)
+             On Android 12+ these intent filters do NOT receive the link from the system camera:
+             a web link goes to the default browser unless the app is approved for the domain, and
+             accounts.google.com cannot be verified. For a fleet, the way is the built-in scanner
+             (button, widget or kosher Settings). On a single device it can be approved through ADB
+             with "pm set-app-links-user-selection". -->
+
+        <activity
+            android:name=".ui.verification.GoogleVerificationActivity"
+            android:label="@string/widget_verify_label"
+            android:icon="@drawable/ic_google_verify_app"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="org.nivut.app.verification"
+            android:excludeFromRecents="false"
+            android:theme="@style/Theme.Nivut"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|keyboard|navigation|density|fontScale|uiMode|layoutDirection|locale"
+            android:windowSoftInputMode="adjustResize">
+
+            <!-- Intent filter to capture QR codes or links of devicephoneverification and shorturl -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="accounts.google.com" android:pathPrefix="/devicephoneverification" />
+                <data android:scheme="https" android:host="accounts.google.com" android:path="/shorturl" />
+            </intent-filter>
+
+            <!-- Intent filter to capture v3 sign-in challenges -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="accounts.google.com" android:pathPrefix="/v3/signin/challenge" />
+            </intent-filter>
+
+            <!-- Intent filter to capture v2 sign-in challenges -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="accounts.google.com" android:pathPrefix="/signin/challenge" />
+            </intent-filter>
+
+            <!-- Intent filter to capture legitimate recovery challenges -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="accounts.google.com" android:pathPrefix="/signin/recovery" />
+                <data android:scheme="https" android:host="accounts.google.com" android:pathPrefix="/signin/recovery/challenge" />
+                <data android:scheme="https" android:host="accounts.google.com" android:pathPrefix="/v3/signin/recovery/challenge" />
+            </intent-filter>
+
+            <!-- Intent filter to capture video-selfie QR codes (selfie.app.google) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="selfie.app.google" android:pathPrefix="/" />
+            </intent-filter>
+
+            <!-- Intent filter to capture video verification, web approval, age and security code on myaccount.google.com -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="myaccount.google.com" android:pathPrefix="/video-verification" />
+                <data android:scheme="https" android:host="myaccount.google.com" android:pathPrefix="/webapproval" />
+                <data android:scheme="https" android:host="myaccount.google.com" android:pathPrefix="/age-verification" />
+                <data android:scheme="https" android:host="myaccount.google.com" android:pathPrefix="/signinoptions/two-step-verification/security-code" />
+            </intent-filter>
+
+            <!-- Intent filter to capture official verification links on g.co -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="g.co" android:path="/verifyaccount" />
+                <data android:scheme="https" android:host="g.co" android:path="/verify" />
+                <data android:scheme="https" android:host="g.co" android:pathPrefix="/verify/" />
+                <data android:scheme="https" android:host="g.co" android:path="/signin-selfie" />
+                <data android:scheme="https" android:host="g.co" android:path="/sc" />
+                <data android:scheme="https" android:host="g.co" android:path="/recover" />
+                <data android:scheme="https" android:host="g.co" android:path="/verifyage" />
+            </intent-filter>
+
+            <!-- Intent filter to capture google.com/device (device code) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="www.google.com" android:path="/device" />
+                <data android:scheme="https" android:host="accounts.google.com" android:path="/device" />
+                <data android:scheme="https" android:host="accounts.google.com" android:pathPrefix="/o/oauth2/device" />
+            </intent-filter>
+        </activity>
+
+        <!-- STANDALONE LAUNCHER ICON: "Google verification"
+             Shown as a separate app in the drawer/home screen, in its own task (own taskAffinity),
+             while sharing Nivut's strict confinement and permissions (Device Owner camera and
+             exclusion from the DNS tunnel). -->
+        <activity-alias
+            android:name=".GoogleVerifyLauncherAlias"
+            android:targetActivity=".ui.verification.GoogleVerificationActivity"
+            android:enabled="true"
+            android:icon="@drawable/ic_google_verify_app"
+            android:label="@string/widget_verify_label"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
+
+    </application>
+
+</manifest>

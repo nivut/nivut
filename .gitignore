@@ -1,0 +1,17 @@
+.gradle/
+build/
+/app/build/
+local.properties
+*.jks
+*.keystore
+keystore/
+google-services.json
+.idea/
+*.iml
+.DS_Store
+captures/
+.cxx/
+*.apk
+*.aab
+!local.properties.example
+.kotlin/

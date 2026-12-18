@@ -1,0 +1,13 @@
+# Copy to local.properties and fill in. local.properties is NOT committed.
+sdk.dir=C\:\\Users\\YOU\\AppData\\Local\\Android\\Sdk
+
+# Release signing (keep the keystore OUT of the repo)
+RELEASE_STORE_FILE=C\:/path/to/nivut-release.jks
+RELEASE_STORE_PASSWORD=
+RELEASE_KEY_ALIAS=nivut
+RELEASE_KEY_PASSWORD=
+
+# Default Factory Reset Protection account id(s): comma-separated Google numeric
+# account ids (NOT the email). Leave empty to disable the default FRP account.
+# WARNING: whatever you set here ships inside the published APK and can be extracted.
+FRP_DEFAULT_ACCOUNT_ID=

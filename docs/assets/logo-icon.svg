@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Nivut">
+  <defs>
+   <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#16365A"/>
+    <stop offset="1" stop-color="#0F2A47"/>
+   </linearGradient>
+   <radialGradient id="glow" cx=".5" cy=".5" r=".5">
+    <stop offset="0" stop-color="#29B6E8" stop-opacity=".22"/>
+    <stop offset="1" stop-color="#29B6E8" stop-opacity="0"/>
+   </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="230" fill="url(#glow)"/>
+  <g fill="#1E86BC">
+   <polygon points="349,163 286,256 256,256 256,226"/>
+   <polygon points="349,349 256,286 256,256 286,256"/>
+   <polygon points="163,349 226,256 256,256 256,286"/>
+   <polygon points="163,163 256,226 256,256 226,256"/>
+  </g>
+  <g fill="#2AA6DA">
+   <polygon points="349,163 256,226 256,256"/>
+   <polygon points="349,349 286,256 256,256"/>
+   <polygon points="163,349 256,286 256,256"/>
+   <polygon points="163,163 226,256 256,256"/>
+  </g>
+  <g fill="none" stroke="#7FD8F5" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M385.8 308.4L395.1 312.2A150 150 0 0 1 312.2 395.1L308.4 385.8M362.1 362.1L355 355"/>
+   <path d="M385.8 308.4L395.1 312.2A150 150 0 0 1 312.2 395.1L308.4 385.8M362.1 362.1L355 355" transform="rotate(90 256 256)"/>
+   <path d="M385.8 308.4L395.1 312.2A150 150 0 0 1 312.2 395.1L308.4 385.8M362.1 362.1L355 355" transform="rotate(180 256 256)"/>
+   <path d="M385.8 308.4L395.1 312.2A150 150 0 0 1 312.2 395.1L308.4 385.8M362.1 362.1L355 355" transform="rotate(270 256 256)"/>
+  </g>
+  <g fill="#7FD8F5">
+   <polygon points="256,60 223,223 256,256"/>
+   <polygon points="452,256 256,256 289,223"/>
+   <polygon points="256,452 289,289 256,256"/>
+   <polygon points="60,256 223,289 256,256"/>
+  </g>
+  <g fill="#29B6E8">
+   <polygon points="256,60 256,256 289,223"/>
+   <polygon points="452,256 289,289 256,256"/>
+   <polygon points="256,452 256,256 223,289"/>
+   <polygon points="60,256 256,256 223,223"/>
+  </g>
+  <circle cx="256" cy="256" r="92" fill="#0E2643" stroke="#29B6E8" stroke-width="14"/>
+  <circle cx="256" cy="256" r="76" fill="none" stroke="#7FD8F5" stroke-opacity=".45" stroke-width="3"/>
+  <polygon points="256,170 234,256 278,256" fill="#FFFFFF"/>
+  <polygon points="256,170 256,256 278,256" fill="#DCEFFA"/>
+  <polygon points="234,256 278,256 256,342" fill="#7FD8F5" fill-opacity=".55"/>
+  <circle cx="256" cy="256" r="10" fill="#0F2A47" stroke="#FFFFFF" stroke-width="5"/>
+</svg>

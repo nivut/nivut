@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="QR">
+  <rect width="240" height="240" fill="#FFFFFF"/>
+  <g fill="none" stroke="#0F2A47" stroke-width="10">
+    <rect x="20" y="20" width="50" height="50"/>
+    <rect x="170" y="20" width="50" height="50"/>
+    <rect x="20" y="170" width="50" height="50"/>
+  </g>
+  <g fill="#0F2A47">
+    <rect x="35" y="35" width="20" height="20"/>
+    <rect x="185" y="35" width="20" height="20"/>
+    <rect x="35" y="185" width="20" height="20"/>
+  </g>
+  <text x="120" y="128" text-anchor="middle" font-family="system-ui, Arial, sans-serif" font-size="20" font-weight="700" fill="#0F2A47">QR_PLACEHOLDER</text>
+</svg>
