@@ -439,6 +439,10 @@ class NivutApplication : Application(), Configuration.Provider {
         //    se apaga desde Opciones avanzadas). Ver update/GitHubReleaseChecker.kt.
         org.nivut.app.update.GitHubReleaseChecker.schedule(this)
 
+        // 7b. HaGeZi auto-updatable block lists (opt-in). Re-arms the periodic download if
+        //     the administrator turned it on; cancels it otherwise. Ver update/HageziListManager.kt.
+        org.nivut.app.update.HageziListManager.scheduleIfEnabled(this)
+
         // 8. Autorreparación de la accesibilidad «zombi»: si el proceso
         //    anterior murió en medio de un ciclo del ajuste, reponer el servicio YA.
         org.nivut.app.util.AccessibilityZombieHealer.onProcessStart(this)

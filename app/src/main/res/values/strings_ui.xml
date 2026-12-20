@@ -83,6 +83,13 @@
     <string name="ui_dash_block_media_maps">חסימת תמונות ו-Street View ‏(Google Maps) — המפה ממשיכה לעבוד. יש לנקות את מטמון Maps פעם אחת.</string>
     <string name="ui_dash_block_date_time_change">חסימת שינוי תאריך ושעה</string>
     <string name="ui_dash_block_assistant">חסימת עוזר קולי ו-Circle to Search ‏(קריאת מסך). באנדרואיד 14 ומטה, יש להפעיל גם את חסימת צילומי המסך.</string>
+    <string name="ui_dash_hagezi_auto_update">עדכון אוטומטי של רשימות חסימה ‏(HaGeZi)</string>
+    <string name="ui_dash_hagezi_auto_update_sub">מוריד את הקטגוריות שנבחרו מדי שבוע וממזג אותן לרשימת החסימה המקומית. פועל יחד עם מסנן ה-DNS לחסימת פרסומות; אם ההורדה נכשלת נשמרת הרשימה הקודמת.</string>
+    <string name="ui_dash_hagezi_cat_nsfw">תוכן למבוגרים ‏(NSFW)</string>
+    <string name="ui_dash_hagezi_cat_gambling">הימורים</string>
+    <string name="ui_dash_hagezi_cat_vpn_bypass">עקיפת VPN, פרוקסי ו-DoH</string>
+    <string name="ui_dash_hagezi_cat_fake">אתרי זיוף והונאה</string>
+    <string name="ui_dash_hagezi_cat_pro_mini">פרסומות ועוקבים נוספים ‏(Pro mini)</string>
     <string name="ui_dash_block_embedded_browsers">לחסום דפדפנים מובנים?</string>
     <string name="ui_dash_block_external_storage_mounting_usb">חסימת חיבור אחסון חיצוני (USB OTG/SD)</string>
     <string name="ui_dash_block_factory_reset">חסימת איפוס להגדרות יצרן</string>

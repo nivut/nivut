@@ -707,6 +707,7 @@ class NivutVpnService : VpnService() {
     private val hotPrefsListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key == null ||
             key == "global_ad_blocking" ||
+            key == org.nivut.app.update.HageziListManager.MASTER_KEY ||
             key == "block_gifs" ||
             key == "block_google_account_web" ||
             key == org.nivut.app.mdm.GoogleAccountWebPolicy.KEY_MODE ||
@@ -721,7 +722,10 @@ class NivutVpnService : VpnService() {
 
     private fun refreshHotPolicyCache() {
         try {
-            cachedAdBlocking = mdmPrefs.getBoolean("global_ad_blocking", false)
+            // Active if EITHER the generic ad switch or the HaGeZi category master is on,
+            // so category lists filter even without generic ad blocking.
+            cachedAdBlocking = mdmPrefs.getBoolean("global_ad_blocking", false) ||
+                mdmPrefs.getBoolean(org.nivut.app.update.HageziListManager.MASTER_KEY, false)
             cachedGifsBlocked = mdmPrefs.getBoolean("block_gifs", false)
             cachedGoogleAccountWebBlocked = mdmPrefs.getBoolean("block_google_account_web", true)
             cachedGoogleAccountStrict = org.nivut.app.mdm.GoogleAccountWebPolicy.isStrict(

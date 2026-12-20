@@ -1096,6 +1096,92 @@ fun PoliciesTabContent(context: Context) {
                         onCheckedChange = { policyManager.setAdBlockingEnabled(it).also { refreshKey++ } }
                     ),
                     PolicySwitchItem(
+                        key = "hageziAutoUpdate",
+                        label = context.getString(R.string.ui_dash_hagezi_auto_update),
+                        subtitle = context.getString(R.string.ui_dash_hagezi_auto_update_sub),
+                        isChecked = org.nivut.app.update.HageziListManager.isMasterEnabled(context),
+                        onCheckedChange = {
+                            org.nivut.app.update.HageziListManager.setMasterEnabled(context, it)
+                            refreshKey++
+                            true
+                        }
+                    ),
+                    PolicySwitchItem(
+                        key = "hageziNsfw",
+                        label = context.getString(R.string.ui_dash_hagezi_cat_nsfw),
+                        isChecked = org.nivut.app.update.HageziListManager.isCategoryEnabled(
+                            context, org.nivut.app.update.HageziListManager.Category.NSFW
+                        ),
+                        enabled = org.nivut.app.update.HageziListManager.isMasterEnabled(context),
+                        onCheckedChange = {
+                            org.nivut.app.update.HageziListManager.setCategoryEnabled(
+                                context, org.nivut.app.update.HageziListManager.Category.NSFW, it
+                            )
+                            refreshKey++
+                            true
+                        }
+                    ),
+                    PolicySwitchItem(
+                        key = "hageziGambling",
+                        label = context.getString(R.string.ui_dash_hagezi_cat_gambling),
+                        isChecked = org.nivut.app.update.HageziListManager.isCategoryEnabled(
+                            context, org.nivut.app.update.HageziListManager.Category.GAMBLING
+                        ),
+                        enabled = org.nivut.app.update.HageziListManager.isMasterEnabled(context),
+                        onCheckedChange = {
+                            org.nivut.app.update.HageziListManager.setCategoryEnabled(
+                                context, org.nivut.app.update.HageziListManager.Category.GAMBLING, it
+                            )
+                            refreshKey++
+                            true
+                        }
+                    ),
+                    PolicySwitchItem(
+                        key = "hageziVpnBypass",
+                        label = context.getString(R.string.ui_dash_hagezi_cat_vpn_bypass),
+                        isChecked = org.nivut.app.update.HageziListManager.isCategoryEnabled(
+                            context, org.nivut.app.update.HageziListManager.Category.VPN_PROXY_BYPASS
+                        ),
+                        enabled = org.nivut.app.update.HageziListManager.isMasterEnabled(context),
+                        onCheckedChange = {
+                            org.nivut.app.update.HageziListManager.setCategoryEnabled(
+                                context, org.nivut.app.update.HageziListManager.Category.VPN_PROXY_BYPASS, it
+                            )
+                            refreshKey++
+                            true
+                        }
+                    ),
+                    PolicySwitchItem(
+                        key = "hageziFake",
+                        label = context.getString(R.string.ui_dash_hagezi_cat_fake),
+                        isChecked = org.nivut.app.update.HageziListManager.isCategoryEnabled(
+                            context, org.nivut.app.update.HageziListManager.Category.FAKE
+                        ),
+                        enabled = org.nivut.app.update.HageziListManager.isMasterEnabled(context),
+                        onCheckedChange = {
+                            org.nivut.app.update.HageziListManager.setCategoryEnabled(
+                                context, org.nivut.app.update.HageziListManager.Category.FAKE, it
+                            )
+                            refreshKey++
+                            true
+                        }
+                    ),
+                    PolicySwitchItem(
+                        key = "hageziProMini",
+                        label = context.getString(R.string.ui_dash_hagezi_cat_pro_mini),
+                        isChecked = org.nivut.app.update.HageziListManager.isCategoryEnabled(
+                            context, org.nivut.app.update.HageziListManager.Category.PRO_MINI
+                        ),
+                        enabled = org.nivut.app.update.HageziListManager.isMasterEnabled(context),
+                        onCheckedChange = {
+                            org.nivut.app.update.HageziListManager.setCategoryEnabled(
+                                context, org.nivut.app.update.HageziListManager.Category.PRO_MINI, it
+                            )
+                            refreshKey++
+                            true
+                        }
+                    ),
+                    PolicySwitchItem(
                         key = "gifsBlocked",
                         label = context.getString(R.string.ui_dash_block_gifs_and_stickers_in),
                         isChecked = policyManager.isGifsBlocked(),
