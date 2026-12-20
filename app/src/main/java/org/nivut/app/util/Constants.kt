@@ -1,21 +1,21 @@
 package org.nivut.app.util
 
 object Constants {
-    // AUDITORÍA DE SEGURIDAD (ver informe adjunto): acá vivía un hash+salt
-    // "maestro" FIJO, idéntico en cada instalación de Nivut, ofuscado con
-    // un XOR de un solo byte. Cualquiera que decompilara la APK (jadx/apktool)
-    // podía recuperarlo en segundos y quedaba con la llave de purga de
-    // emergencia de TODOS los celulares kosher corriendo esta build, para
-    // siempre. Se reemplazó por un código de recuperación aleatorio POR
-    // DISPOSITIVO (mismo esquema hash+salt que ya usaba el PIN de admin) —
-    // ver PinManager.getOrCreateRecoveryCode / verifyMasterPassword.
+    // AUDITORÍA DE SEGURIDAD: la liberación de emergencia pasó por tres etapas.
+    //   1. Un hash+salt "maestro" FIJO, idéntico en cada instalación y ofuscado con un
+    //      XOR de un byte: decompilando la APK se recuperaba en segundos y daba la llave
+    //      de purga de TODOS los equipos, para siempre.
+    //   2. Un código de recuperación de 10 dígitos aleatorio POR DISPOSITIVO (hash+salt),
+    //      visible en el panel local detrás del PIN. Mejor que (1), pero seguía siendo un
+    //      secreto estático que el usuario del equipo podía ver y anotar.
+    //   3. (actual) SOS por desafío-respuesta FIRMADO con Ed25519: el equipo solo guarda
+    //      una clave PÚBLICA; la privada vive únicamente en la herramienta offline del
+    //      soporte. El equipo no guarda ningún secreto reutilizable. Ver security/SosRelease.kt.
+    // Por eso ya no existen claves de código de recuperación acá.
 
     const val PREFS_NAME = "nivut_secure_prefs"
     const val KEY_PIN_HASH = "pin_hash"
     const val KEY_PIN_SALT = "pin_salt"
-    const val KEY_RECOVERY_HASH = "recovery_hash"
-    const val KEY_RECOVERY_SALT = "recovery_salt"
-    const val KEY_RECOVERY_PLAINTEXT_CACHE = "recovery_plaintext_cache"
     const val LOCKOUT_COUNT_KEY = "lockout_count"
     const val LOCKOUT_TIME_KEY = "lockout_timestamp"
     // Marca monotónica (SystemClock.elapsedRealtime) del momento del bloqueo, además

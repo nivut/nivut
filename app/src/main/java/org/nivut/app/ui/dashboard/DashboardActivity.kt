@@ -3423,41 +3423,10 @@ fun ServicesTabContent(
                         Text(context.getString(R.string.ui_dash_change_admin_pin), fontWeight = FontWeight.Bold)
                     }
 
-                    // Emergency recovery code (local only). It is shown here, behind the PIN.
-                    var showRecoveryCode by remember { mutableStateOf(false) }
-                    OutlinedButton(
-                        onClick = { showRecoveryCode = !showRecoveryCode },
-                        shape = RoundedCornerShape(8.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 8.dp)
-                    ) {
-                        Text(
-                            if (showRecoveryCode) context.getString(R.string.ui_dash_hide_recovery_code) else context.getString(R.string.ui_dash_show_recovery_code),
-                            color = accentOrange
-                        )
-                    }
-                    if (showRecoveryCode) {
-                        val recoveryCode = remember {
-                            try {
-                                org.nivut.app.security.PinManager.getOrCreateRecoveryCode(context)
-                            } catch (_: Exception) {
-                                "—"
-                            }
-                        }
-                        Text(
-                            context.getString(R.string.ui_dash_recovery_code, recoveryCode.ltr()),
-                            color = mikudColors().ink,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            context.getString(R.string.ui_dash_used_for_the_emergency_purge),
-                            color = mikudColors().muted,
-                            fontSize = 11.sp,
-                            modifier = Modifier.padding(bottom = 16.dp)
-                        )
-                    }
+                    // The emergency Device-Owner release is NOT a static code anymore (it used to
+                    // be a 10-digit recovery code shown here, behind the PIN). It is now a signed
+                    // challenge-response (Ed25519) handled entirely in EmergencyActivity, so there
+                    // is no reusable secret to display here. See security/SosRelease.kt.
 
                     // New-version notice from GitHub (Nivut's only own connection).
                     var releaseCheckOn by remember {

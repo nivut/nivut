@@ -92,15 +92,6 @@ object PinManager {
         PrefsHelper.getMdmPrefs(context).edit()
             .putBoolean("pin_configured_mirror", true)
             .apply()
-
-        // Generar (si todavía no existe) el código de recuperación de emergencia por
-        // dispositivo. El PIN y el código quedan SOLO en este equipo (nada se sube a ningún
-        // servidor); el código se puede ver desde el panel local, detrás del PIN.
-        try {
-            getOrCreateRecoveryCode(context)
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
     }
 
     /**
@@ -130,12 +121,6 @@ object PinManager {
         PrefsHelper.getMdmPrefs(context).edit()
             .putBoolean("pin_configured_mirror", true)
             .commit()
-
-        try {
-            getOrCreateRecoveryCode(context)
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
         return true
     }
 
@@ -187,51 +172,33 @@ object PinManager {
     }
 
     /**
-     * Genera (una sola vez por dispositivo) un código de recuperación de 10
-     * dígitos al azar para la purga de emergencia, lo guarda con el mismo
-     * esquema hash+salt que el PIN (respaldado por EncryptedSharedPreferences
-     * / Android Keystore). El texto plano queda guardado solo en este equipo
-     * (preferencias cifradas) para poder mostrarlo en el panel local, detrás del
-     * PIN. Nunca se envía a ningún servidor.
+     * Claves de preferencias para un contador de bloqueo anti-fuerza-bruta. El PIN de
+     * administrador y el SOS de liberación de emergencia comparten EXACTAMENTE la misma
+     * lógica (resistente a cambios de hora y a reinicios, ver computeLockoutRemainingMs /
+     * getLockoutState) pero cada uno lleva su propio contador, para que agotar los intentos
+     * de uno no bloquee el otro. El PIN usa las claves históricas (comportamiento idéntico al
+     * de antes); el SOS usa el namespace lockout_sos_*.
      */
-    fun getOrCreateRecoveryCode(context: Context): String {
-        val prefs = PrefsHelper.getEncryptedPrefs(context)
-        prefs.getString(Constants.KEY_RECOVERY_PLAINTEXT_CACHE, null)?.let { return it }
+    data class LockoutKeys(
+        val count: String,
+        val time: String,
+        val elapsed: String,
+        val boot: String
+    )
 
-        val rng = SecureRandom()
-        val code = (1..10).map { rng.nextInt(10) }.joinToString("")
-        val salt = generateSalt()
-        val hash = hashPinForStorage(code, salt)
-        val saltStr = Base64.encodeToString(salt, Base64.NO_WRAP)
+    val PIN_LOCKOUT = LockoutKeys(
+        count = Constants.LOCKOUT_COUNT_KEY,
+        time = Constants.LOCKOUT_TIME_KEY,
+        elapsed = Constants.LOCKOUT_ELAPSED_KEY,
+        boot = "lockout_boot_count"
+    )
 
-        prefs.edit()
-            .putString(Constants.KEY_RECOVERY_HASH, hash)
-            .putString(Constants.KEY_RECOVERY_SALT, saltStr)
-            .putString(Constants.KEY_RECOVERY_PLAINTEXT_CACHE, code)
-            .commit()
-        return code
-    }
-
-    /** Verifica la credencial de recuperación local (por dispositivo) para la purga de emergencia. */
-    fun verifyMasterPassword(context: Context, input: String): Boolean {
-        val prefs = PrefsHelper.getEncryptedPrefs(context)
-        val storedHash = prefs.getString(Constants.KEY_RECOVERY_HASH, null) ?: return false
-        val saltStr = prefs.getString(Constants.KEY_RECOVERY_SALT, null) ?: return false
-        val salt = Base64.decode(saltStr, Base64.NO_WRAP)
-        val ok = matchesStored(input, salt, storedHash)
-        if (ok && isLegacyFormat(storedHash)) {
-            try {
-                val newSalt = generateSalt()
-                prefs.edit()
-                    .putString(Constants.KEY_RECOVERY_HASH, hashPinForStorage(input, newSalt))
-                    .putString(Constants.KEY_RECOVERY_SALT, Base64.encodeToString(newSalt, Base64.NO_WRAP))
-                    .commit()
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-        }
-        return ok
-    }
+    val SOS_LOCKOUT = LockoutKeys(
+        count = "lockout_sos_count",
+        time = "lockout_sos_timestamp",
+        elapsed = "lockout_sos_elapsed_realtime",
+        boot = "lockout_sos_boot_count"
+    )
 
     private fun readBootCount(context: Context): Int {
         return try {
@@ -245,17 +212,17 @@ object PinManager {
         }
     }
 
-    fun recordFailedAttempt(context: Context): LockoutStatus {
+    fun recordFailedAttempt(context: Context, keys: LockoutKeys = PIN_LOCKOUT): LockoutStatus {
         val prefs = PrefsHelper.getEncryptedPrefs(context)
-        val count = prefs.getInt(Constants.LOCKOUT_COUNT_KEY, 0) + 1
-        val editor = prefs.edit().putInt(Constants.LOCKOUT_COUNT_KEY, count)
+        val count = prefs.getInt(keys.count, 0) + 1
+        val editor = prefs.edit().putInt(keys.count, count)
         return if (count >= Constants.MAX_ATTEMPTS) {
             // Se guardan las DOS marcas de tiempo (reloj de pared y monotónico) más
             // el BOOT_COUNT para resistir tanto cambios de hora como reinicios.
             editor
-                .putLong(Constants.LOCKOUT_TIME_KEY, System.currentTimeMillis())
-                .putLong(Constants.LOCKOUT_ELAPSED_KEY, android.os.SystemClock.elapsedRealtime())
-                .putInt("lockout_boot_count", readBootCount(context))
+                .putLong(keys.time, System.currentTimeMillis())
+                .putLong(keys.elapsed, android.os.SystemClock.elapsedRealtime())
+                .putInt(keys.boot, readBootCount(context))
                 .commit()
             LockoutStatus.LockedOut
         } else {
@@ -303,18 +270,18 @@ object PinManager {
         return maxOf(wallRemaining, monoRemaining)
     }
 
-    fun getLockoutState(context: Context): LockoutState {
+    fun getLockoutState(context: Context, keys: LockoutKeys = PIN_LOCKOUT): LockoutState {
         val prefs = PrefsHelper.getEncryptedPrefs(context)
-        val count = prefs.getInt(Constants.LOCKOUT_COUNT_KEY, 0)
+        val count = prefs.getInt(keys.count, 0)
         if (count < Constants.MAX_ATTEMPTS) return LockoutState.Open
 
         val duration = Constants.LOCKOUT_DURATION_MS
 
         val wallNow = System.currentTimeMillis()
-        val lockWall = prefs.getLong(Constants.LOCKOUT_TIME_KEY, 0L)
+        val lockWall = prefs.getLong(keys.time, 0L)
 
-        val lockMono = prefs.getLong(Constants.LOCKOUT_ELAPSED_KEY, -1L)
-        val lockBoot = prefs.getInt("lockout_boot_count", -1)
+        val lockMono = prefs.getLong(keys.elapsed, -1L)
+        val lockBoot = prefs.getInt(keys.boot, -1)
         val currentBoot = readBootCount(context)
         val monoNow = android.os.SystemClock.elapsedRealtime()
         val sameBoot = (lockBoot == -1 || currentBoot == -1 || lockBoot == currentBoot) &&
@@ -323,12 +290,12 @@ object PinManager {
         if (!sameBoot || (lockWall > 0L && wallNow < lockWall)) {
             val edit = prefs.edit()
             if (!sameBoot) {
-                edit.putLong(Constants.LOCKOUT_ELAPSED_KEY, monoNow)
-                    .putInt("lockout_boot_count", currentBoot)
+                edit.putLong(keys.elapsed, monoNow)
+                    .putInt(keys.boot, currentBoot)
             }
             if (lockWall <= 0L || wallNow < lockWall) {
                 val elapsedOnBoot = if (sameBoot) (monoNow - lockMono).coerceAtLeast(0L) else 0L
-                edit.putLong(Constants.LOCKOUT_TIME_KEY, wallNow - elapsedOnBoot)
+                edit.putLong(keys.time, wallNow - elapsedOnBoot)
             }
             edit.commit()
         }
@@ -344,17 +311,17 @@ object PinManager {
         return if (remaining > 0) {
             LockoutState.Locked(remaining)
         } else {
-            resetAttempts(context)
+            resetAttempts(context, keys)
             LockoutState.Open
         }
     }
 
-    fun resetAttempts(context: Context) {
+    fun resetAttempts(context: Context, keys: LockoutKeys = PIN_LOCKOUT) {
         PrefsHelper.getEncryptedPrefs(context).edit()
-            .remove(Constants.LOCKOUT_COUNT_KEY)
-            .remove(Constants.LOCKOUT_TIME_KEY)
-            .remove(Constants.LOCKOUT_ELAPSED_KEY)
-            .remove("lockout_boot_count")
+            .remove(keys.count)
+            .remove(keys.time)
+            .remove(keys.elapsed)
+            .remove(keys.boot)
             .commit()
     }
 

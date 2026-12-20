@@ -32,6 +32,13 @@ android {
             if (f.exists()) f.inputStream().use { props.load(it) }
             val frpId = props.getProperty("FRP_DEFAULT_ACCOUNT_ID", "")
             buildConfigField("String", "FRP_DEFAULT_ACCOUNT_ID", "\"$frpId\"")
+
+            // Ed25519 public key (base64 of 32 raw bytes) for the signed emergency
+            // Device-Owner release (SOS). The matching PRIVATE key lives only in the
+            // support's offline signer tool, NEVER in this repo or the APK. Empty here =>
+            // the SOS feature is inert (no emergency release is possible on that build).
+            val sosPubKey = props.getProperty("SOS_RELEASE_PUBKEY", "")
+            buildConfigField("String", "SOS_RELEASE_PUBKEY", "\"$sosPubKey\"")
         }
     }
 

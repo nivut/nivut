@@ -385,6 +385,16 @@
     <string name="ui_emerg_warning">Warning! This removes all Mikud restrictions and revokes the device administrator permissions. It does not erase your data or apps, but it cannot be undone and the phone will no longer be protected.</string>
     <string name="ui_emerg_warning_title">Warning</string>
     <string name="ui_emerg_wipe">Remove restrictions now</string>
+    <string name="ui_emerg_sos_instructions">To release this device, show this challenge to support. They will send back a signed response — scan it below.</string>
+    <string name="ui_emerg_sos_challenge_label">Challenge code</string>
+    <string name="ui_emerg_sos_scan_response">Scan signed response</string>
+    <string name="ui_emerg_sos_regenerate">New challenge</string>
+    <string name="ui_emerg_sos_unavailable">Emergency release is not available on this build: no support key is configured.</string>
+    <string name="ui_emerg_sos_err_format">That QR is not a valid support response.</string>
+    <string name="ui_emerg_sos_err_nochallenge">No active challenge. Generate a new one and have support sign it.</string>
+    <string name="ui_emerg_sos_err_mismatch">This response does not match the current challenge on this device.</string>
+    <string name="ui_emerg_sos_err_expired">The challenge expired. A new one was generated — have support sign it again.</string>
+    <string name="ui_emerg_sos_err_signature">Invalid signature. This response was not produced by authorized support.</string>
     <string name="ui_emergency_call">Emergency call</string>
     <string name="ui_entry_blocked">Entry blocked for security</string>
     <string name="ui_entry_blocked_secs">Entry blocked for security. Try again in %1$d s</string>

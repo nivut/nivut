@@ -385,6 +385,16 @@
     <string name="ui_emerg_warning">זהירות! הפעולה הזאת תסיר את כל ההגבלות של \"מיקוד\" ותבטל את הרשאות מנהל המכשיר. היא לא מוחקת נתונים או אפליקציות, אבל אי אפשר לבטל אותה, והמכשיר יפסיק להיות מוגן.</string>
     <string name="ui_emerg_warning_title">אזהרה</string>
     <string name="ui_emerg_wipe">הסרת ההגבלות עכשיו</string>
+    <string name="ui_emerg_sos_instructions">כדי לשחרר את המכשיר, הראו את קוד האתגר הזה לתמיכה. הם יחזירו תשובה חתומה — סרקו אותה למטה.</string>
+    <string name="ui_emerg_sos_challenge_label">קוד אתגר</string>
+    <string name="ui_emerg_sos_scan_response">סריקת התשובה החתומה</string>
+    <string name="ui_emerg_sos_regenerate">אתגר חדש</string>
+    <string name="ui_emerg_sos_unavailable">שחרור חירום אינו זמין בגרסה הזו: לא הוגדר מפתח תמיכה.</string>
+    <string name="ui_emerg_sos_err_format">קוד ה-QR הזה אינו תשובת תמיכה תקינה.</string>
+    <string name="ui_emerg_sos_err_nochallenge">אין אתגר פעיל. צרו אתגר חדש ובקשו מהתמיכה לחתום עליו.</string>
+    <string name="ui_emerg_sos_err_mismatch">התשובה אינה תואמת לאתגר הנוכחי במכשיר הזה.</string>
+    <string name="ui_emerg_sos_err_expired">האתגר פג תוקף. נוצר אתגר חדש — בקשו מהתמיכה לחתום עליו שוב.</string>
+    <string name="ui_emerg_sos_err_signature">חתימה לא תקינה. התשובה לא הופקה על ידי תמיכה מורשית.</string>
     <string name="ui_emergency_call">שיחת חירום</string>
     <string name="ui_entry_blocked">הכניסה נחסמה מטעמי אבטחה</string>
     <string name="ui_entry_blocked_secs">הכניסה נחסמה מטעמי אבטחה. אפשר לנסות שוב בעוד %1$d שניות</string>
