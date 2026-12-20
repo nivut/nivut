@@ -6,6 +6,8 @@ import org.nivut.app.util.Constants
 import org.nivut.app.util.PrefsHelper
 import java.security.MessageDigest
 import java.security.SecureRandom
+import javax.crypto.SecretKeyFactory
+import javax.crypto.spec.PBEKeySpec
 
 object PinManager {
 
@@ -15,16 +17,72 @@ object PinManager {
         return salt
     }
 
-    private fun hashPin(pin: String, salt: ByteArray): String {
+    // PIN / recovery-code hashing.
+    //
+    // Historically this was a SINGLE round of SHA-256 over salt||pin, which is brute-forceable
+    // offline in milliseconds for a 4-digit PIN. New hashes use PBKDF2 and are stored with a
+    // self-describing prefix ("pbkdf2:<algo>:<iterations>:<base64>"), so legacy SHA-256 hashes
+    // can still be verified and are transparently upgraded on the next successful entry.
+    private const val PBKDF2_PREFIX = "pbkdf2:"
+    private const val PBKDF2_ITERATIONS = 120_000
+    private const val PBKDF2_SHA256 = "PBKDF2WithHmacSHA256"
+    private const val PBKDF2_SHA1 = "PBKDF2WithHmacSHA1"
+
+    private fun pbkdf2(pin: String, salt: ByteArray, iterations: Int, algo: String, keyBits: Int): ByteArray {
+        val spec = PBEKeySpec(pin.toCharArray(), salt, iterations, keyBits)
+        try {
+            return SecretKeyFactory.getInstance(algo).generateSecret(spec).encoded
+        } finally {
+            spec.clearPassword()
+        }
+    }
+
+    /** Legacy single-round SHA-256 hash. Kept only to verify (and then upgrade) old stored hashes. */
+    private fun hashPinLegacy(pin: String, salt: ByteArray): String {
         val digest = MessageDigest.getInstance("SHA-256")
         digest.update(salt)
         digest.update(pin.toByteArray())
         return Base64.encodeToString(digest.digest(), Base64.NO_WRAP)
     }
 
+    /**
+     * Current hashing for storage: PBKDF2-HMAC-SHA256 (native since API 26). On API 24-25, where
+     * SHA256 may be unavailable, it falls back to PBKDF2-HMAC-SHA1; the algorithm is recorded in
+     * the prefix so verification always uses the one the hash was produced with.
+     */
+    private fun hashPinForStorage(pin: String, salt: ByteArray): String {
+        return try {
+            val h = pbkdf2(pin, salt, PBKDF2_ITERATIONS, PBKDF2_SHA256, 256)
+            PBKDF2_PREFIX + "sha256:" + PBKDF2_ITERATIONS + ":" + Base64.encodeToString(h, Base64.NO_WRAP)
+        } catch (_: java.security.GeneralSecurityException) {
+            val h = pbkdf2(pin, salt, PBKDF2_ITERATIONS, PBKDF2_SHA1, 160)
+            PBKDF2_PREFIX + "sha1:" + PBKDF2_ITERATIONS + ":" + Base64.encodeToString(h, Base64.NO_WRAP)
+        }
+    }
+
+    private fun isLegacyFormat(storedHash: String): Boolean = !storedHash.startsWith(PBKDF2_PREFIX)
+
+    /** Verifies [input] against a stored hash of either the PBKDF2 format or the legacy SHA-256 one. */
+    private fun matchesStored(input: String, salt: ByteArray, storedHash: String): Boolean {
+        if (storedHash.startsWith(PBKDF2_PREFIX)) {
+            val parts = storedHash.removePrefix(PBKDF2_PREFIX).split(":")
+            if (parts.size != 3) return false
+            val algo = if (parts[0] == "sha1") PBKDF2_SHA1 else PBKDF2_SHA256
+            val keyBits = if (parts[0] == "sha1") 160 else 256
+            val iterations = parts[1].toIntOrNull() ?: return false
+            val computed = try {
+                Base64.encodeToString(pbkdf2(input, salt, iterations, algo, keyBits), Base64.NO_WRAP)
+            } catch (_: java.security.GeneralSecurityException) {
+                return false
+            }
+            return constantTimeEquals(computed, parts[2])
+        }
+        return constantTimeEquals(hashPinLegacy(input, salt), storedHash)
+    }
+
     fun saveAdminPin(context: Context, pin: String) {
         val salt = generateSalt()
-        val hash = hashPin(pin, salt)
+        val hash = hashPinForStorage(pin, salt)
         val prefs = PrefsHelper.getEncryptedPrefs(context)
         val saltStr = Base64.encodeToString(salt, Base64.NO_WRAP)
         prefs.edit()
@@ -101,7 +159,22 @@ object PinManager {
 
         // Comparación en tiempo constante: evita que medir microsegundos filtre
         // información sobre en qué posición difiere el PIN (timing attack).
-        return constantTimeEquals(hashPin(inputPin, salt), storedHash)
+        val ok = matchesStored(inputPin, salt, storedHash)
+        if (ok && isLegacyFormat(storedHash)) {
+            // Upgrade transparente: si el hash guardado es del formato viejo (SHA-256 de una
+            // ronda, incluido el pre-sembrado desde ROM), se re-hashea con PBKDF2 y una sal nueva
+            // sin cambiar el PIN del usuario.
+            try {
+                val newSalt = generateSalt()
+                prefs.edit()
+                    .putString(Constants.KEY_PIN_HASH, hashPinForStorage(inputPin, newSalt))
+                    .putString(Constants.KEY_PIN_SALT, Base64.encodeToString(newSalt, Base64.NO_WRAP))
+                    .commit()
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+        return ok
     }
 
     private fun constantTimeEquals(a: String, b: String): Boolean {
@@ -128,7 +201,7 @@ object PinManager {
         val rng = SecureRandom()
         val code = (1..10).map { rng.nextInt(10) }.joinToString("")
         val salt = generateSalt()
-        val hash = hashPin(code, salt)
+        val hash = hashPinForStorage(code, salt)
         val saltStr = Base64.encodeToString(salt, Base64.NO_WRAP)
 
         prefs.edit()
@@ -145,7 +218,19 @@ object PinManager {
         val storedHash = prefs.getString(Constants.KEY_RECOVERY_HASH, null) ?: return false
         val saltStr = prefs.getString(Constants.KEY_RECOVERY_SALT, null) ?: return false
         val salt = Base64.decode(saltStr, Base64.NO_WRAP)
-        return constantTimeEquals(hashPin(input, salt), storedHash)
+        val ok = matchesStored(input, salt, storedHash)
+        if (ok && isLegacyFormat(storedHash)) {
+            try {
+                val newSalt = generateSalt()
+                prefs.edit()
+                    .putString(Constants.KEY_RECOVERY_HASH, hashPinForStorage(input, newSalt))
+                    .putString(Constants.KEY_RECOVERY_SALT, Base64.encodeToString(newSalt, Base64.NO_WRAP))
+                    .commit()
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+        return ok
     }
 
     private fun readBootCount(context: Context): Int {

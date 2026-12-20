@@ -3,8 +3,32 @@
 # Keep generic signatures and annotations
 -keepattributes Signature,InnerClasses,EnclosingMethod,Deprecated,SourceFile,LineNumberTable,*Annotation*,Signature
 
-# Keep our own classes to prevent R8 from obfuscating/shrinking them and causing JNI/reflection crashes
--keep class org.nivut.app.** { *; }
+# NOTE: we deliberately do NOT keep the whole org.nivut.app.** package. Letting R8
+# obfuscate and shrink our code is a security measure (a release APK that keeps the
+# entire package in the clear is trivial to reverse). Only the real entry points are
+# kept below; everything else is obfuscated. Archive build/outputs/mapping/release/
+# mapping.txt for every published release so stack traces can be de-obfuscated.
+#
+# Entry points NOT listed here but still kept automatically:
+#   - All AndroidManifest.xml components (activities, services incl. the VPN /
+#     accessibility / device-admin / tile services, receivers, providers): the Android
+#     Gradle plugin generates keep rules for every android:name in the merged manifest.
+#
+# Entry points that DO need explicit rules:
+
+# WorkManager instantiates Workers by reflection via their (Context, WorkerParameters)
+# constructor and loads them by class name from its own database, so the name must not
+# be renamed either. Covers WatchdogWorker and GitHubReleaseChecker.CheckWorker.
+-keep class * extends androidx.work.ListenableWorker {
+    public <init>(android.content.Context, androidx.work.WorkerParameters);
+}
+
+# Enums read back from strings via valueOf() (e.g. org.nivut.app.dns.RuleType in the
+# profile import). This mirrors the default optimize rule; kept explicit for safety.
+-keepclassmembers enum * {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
 
 # Keep Room database implementations (crucial for WorkManager / androidx.work.impl.WorkDatabase)
 -keep class * extends androidx.room.RoomDatabase { *; }
