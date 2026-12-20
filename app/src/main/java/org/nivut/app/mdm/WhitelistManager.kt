@@ -1042,7 +1042,7 @@ class WhitelistManager(private val context: Context) {
             } catch (e: Exception) {
                 android.util.Log.w("WhitelistManager", "Play store: could not read its contribution: ${e.message}")
             }
-            return withWhatsAppMediaBlocks(
+            return withWhatsAppGroupLinkBlocks(withMapsMediaBlocks(withSpotifyMediaBlocks(withWhatsAppMediaBlocks(
                 buildWhitelistModeRules(
                     catalog = catalog,
                     includeSharedCdn = isSharedCdnAllowed(),
@@ -1050,10 +1050,10 @@ class WhitelistManager(private val context: Context) {
                     extraBlockDomains = extraBlock,
                     rejected = rejected
                 )
-            )
+            ))))
         }
         val (decisions, custom) = withPlayStore(allDecisions(), customApps().associateBy { it.packageName })
-        return withWhatsAppMediaBlocks(buildRules(decisions, custom, isSharedCdnAllowed()))
+        return withWhatsAppGroupLinkBlocks(withMapsMediaBlocks(withSpotifyMediaBlocks(withWhatsAppMediaBlocks(buildRules(decisions, custom, isSharedCdnAllowed())))))
     }
 
     /**
@@ -1066,6 +1066,53 @@ class WhitelistManager(private val context: Context) {
         if (!WhatsAppMediaPolicy.isEnabled(context)) return base
         val merged = HashMap(base)
         for (d in WhatsAppMediaPolicy.BLOCK_DOMAINS) {
+            val norm = normalizeDomain(d)
+            if (norm.isNotEmpty()) merged[norm] = RuleType.FORCE_BLOCK
+        }
+        return merged
+    }
+
+    /**
+     * Suma el bloqueo DNS de imágenes/videos/Canvas de Spotify ([SpotifyMediaPolicy.BLOCK_DOMAINS])
+     * como FORCE_BLOCK cuando el interruptor está encendido. Una regla más específica le gana al
+     * ALLOW de `scdn.co`, así que el audio (p. ej. `audio-fa.scdn.co`) sigue funcionando y solo caen
+     * los subdominios de imagen y video. Sirve en modo whitelist y en modo blacklist.
+     */
+    private fun withSpotifyMediaBlocks(base: Map<String, RuleType>): Map<String, RuleType> {
+        if (!SpotifyMediaPolicy.isEnabled(context)) return base
+        val merged = HashMap(base)
+        for (d in SpotifyMediaPolicy.BLOCK_DOMAINS) {
+            val norm = normalizeDomain(d)
+            if (norm.isNotEmpty()) merged[norm] = RuleType.FORCE_BLOCK
+        }
+        return merged
+    }
+
+    /**
+     * Adds the DNS blocking of Google Maps photos and Street View ([MapsMediaPolicy.BLOCK_DOMAINS])
+     * as FORCE_BLOCK when the switch is on. A more specific rule beats the ALLOW of the parent
+     * domain, so only these exact subdomains fall and the map, routing and location keep working.
+     * Works in both whitelist and blacklist mode.
+     */
+    private fun withMapsMediaBlocks(base: Map<String, RuleType>): Map<String, RuleType> {
+        if (!MapsMediaPolicy.isEnabled(context)) return base
+        val merged = HashMap(base)
+        for (d in MapsMediaPolicy.BLOCK_DOMAINS) {
+            val norm = normalizeDomain(d)
+            if (norm.isNotEmpty()) merged[norm] = RuleType.FORCE_BLOCK
+        }
+        return merged
+    }
+
+    /**
+     * Adds the DNS blocking of WhatsApp group invite links ([WhatsAppGroupLinkPolicy.BLOCK_DOMAINS],
+     * i.e. `chat.whatsapp.com`) as FORCE_BLOCK when the switch is on. Chat and calls are unaffected;
+     * only the invite host is cut. Works in both whitelist and blacklist mode.
+     */
+    private fun withWhatsAppGroupLinkBlocks(base: Map<String, RuleType>): Map<String, RuleType> {
+        if (!WhatsAppGroupLinkPolicy.isEnabled(context)) return base
+        val merged = HashMap(base)
+        for (d in WhatsAppGroupLinkPolicy.BLOCK_DOMAINS) {
             val norm = normalizeDomain(d)
             if (norm.isNotEmpty()) merged[norm] = RuleType.FORCE_BLOCK
         }

@@ -1656,6 +1656,114 @@ class PolicyManager(private val context: Context) {
 
     fun isWhatsAppBlockMediaEnabled(): Boolean = WhatsAppMediaPolicy.isEnabled(context)
 
+    /**
+     * DNS blocking of WhatsApp group invite links (`chat.whatsapp.com`). Reloads the filter so the
+     * change takes effect at once.
+     */
+    fun setWhatsAppBlockGroupLinks(enabled: Boolean): Boolean {
+        WhatsAppGroupLinkPolicy.setEnabled(context, enabled)
+        return try {
+            WhitelistManager(context).reload()
+            true
+        } catch (e: Exception) {
+            e.printStackTrace()
+            false
+        }
+    }
+
+    fun isWhatsAppBlockGroupLinksEnabled(): Boolean = WhatsAppGroupLinkPolicy.isEnabled(context)
+
+    /**
+     * DNS blocking of Spotify images/video/Canvas (keeps the music playing). Like the WhatsApp
+     * media block: reloads the filter so the change takes effect at once.
+     */
+    fun setSpotifyBlockMedia(enabled: Boolean): Boolean {
+        SpotifyMediaPolicy.setEnabled(context, enabled)
+        return try {
+            WhitelistManager(context).reload()
+            true
+        } catch (e: Exception) {
+            e.printStackTrace()
+            false
+        }
+    }
+
+    fun isSpotifyBlockMediaEnabled(): Boolean = SpotifyMediaPolicy.isEnabled(context)
+
+    /**
+     * DNS blocking of Google Maps photos and Street View (keeps the map, routing and GPS). Same as
+     * the WhatsApp/Spotify media blocks: reloads the filter so the change takes effect at once.
+     */
+    fun setMapsBlockMedia(enabled: Boolean): Boolean {
+        MapsMediaPolicy.setEnabled(context, enabled)
+        return try {
+            WhitelistManager(context).reload()
+            true
+        } catch (e: Exception) {
+            e.printStackTrace()
+            false
+        }
+    }
+
+    fun isMapsBlockMediaEnabled(): Boolean = MapsMediaPolicy.isEnabled(context)
+
+    /**
+     * Blocks the user from changing the device date and time manually
+     * (`DISALLOW_CONFIG_DATE_TIME`). This restriction is already part of the export/suspend/reapply
+     * restriction sets; this only adds the user-facing control. Available since API 28; on older
+     * systems the key is simply ignored by the OS (no crash).
+     */
+    fun setDateTimeConfigBlocked(block: Boolean): Boolean {
+        if (deferIfSuspended(UserManager.DISALLOW_CONFIG_DATE_TIME, block)) return true
+        return setRestriction(UserManager.DISALLOW_CONFIG_DATE_TIME, block)
+    }
+
+    fun isDateTimeConfigBlocked(): Boolean =
+        isRestrictionEnabled(UserManager.DISALLOW_CONFIG_DATE_TIME)
+
+    private val KEY_BLOCK_ASSISTANT = "block_assistant"
+
+    /**
+     * Blocks the on-screen assistant (Google Assistant / Gemini / Circle to Search) and Content
+     * Capture from reading screen content.
+     *
+     * On Android 15+ (API 35) this uses the targeted content-protection policy
+     * ([DevicePolicyManager.setContentProtectionPolicy]), which stops AssistContent / Content
+     * Capture from being sent to privileged assistant apps WITHOUT disabling screenshots.
+     *
+     * On older systems there is no targeted API: the only OS lever that also stops the assistant
+     * from reading the screen is disabling screen capture, which the separate "Block screenshots"
+     * switch already owns. So below API 35 this switch only stores the intent, and the UI tells the
+     * user to also enable "Block screenshots" for full effect. It deliberately does NOT touch the
+     * shared screen-capture flag.
+     */
+    fun setBlockAssistant(block: Boolean): Boolean {
+        if (deferIfSuspended(KEY_BLOCK_ASSISTANT, block)) return true
+        PrefsHelper.getMdmPrefs(context).edit().putBoolean(KEY_BLOCK_ASSISTANT, block).apply()
+        applyContentProtectionPolicy(block)
+        return true
+    }
+
+    fun isBlockAssistantEnabled(): Boolean =
+        PrefsHelper.getMdmPrefs(context).getBoolean(KEY_BLOCK_ASSISTANT, false)
+
+    /**
+     * Applies the content-protection policy on API 35+. No-op on older systems (the API does not
+     * exist there). Wrapped so a manufacturer rejecting the call cannot break the rest.
+     */
+    private fun applyContentProtectionPolicy(block: Boolean) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return
+        try {
+            dpm.setContentProtectionPolicy(
+                adminComponent,
+                if (block) DevicePolicyManager.CONTENT_PROTECTION_ENABLED
+                else DevicePolicyManager.CONTENT_PROTECTION_NOT_CONTROLLED_BY_POLICY
+            )
+        } catch (e: Throwable) {
+            android.util.Log.w("PolicyManager", "setContentProtectionPolicy($block): ${e.message}")
+        }
+    }
+
     // ─────────────────────────────────────────────
     // GOOGLE ACCOUNT SETTINGS (history and activity)
     //
@@ -3497,6 +3605,10 @@ class PolicyManager(private val context: Context) {
             }
             if (!yaBloqueada) setScreenCaptureBlocked(true)
         }
+        // Assistant / Content Capture protection (API 35+). Re-asserted defensively; a no-op below 35.
+        if (isBlockAssistantEnabled()) {
+            applyContentProtectionPolicy(true)
+        }
         migrateRemoveKosherLauncher()
 
         // Real OS kiosk. It is ALWAYS re-applied (with the corresponding value), not only when on: the
@@ -4007,6 +4119,7 @@ class PolicyManager(private val context: Context) {
         // Hardware y pantalla
         safely { dpm.setCameraDisabled(adminComponent, false) }
         safely { dpm.setScreenCaptureDisabled(adminComponent, false) }
+        safely { applyContentProtectionPolicy(false) }
         safely { dpm.setStatusBarDisabled(adminComponent, false) }
         safely { dpm.setKeyguardDisabled(adminComponent, false) }
 

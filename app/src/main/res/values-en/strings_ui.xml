@@ -75,7 +75,12 @@
     <string name="ui_dash_block_bluetooth">Block Bluetooth</string>
     <string name="ui_dash_block_bluetooth_file_sharing">Block Bluetooth file sharing</string>
     <string name="ui_dash_block_channels_whatsapp">Block Channels (WhatsApp)</string>
-    <string name="ui_dash_block_media_whatsapp">Block media over network (WhatsApp)</string>
+    <string name="ui_dash_block_media_whatsapp">Block all media — text &amp; calls only (WhatsApp)</string>
+    <string name="ui_dash_block_group_links_whatsapp">Block joining groups via link — chat.whatsapp.com (WhatsApp)</string>
+    <string name="ui_dash_block_media_spotify">Block images and video (Spotify) — keeps music. Clear Spotify cache once.</string>
+    <string name="ui_dash_block_media_maps">Block photos and Street View (Google Maps) — keeps the map. Clear Maps cache once.</string>
+    <string name="ui_dash_block_date_time_change">Block changing date &amp; time</string>
+    <string name="ui_dash_block_assistant">Block voice assistant &amp; Circle to Search (screen reading). On Android 14 or older, also enable Block screenshots.</string>
     <string name="ui_dash_block_embedded_browsers">Block embedded browsers?</string>
     <string name="ui_dash_block_external_storage_mounting_usb">Block external storage mounting (USB OTG/SD)</string>
     <string name="ui_dash_block_factory_reset">Block factory reset</string>

@@ -75,7 +75,12 @@
     <string name="ui_dash_block_bluetooth">חסימת Bluetooth</string>
     <string name="ui_dash_block_bluetooth_file_sharing">חסימת שליחת קבצים ב-Bluetooth</string>
     <string name="ui_dash_block_channels_whatsapp">חסימת ערוצים (WhatsApp)</string>
-    <string name="ui_dash_block_media_whatsapp">חסימת מדיה ברשת (WhatsApp)</string>
+    <string name="ui_dash_block_media_whatsapp">חסימת כל המדיה — טקסט ושיחות בלבד (WhatsApp)</string>
+    <string name="ui_dash_block_group_links_whatsapp">חסימת הצטרפות לקבוצות דרך קישור — chat.whatsapp.com ‏(WhatsApp)</string>
+    <string name="ui_dash_block_media_spotify">חסימת תמונות ווידאו (Spotify) — המוזיקה ממשיכה לעבוד. יש לנקות את מטמון Spotify פעם אחת.</string>
+    <string name="ui_dash_block_media_maps">חסימת תמונות ו-Street View ‏(Google Maps) — המפה ממשיכה לעבוד. יש לנקות את מטמון Maps פעם אחת.</string>
+    <string name="ui_dash_block_date_time_change">חסימת שינוי תאריך ושעה</string>
+    <string name="ui_dash_block_assistant">חסימת עוזר קולי ו-Circle to Search ‏(קריאת מסך). באנדרואיד 14 ומטה, יש להפעיל גם את חסימת צילומי המסך.</string>
     <string name="ui_dash_block_embedded_browsers">לחסום דפדפנים מובנים?</string>
     <string name="ui_dash_block_external_storage_mounting_usb">חסימת חיבור אחסון חיצוני (USB OTG/SD)</string>
     <string name="ui_dash_block_factory_reset">חסימת איפוס להגדרות יצרן</string>

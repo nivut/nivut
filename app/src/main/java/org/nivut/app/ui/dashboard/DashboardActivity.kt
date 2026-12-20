@@ -1012,6 +1012,18 @@ fun PoliciesTabContent(context: Context) {
                         onCheckedChange = { policyManager.setScreenCaptureBlocked(it).also { refreshKey++ } }
                     ),
                     PolicySwitchItem(
+                        key = "dateTimeConfigBlocked",
+                        label = context.getString(R.string.ui_dash_block_date_time_change),
+                        isChecked = policyManager.isDateTimeConfigBlocked(),
+                        onCheckedChange = { policyManager.setDateTimeConfigBlocked(it).also { refreshKey++ } }
+                    ),
+                    PolicySwitchItem(
+                        key = "blockAssistant",
+                        label = context.getString(R.string.ui_dash_block_assistant),
+                        isChecked = policyManager.isBlockAssistantEnabled(),
+                        onCheckedChange = { policyManager.setBlockAssistant(it).also { refreshKey++ } }
+                    ),
+                    PolicySwitchItem(
                         key = "statusBarDisabled",
                         label = context.getString(R.string.ui_dash_block_the_notification_bar_android),
                         isChecked = policyManager.isStatusBarDisabled(),
@@ -1127,6 +1139,36 @@ fun PoliciesTabContent(context: Context) {
                         isChecked = policyManager.isWhatsAppBlockMediaEnabled(),
                         onCheckedChange = {
                             val ok = policyManager.setWhatsAppBlockMedia(it)
+                            refreshKey++
+                            ok
+                        }
+                    ),
+                    PolicySwitchItem(
+                        key = "whatsappBlockGroupLinks",
+                        label = context.getString(R.string.ui_dash_block_group_links_whatsapp),
+                        isChecked = policyManager.isWhatsAppBlockGroupLinksEnabled(),
+                        onCheckedChange = {
+                            val ok = policyManager.setWhatsAppBlockGroupLinks(it)
+                            refreshKey++
+                            ok
+                        }
+                    ),
+                    PolicySwitchItem(
+                        key = "spotifyBlockMedia",
+                        label = context.getString(R.string.ui_dash_block_media_spotify),
+                        isChecked = policyManager.isSpotifyBlockMediaEnabled(),
+                        onCheckedChange = {
+                            val ok = policyManager.setSpotifyBlockMedia(it)
+                            refreshKey++
+                            ok
+                        }
+                    ),
+                    PolicySwitchItem(
+                        key = "mapsBlockPhotos",
+                        label = context.getString(R.string.ui_dash_block_media_maps),
+                        isChecked = policyManager.isMapsBlockMediaEnabled(),
+                        onCheckedChange = {
+                            val ok = policyManager.setMapsBlockMedia(it)
                             refreshKey++
                             ok
                         }
