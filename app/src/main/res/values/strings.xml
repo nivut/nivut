@@ -30,6 +30,7 @@
     <string name="grace_end_now_dialog_text">בחרו את הפרופיל שיוחל מיד. תקופת ההסתגלות תסתיים ברגע זה.</string>
     <string name="internet_list_title">אפליקציות עם אינטרנט (פרופיל 2)</string>
     <string name="internet_list_subtitle">הוספה או הסרה של אפליקציה תמיד דורשות קוד PIN. שירותי Google Play (חשבון Google וסנכרון) מקבלים אינטרנט בנפרד, גם בלי להופיע ברשימה.</string>
+    <string name="internet_list_filter_warning">שימו לב: אפליקציה שמקבלת אינטרנט כאן מתחברת ישירות לרשת (Wi-Fi / נתונים סלולריים) ואינה עוברת דרך סינון ה-DNS / הפרסומות. התוכן בתוך האפליקציה הזו אינו מסונן.</string>
     <string name="internet_list_inactive">הרשימה הזו פעילה רק בפרופיל 2. בפרופיל 1 אין אינטרנט לאף אפליקציה.</string>
     <string name="internet_list_empty">הרשימה ריקה.</string>
     <string name="internet_list_remove">הסרה</string>

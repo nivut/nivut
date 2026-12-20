@@ -414,6 +414,17 @@ private fun InternetAllowlistSection(
     ) {
         Text(stringResource(R.string.internet_list_title), color = mikudColors().ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
         Text(stringResource(R.string.internet_list_subtitle), color = mikudColors().muted, fontSize = 11.sp)
+        Text(
+            stringResource(R.string.internet_list_filter_warning),
+            color = mikudColors().warn,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(6.dp))
+                .background(mikudColors().warnSoft)
+                .padding(8.dp)
+        )
         if (!profileUsesList) {
             Text(stringResource(R.string.internet_list_inactive), color = mikudColors().acc, fontSize = 11.sp)
         }

@@ -29,6 +29,7 @@
     <string name="grace_end_now_dialog_text">Choose the profile to apply right away. The setup period ends immediately.</string>
     <string name="internet_list_title">Apps with internet (Profile 2)</string>
     <string name="internet_list_subtitle">Adding or removing an app always requires your PIN. Google Play services (Google account and sync) get internet separately and don\'t need to be on the list.</string>
+    <string name="internet_list_filter_warning">Heads up: an app you give internet here connects directly to the network (Wi-Fi / mobile data) and does NOT go through the DNS / ad filter. Content inside that app is not filtered.</string>
     <string name="internet_list_inactive">This list is only used with Profile 2. With Profile 1, no app has internet.</string>
     <string name="internet_list_empty">The list is empty.</string>
     <string name="internet_list_remove">Remove</string>

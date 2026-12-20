@@ -42,11 +42,6 @@
 # Keep AndroidX Startup classes
 -keep class androidx.startup.** { *; }
 
-# Keep your model classes and serialized objects if any (e.g. settings/presets)
--keepclassmembers class * {
-    @com.google.gson.annotations.SerializedName <fields>;
-}
-
 # Keep BouncyCastle JCA provider mappings and SPI classes loaded dynamically via Class.forName
 # by BouncyCastleProvider, bcpkix (X.509 self-signed cert) and bctls (TLS 1.3 ADB inalámbrico).
 -keep class org.bouncycastle.jce.provider.** { *; }

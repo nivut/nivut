@@ -3,7 +3,6 @@ import java.util.Properties
 plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.compose.compiler)
-  alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -37,33 +36,43 @@ android {
     }
 
     signingConfigs {
-        create("release") {
-            val properties = Properties()
-            val localPropertiesFile = project.rootProject.file("local.properties")
-            if (localPropertiesFile.exists()) {
-                localPropertiesFile.inputStream().use { properties.load(it) }
+        // The release signing config is created ONLY when a keystore is configured in
+        // local.properties and the file exists. That lets a fresh clone run assembleDebug and
+        // ./gradlew test with no keystore at all (debug falls back to the default debug keystore).
+        // The release keystore is only needed to produce an installable release build.
+        val releaseProps = Properties()
+        val localPropertiesFile = project.rootProject.file("local.properties")
+        if (localPropertiesFile.exists()) {
+            localPropertiesFile.inputStream().use { releaseProps.load(it) }
+        }
+        val releaseStorePath = releaseProps.getProperty("RELEASE_STORE_FILE")
+        if (releaseStorePath != null && file(releaseStorePath).exists()) {
+            create("release") {
+                keyAlias = releaseProps.getProperty("RELEASE_KEY_ALIAS")
+                keyPassword = releaseProps.getProperty("RELEASE_KEY_PASSWORD")
+                storeFile = file(releaseStorePath)
+                storePassword = releaseProps.getProperty("RELEASE_STORE_PASSWORD")
             }
-            keyAlias = properties.getProperty("RELEASE_KEY_ALIAS")
-            keyPassword = properties.getProperty("RELEASE_KEY_PASSWORD")
-            val storeFilePath = properties.getProperty("RELEASE_STORE_FILE")
-                ?: throw GradleException("RELEASE_STORE_FILE debe configurarse en local.properties para compilar release")
-            storeFile = file(storeFilePath)
-            storePassword = properties.getProperty("RELEASE_STORE_PASSWORD")
         }
     }
 
     buildTypes {
+        val releaseSigning = signingConfigs.findByName("release")
         release {
             // R8 activado: las reglas de conservación están en proguard-rules.pro.
             // Antes de publicar un release, probarlo en un equipo real (VPN,
             // accesibilidad, actualización de apps, presets), no solo que compile.
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = signingConfigs.getByName("release")
+            // Firmado cuando hay keystore de release configurado; si no, el APK de release queda
+            // SIN firmar (compila, pero no se puede instalar — un release real exige el keystore).
+            signingConfig = releaseSigning
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
         debug {
-            signingConfig = signingConfigs.getByName("release")
+            // Usa la clave de release cuando está disponible (mantiene estable la firma para las
+            // pruebas de alta como Device Owner); en un clon sin keystore, usa el debug keystore.
+            if (releaseSigning != null) signingConfig = releaseSigning
         }
     }
     compileOptions {
@@ -84,7 +93,10 @@ android {
     }
 
     lint {
-        checkReleaseBuilds = false
+        // Corre lint (incluido en builds de release) y reporta, pero no frena el build por
+        // hallazgos, para que una nimiedad nunca bloquee un release. Ver el informe en
+        // build/reports/lint-results-*.
+        checkReleaseBuilds = true
         abortOnError = false
     }
 }
@@ -128,11 +140,6 @@ dependencies {
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.espresso.core)
-
-    // Navigation
-    implementation(libs.androidx.navigation3.ui)
-    implementation(libs.androidx.navigation3.runtime)
-    implementation(libs.androidx.lifecycle.viewmodel.navigation3)
 
     // Security (EncryptedSharedPreferences)
     implementation(libs.androidx.security.crypto)
