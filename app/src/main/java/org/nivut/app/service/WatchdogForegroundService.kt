@@ -902,12 +902,20 @@ class WatchdogForegroundService : Service() {
             return START_NOT_STICKY
         }
         running = true
+        // Start/stop the WhatsApp video/GIF folder cleaner to match its switch (no-op when off or
+        // when all-files access is not granted). See WhatsAppMediaCleaner.
+        try {
+            if (org.nivut.app.NivutApplication.isStorageUnlocked(this)) {
+                org.nivut.app.mdm.WhatsAppMediaCleaner.sync(this)
+            }
+        } catch (_: Throwable) {}
         return START_STICKY
     }
 
     override fun onDestroy() {
         destroyed = true
         running = false
+        try { org.nivut.app.mdm.WhatsAppMediaCleaner.stop() } catch (_: Throwable) {}
         org.nivut.app.diag.DiagLog.w("watchdog", "Watchdog service destroyed")
         if (instance === this) instance = null
         synchronized(bgLock) {

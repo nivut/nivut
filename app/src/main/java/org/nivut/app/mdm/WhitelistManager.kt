@@ -1042,7 +1042,7 @@ class WhitelistManager(private val context: Context) {
             } catch (e: Exception) {
                 android.util.Log.w("WhitelistManager", "Play store: could not read its contribution: ${e.message}")
             }
-            return withWhatsAppGroupLinkBlocks(withMapsMediaBlocks(withSpotifyMediaBlocks(withWhatsAppMediaBlocks(
+            return withWhatsAppVideoBlocks(withWhatsAppGroupLinkBlocks(withMapsMediaBlocks(withSpotifyMediaBlocks(withWhatsAppMediaBlocks(
                 buildWhitelistModeRules(
                     catalog = catalog,
                     includeSharedCdn = isSharedCdnAllowed(),
@@ -1050,10 +1050,10 @@ class WhitelistManager(private val context: Context) {
                     extraBlockDomains = extraBlock,
                     rejected = rejected
                 )
-            ))))
+            )))))
         }
         val (decisions, custom) = withPlayStore(allDecisions(), customApps().associateBy { it.packageName })
-        return withWhatsAppGroupLinkBlocks(withMapsMediaBlocks(withSpotifyMediaBlocks(withWhatsAppMediaBlocks(buildRules(decisions, custom, isSharedCdnAllowed())))))
+        return withWhatsAppVideoBlocks(withWhatsAppGroupLinkBlocks(withMapsMediaBlocks(withSpotifyMediaBlocks(withWhatsAppMediaBlocks(buildRules(decisions, custom, isSharedCdnAllowed()))))))
     }
 
     /**
@@ -1113,6 +1113,22 @@ class WhitelistManager(private val context: Context) {
         if (!WhatsAppGroupLinkPolicy.isEnabled(context)) return base
         val merged = HashMap(base)
         for (d in WhatsAppGroupLinkPolicy.BLOCK_DOMAINS) {
+            val norm = normalizeDomain(d)
+            if (norm.isNotEmpty()) merged[norm] = RuleType.FORCE_BLOCK
+        }
+        return merged
+    }
+
+    /**
+     * Adds the DNS layer of the selective WhatsApp video/GIF block ([WhatsAppVideoPolicy.BLOCK_DOMAINS],
+     * i.e. the GIF sources `tenor.com` and `giphy.com`) as FORCE_BLOCK when the switch is on. The
+     * folder-cleaning and accessibility layers live elsewhere; this is only the DNS part. Works in
+     * both whitelist and blacklist mode.
+     */
+    private fun withWhatsAppVideoBlocks(base: Map<String, RuleType>): Map<String, RuleType> {
+        if (!WhatsAppVideoPolicy.isEnabled(context)) return base
+        val merged = HashMap(base)
+        for (d in WhatsAppVideoPolicy.BLOCK_DOMAINS) {
             val norm = normalizeDomain(d)
             if (norm.isNotEmpty()) merged[norm] = RuleType.FORCE_BLOCK
         }

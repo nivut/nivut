@@ -1674,6 +1674,44 @@ class PolicyManager(private val context: Context) {
     fun isWhatsAppBlockGroupLinksEnabled(): Boolean = WhatsAppGroupLinkPolicy.isEnabled(context)
 
     /**
+     * Selective WhatsApp video/GIF block. Persists the switch, reloads the DNS filter (tenor/giphy)
+     * and re-syncs the foreground service so its folder-cleaning observer starts/stops. The
+     * MANAGE_EXTERNAL_STORAGE grant flow (needed for folder cleaning on Android 11+) is handled by
+     * the dashboard when the switch is turned on; the DNS and accessibility layers work without it.
+     */
+    fun setWhatsAppBlockVideoGif(enabled: Boolean): Boolean {
+        WhatsAppVideoPolicy.setEnabled(context, enabled)
+        return try {
+            WhitelistManager(context).reload()
+            org.nivut.app.util.ManagedServiceStarter.syncRunningServices()
+            true
+        } catch (e: Exception) {
+            e.printStackTrace()
+            false
+        }
+    }
+
+    fun isWhatsAppBlockVideoGifEnabled(): Boolean = WhatsAppVideoPolicy.isEnabled(context)
+
+    /**
+     * Optional sub-switch of the video/GIF block: enables/disables the stub activity that claims
+     * ACTION_VIEW of video MIME types, to deflect opening videos from external apps (best-effort).
+     */
+    fun setWhatsAppBlockExternalVideoIntents(enabled: Boolean): Boolean {
+        WhatsAppVideoPolicy.setIntentBlockEnabled(context, enabled)
+        return try {
+            VideoViewStubInstaller.apply(context, enabled)
+            true
+        } catch (e: Exception) {
+            e.printStackTrace()
+            false
+        }
+    }
+
+    fun isWhatsAppBlockExternalVideoIntentsEnabled(): Boolean =
+        WhatsAppVideoPolicy.isIntentBlockEnabled(context)
+
+    /**
      * DNS blocking of Spotify images/video/Canvas (keeps the music playing). Like the WhatsApp
      * media block: reloads the filter so the change takes effect at once.
      */

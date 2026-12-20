@@ -27,6 +27,13 @@
     <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.GET_ACCOUNTS" />
+    <!-- Needed ONLY for the optional "Block videos & GIFs only" (WhatsApp) switch: it watches and
+         cleans exactly the "WhatsApp Video" and "WhatsApp Animated Gifs" folders under
+         Android/media/com.whatsapp*. Requested at runtime, only when that switch is turned on; if
+         not granted, the DNS and accessibility layers still work. -->
+    <uses-permission
+        android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
+        tools:ignore="ScopedStorage" />
 
     <!-- Exact alarm: used by the update flow's 10-minute watchdog (UpdateFlowManager) as the last
          fallback to remove the black screen and re-lock the device if everything else fails.
@@ -90,6 +97,22 @@
             <intent-filter>
                 <action android:name="android.app.action.GET_PROVISIONING_MODE" />
                 <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+        <!-- Optional WhatsApp video/GIF sub-switch: stub that claims ACTION_VIEW of video MIME
+             types and finishes immediately, to deflect opening a video from another app. Ships
+             DISABLED; toggled by VideoViewStubInstaller. Best-effort. -->
+        <activity
+            android:name=".ui.stub.VideoViewStubActivity"
+            android:enabled="false"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:mimeType="video/*" />
             </intent-filter>
         </activity>
         <activity

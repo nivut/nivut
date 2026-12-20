@@ -77,6 +77,8 @@
     <string name="ui_dash_block_channels_whatsapp">חסימת ערוצים (WhatsApp)</string>
     <string name="ui_dash_block_media_whatsapp">חסימת כל המדיה — טקסט ושיחות בלבד (WhatsApp)</string>
     <string name="ui_dash_block_group_links_whatsapp">חסימת הצטרפות לקבוצות דרך קישור — chat.whatsapp.com ‏(WhatsApp)</string>
+    <string name="ui_dash_block_video_gif_whatsapp">חסימת וידאו ו-GIF בלבד — מסמכים, תמונות ואודיו ממשיכים לעבוד (WhatsApp). נדרשת גישה לכל הקבצים לניקוי התיקיות.</string>
+    <string name="ui_dash_block_external_video_intents">לחסום גם פתיחת וידאו מאפליקציות אחרות (מיטבי)</string>
     <string name="ui_dash_block_media_spotify">חסימת תמונות ווידאו (Spotify) — המוזיקה ממשיכה לעבוד. יש לנקות את מטמון Spotify פעם אחת.</string>
     <string name="ui_dash_block_media_maps">חסימת תמונות ו-Street View ‏(Google Maps) — המפה ממשיכה לעבוד. יש לנקות את מטמון Maps פעם אחת.</string>
     <string name="ui_dash_block_date_time_change">חסימת שינוי תאריך ושעה</string>

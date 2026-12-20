@@ -144,6 +144,15 @@ class NivutAccessibilityService : AccessibilityService() {
         private const val IMAGE_SCROLL_DEBOUNCE_MS = 90L
         private const val PKG_WHATSAPP = "com.whatsapp"
         private const val PKG_WHATSAPP_BUSINESS = "com.whatsapp.w4b"
+        // Best-effort video-viewer detection for the WhatsApp video/GIF switch. These id/class
+        // substrings are what WhatsApp has used for its in-app player; they are obfuscated and change
+        // between versions, so THEY MUST BE VERIFIED / TUNED ON A REAL DEVICE. Kept intentionally
+        // specific (no lone "seek"/"player") so a photo is never bounced by mistake.
+        private const val WA_VIDEO_MAX_DEPTH = 25
+        private val WA_VIDEO_ID_HINTS = listOf(
+            "video_player", "exoplayer", "exo_", "playback_", "video_controls", "player_controls"
+        )
+        private val WA_VIDEO_CLASS_HINTS = listOf("exoplayer", "videoview", "playerview")
         private const val PKG_PLAY_STORE = "com.android.vending"
         private const val PKG_HTML_VIEWER = "com.android.htmlviewer"
         private const val PLAY_UPDATE_DEBOUNCE_MS = 250L
@@ -361,6 +370,8 @@ class NivutAccessibilityService : AccessibilityService() {
         val suspended: Boolean,
         val waStatus: Boolean,
         val waChannels: Boolean,
+        /** Best-effort bounce of WhatsApp's in-app video viewer (the video/GIF switch). */
+        val waVideoBlock: Boolean,
         val settingsEvasion: Boolean,
         val playStoreAccessibilityBlocked: Boolean,
         val updateInProgress: Boolean,
@@ -428,6 +439,7 @@ class NivutAccessibilityService : AccessibilityService() {
             suspended = policyManager.isNivutSuspended(),
             waStatus = policyManager.isWhatsAppBlockStatusEnabled(),
             waChannels = policyManager.isWhatsAppBlockChannelsEnabled(),
+            waVideoBlock = policyManager.isWhatsAppBlockVideoGifEnabled(),
             settingsEvasion = p.getBoolean("settings_evasion_enabled", false),
             playStoreAccessibilityBlocked = policyManager.isPlayStoreAccessibilityBlocked(),
             updateInProgress = p.getBoolean("mdm_install_in_progress", false),
@@ -468,6 +480,38 @@ class NivutAccessibilityService : AccessibilityService() {
         )
         cachedFlags = fresh
         return fresh
+    }
+
+    /**
+     * BEST-EFFORT bounce of WhatsApp's in-app video viewer (part of the video/GIF switch). MUST BE
+     * VERIFIED / TUNED ON A REAL DEVICE: WhatsApp shows photos AND videos in the same MediaView, and
+     * its view ids are obfuscated and change between versions. To honour "never touch photos", this
+     * bounces ONLY when it positively finds a video-player node ([treeHasVideoPlayerNode]); when in
+     * doubt it does nothing.
+     */
+    private fun handleWhatsAppVideoBounce() {
+        val root = try { rootInActiveWindow } catch (_: Throwable) { null } ?: return
+        if (treeHasVideoPlayerNode(root, 0)) {
+            performGlobalAction(GLOBAL_ACTION_BACK)
+        }
+    }
+
+    /**
+     * Bounded DFS for a node that strongly indicates a VIDEO player (not a photo). Deliberately
+     * conservative: generic controls like a lone SeekBar are ignored, to avoid closing a photo.
+     */
+    private fun treeHasVideoPlayerNode(node: AccessibilityNodeInfo?, depth: Int): Boolean {
+        if (node == null || depth > WA_VIDEO_MAX_DEPTH) return false
+        val id = try { node.viewIdResourceName?.lowercase() } catch (_: Throwable) { null }
+        if (id != null && WA_VIDEO_ID_HINTS.any { id.contains(it) }) return true
+        val cls = try { node.className?.toString()?.lowercase() } catch (_: Throwable) { null }
+        if (cls != null && WA_VIDEO_CLASS_HINTS.any { cls.contains(it) }) return true
+        val n = try { node.childCount } catch (_: Throwable) { 0 }
+        for (i in 0 until n) {
+            val child = try { node.getChild(i) } catch (_: Throwable) { null }
+            if (treeHasVideoPlayerNode(child, depth + 1)) return true
+        }
+        return false
     }
 
     // ──────────────────────────────────────────────
@@ -1149,6 +1193,13 @@ class NivutAccessibilityService : AccessibilityService() {
         if ((f.waStatus || f.waChannels) &&
             (packageName == PKG_WHATSAPP || packageName == PKG_WHATSAPP_BUSINESS)) {
             handleWhatsAppBlocking(eventType, ev, packageName, f.waStatus, f.waChannels)
+        }
+
+        // ── Best-effort bounce of WhatsApp's in-app VIDEO viewer (video/GIF switch) ──
+        if (f.waVideoBlock &&
+            eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
+            (packageName == PKG_WHATSAPP || packageName == PKG_WHATSAPP_BUSINESS)) {
+            handleWhatsAppVideoBounce()
         }
 
         // ── Google account settings (YouTube history, My Activity) ──

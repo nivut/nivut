@@ -1154,6 +1154,50 @@ fun PoliciesTabContent(context: Context) {
                         }
                     ),
                     PolicySwitchItem(
+                        key = "whatsappBlockVideoGif",
+                        label = context.getString(R.string.ui_dash_block_video_gif_whatsapp),
+                        isChecked = policyManager.isWhatsAppBlockVideoGifEnabled(),
+                        onCheckedChange = {
+                            val ok = policyManager.setWhatsAppBlockVideoGif(it)
+                            // Folder cleaning needs all-files access on Android 11+. Ask for it only
+                            // when turning the switch on; the DNS and accessibility layers work
+                            // without it. The user grants it in a system settings screen.
+                            if (it &&
+                                android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R &&
+                                !android.os.Environment.isExternalStorageManager()
+                            ) {
+                                try {
+                                    context.startActivity(
+                                        android.content.Intent(
+                                            android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                                            android.net.Uri.parse("package:" + context.packageName)
+                                        ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    )
+                                } catch (_: Throwable) {
+                                    try {
+                                        context.startActivity(
+                                            android.content.Intent(
+                                                android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION
+                                            ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                                        )
+                                    } catch (_: Throwable) {}
+                                }
+                            }
+                            refreshKey++
+                            ok
+                        }
+                    ),
+                    PolicySwitchItem(
+                        key = "whatsappBlockExternalVideoIntents",
+                        label = context.getString(R.string.ui_dash_block_external_video_intents),
+                        isChecked = policyManager.isWhatsAppBlockExternalVideoIntentsEnabled(),
+                        onCheckedChange = {
+                            val ok = policyManager.setWhatsAppBlockExternalVideoIntents(it)
+                            refreshKey++
+                            ok
+                        }
+                    ),
+                    PolicySwitchItem(
                         key = "spotifyBlockMedia",
                         label = context.getString(R.string.ui_dash_block_media_spotify),
                         isChecked = policyManager.isSpotifyBlockMediaEnabled(),

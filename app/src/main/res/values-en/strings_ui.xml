@@ -77,6 +77,8 @@
     <string name="ui_dash_block_channels_whatsapp">Block Channels (WhatsApp)</string>
     <string name="ui_dash_block_media_whatsapp">Block all media — text &amp; calls only (WhatsApp)</string>
     <string name="ui_dash_block_group_links_whatsapp">Block joining groups via link — chat.whatsapp.com (WhatsApp)</string>
+    <string name="ui_dash_block_video_gif_whatsapp">Block videos &amp; GIFs only — keeps PDFs, photos &amp; audio (WhatsApp). Needs all-files access to clean folders.</string>
+    <string name="ui_dash_block_external_video_intents">Also block opening videos from other apps (best-effort)</string>
     <string name="ui_dash_block_media_spotify">Block images and video (Spotify) — keeps music. Clear Spotify cache once.</string>
     <string name="ui_dash_block_media_maps">Block photos and Street View (Google Maps) — keeps the map. Clear Maps cache once.</string>
     <string name="ui_dash_block_date_time_change">Block changing date &amp; time</string>
