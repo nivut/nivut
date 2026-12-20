@@ -73,7 +73,7 @@ object HageziListManager {
     /** Hard cap per downloaded category (a HaGeZi onlydomains file is a few MiB). */
     private const val MAX_BYTES_PER_LIST = 24L * 1024 * 1024
     /** A valid download must yield at least this many domains, else it is rejected. */
-    private const val MIN_DOMAINS_PER_LIST = 50
+    internal const val MIN_DOMAINS_PER_LIST = 50
     private const val PERIOD_DAYS = 7L
 
     /**
@@ -218,6 +218,18 @@ object HageziListManager {
 
     private fun cacheDir(context: Context): File =
         File(context.filesDir, CACHE_DIR).apply { if (!exists()) mkdirs() }
+
+    /**
+     * SAFE-FALLBACK VALIDATION of a downloaded category body (pure, testable). Parses every line
+     * with [AdBlocker.parseHostLine] and returns the clean domains, or `null` when the result is
+     * too small to trust — an empty, truncated or garbage download — in which case the caller MUST
+     * keep the previous cache so protection never drops. [downloadCategory] applies the exact same
+     * rule ([MIN_DOMAINS_PER_LIST]) inline while streaming to disk.
+     */
+    internal fun validateDownloadedLines(lines: Sequence<String>): List<String>? {
+        val domains = lines.mapNotNull { AdBlocker.parseHostLine(it) }.toList()
+        return if (domains.size < MIN_DOMAINS_PER_LIST) null else domains
+    }
 
     /**
      * The whole update: refresh the cache of each enabled category over the network

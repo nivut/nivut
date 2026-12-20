@@ -1,30 +1,29 @@
 package org.nivut.app.mdm
 
 /**
- * Políticas puras (sin dependencias de Android) para bloquear Estados y Canales de WhatsApp
- * (`com.whatsapp` y `com.whatsapp.w4b`) con precisión, evitando tanto bloqueos de más
- * (falsos positivos) como bloqueos de menos (evasiones).
+ * Pure policies (no Android dependencies) to block WhatsApp Status and Channels
+ * (`com.whatsapp` and `com.whatsapp.w4b`) precisely, avoiding both over-blocking
+ * (false positives) and under-blocking (evasions).
  *
- * Reglas explícitas de diseño:
- * 1. **Clasificación de Activity sin substrings crudos:** nunca se usa `contains("status")`
- *    ni `contains("channel")`. Pantallas legítimas como "Info" del perfil
- *    (`AboutStatusPrivacyActivity`, `AddTextStatusActivity`), estado de pedidos Business
- *    (`orderstatus`), estado del sistema (`systemstatus`), pagos (`payments.*`), Ajustes
- *    (`ChannelsPrivacySettingsActivity`), Llamadas (`calling.*`), Comunidades (`community.*`)
- *    y Visor de multimedia de chats (`mediaview.*`) se marcan `SAFE` y NUNCA se bloquean.
- * 2. **Pestaña Novedades / Estados:** solo se detecta en `HomeActivity` (o cuando hay barra de
- *    navegación), priorizando IDs estructurales (`TabBarButton_Status`, `updates_list`) sobre
- *    etiquetas de texto — y las etiquetas de texto solo se comparan dentro del chrome de
- *    navegación (nunca sobre mensajes seleccionados ni búsquedas). Si ambos interruptores
- *    (`blockStatus` y `blockChannels`) están encendidos, se redirige a Chats. Si solo UNO
- *    está encendido, el usuario puede permanecer en Novedades y se bloquea recién al intentar
- *    abrir lo restringido.
- * 3. **Canales dentro de `com.whatsapp.Conversation`:** en WhatsApp los Canales se abren en
- *    `com.whatsapp.Conversation` (no tienen una Activity de conversación propia). Cuando
- *    `blockChannels` está activo y NO estamos en `HomeActivity` ni en una pantalla `SAFE`, se
- *    identifica un Canal por sus IDs estructurales propios (excluyendo burbujas reenviadas
- *    dentro de chats normales) o por el subtítulo del encabezado (`conversation_contact_status`)
- *    cuando hay ausencia de botones de llamada y de compositor de chat normal.
+ * Explicit design rules:
+ * 1. **Activity classification without raw substrings:** `contains("status")` and
+ *    `contains("channel")` are never used. Legitimate screens like profile "Info"
+ *    (`AboutStatusPrivacyActivity`, `AddTextStatusActivity`), Business order status
+ *    (`orderstatus`), system status (`systemstatus`), payments (`payments.*`), Settings
+ *    (`ChannelsPrivacySettingsActivity`), Calls (`calling.*`), Communities (`community.*`)
+ *    and the chat media viewer (`mediaview.*`) are marked `SAFE` and are NEVER blocked.
+ * 2. **Updates / Status tab:** detected only in `HomeActivity` (or when a navigation bar is
+ *    present), preferring structural IDs (`TabBarButton_Status`, `updates_list`) over text
+ *    labels — and text labels are only compared within the navigation chrome (never over
+ *    selected messages or searches). If both switches (`blockStatus` and `blockChannels`) are
+ *    on, it redirects to Chats. If only ONE is on, the user may stay on Updates and it is
+ *    blocked only when they try to open the restricted content.
+ * 3. **Channels inside `com.whatsapp.Conversation`:** in WhatsApp, Channels open in
+ *    `com.whatsapp.Conversation` (they have no conversation Activity of their own). When
+ *    `blockChannels` is on and we are NOT in `HomeActivity` nor on a `SAFE` screen, a Channel
+ *    is identified by its own structural IDs (excluding forwarded bubbles inside normal chats)
+ *    or by the header subtitle (`conversation_contact_status`) when there are no call buttons
+ *    and no normal chat composer.
  */
 object WhatsAppPolicy {
 
@@ -151,8 +150,8 @@ object WhatsAppPolicy {
     const val ID_CONVERSATION_SUBTITLE_RAW = "conversation_contact_status"
 
     /**
-     * IDs exclusivos de administración de un Canal dentro de `Conversation` / hojas asociadas.
-     * No aparecen nunca dentro de un mensaje reenviado en un chat común.
+     * IDs exclusive to Channel administration inside `Conversation` / associated sheets.
+     * They never appear inside a forwarded message in a normal chat.
      */
     private val CHANNEL_ADMIN_IDS = setOf(
         "channel_admin_bottom_bar",
@@ -166,8 +165,8 @@ object WhatsAppPolicy {
     )
 
     /**
-     * IDs de la pantalla/visor/ficha propia de un Canal.
-     * Excluye deliberadamente IDs de enlaces o mensajes reenviados dentro de un chat normal
+     * IDs of a Channel's own screen/viewer/card.
+     * Deliberately excludes IDs of links or forwarded messages inside a normal chat
      * (`newsletter_link_card`, `newsletter_name_forwarded_message`, `view_channel_button`, etc.).
      */
     private val CHANNEL_SCREEN_IDS = setOf(
@@ -275,7 +274,7 @@ object WhatsAppPolicy {
         }
         val simple = rel.substringAfterLast('.')
 
-        // 1. Exclusiones explícitas primero: nunca bloquear pantallas legítimas que llevan "status"/"channel" en el nombre.
+        // 1. Explicit exclusions first: never block legitimate screens that carry "status"/"channel" in the name.
         if (SAFE_PACKAGE_PREFIXES.any { rel.startsWith(it) } ||
             rel in SAFE_EXACT_RELATIVE ||
             simple in SAFE_SIMPLE_NAMES
@@ -283,7 +282,7 @@ object WhatsAppPolicy {
             return ActivityCategory.SAFE
         }
 
-        // 2. Pantallas principales / conversación.
+        // 2. Main screens / conversation.
         if (rel == "homeactivity" || rel == "home.ui.homeactivity" || rel == "main" || simple == "homeactivity") {
             return ActivityCategory.HOME
         }
@@ -291,12 +290,12 @@ object WhatsAppPolicy {
             return ActivityCategory.CONVERSATION
         }
 
-        // 3. Estado de un Canal (contiene ambos conceptos).
+        // 3. A Channel's Status (contains both concepts).
         if (rel.startsWith("status.playback.newsletterstatus.") || simple.contains("newsletterstatus")) {
             return ActivityCategory.CHANNEL_STATUS
         }
 
-        // 4. Canales (Newsletters).
+        // 4. Channels (Newsletters).
         if (CHANNEL_PACKAGE_PREFIXES.any { rel.startsWith(it) } ||
             simple.contains("newsletter") ||
             simple.startsWith("channel") ||
@@ -305,7 +304,7 @@ object WhatsAppPolicy {
             return ActivityCategory.CHANNEL
         }
 
-        // 5. Estados (Stories).
+        // 5. Status (Stories).
         if (rel.startsWith("status.") ||
             rel == "contact.ui.picker.statusaudienceselectionactivity" ||
             rel.startsWith("pmta.sponsorcontrols.statusview") ||
@@ -329,7 +328,7 @@ object WhatsAppPolicy {
 
         val activityCat = classifyActivity(snapshot.activityClass)
 
-        // 1. Por Activity conocida.
+        // 1. By known Activity.
         when (activityCat) {
             ActivityCategory.SAFE -> return Decision(Action.ALLOW, "activity:safe")
             ActivityCategory.CHANNEL_STATUS -> {
@@ -353,7 +352,7 @@ object WhatsAppPolicy {
             .filter { it.isNotEmpty() }
             .toSet()
 
-        // 2. Visor o compositor de Estados detectado por IDs estructurales.
+        // 2. Status viewer or composer detected by structural IDs.
         if (blockStatus && ids.any { it in STATUS_VIEWER_IDS }) {
             return Decision(Action.BLOCK_STATUS, "view:status_viewer")
         }
@@ -361,7 +360,7 @@ object WhatsAppPolicy {
         val hasNavChrome = snapshot.tabs.any { it.inNavChrome } ||
             ids.any { it.startsWith("tabbarbutton_") || it in NAV_CONTAINER_IDS || it == ID_UPDATES_LIST }
 
-        // 3. Pestaña Novedades / Estados: solo se redirige si AMBOS están bloqueados y estamos en Home (o pantalla con barra nav).
+        // 3. Updates / Status tab: redirect only if BOTH are blocked and we are on Home (or a screen with a nav bar).
         if (activityCat == ActivityCategory.HOME || (activityCat == ActivityCategory.OTHER && hasNavChrome)) {
             if (isUpdatesTabActive(snapshot.tabs, ids, activityCat)) {
                 return if (blockStatus && blockChannels) {
@@ -370,13 +369,13 @@ object WhatsAppPolicy {
                     Decision(Action.ALLOW, "tab:updates_partial_allow")
                 }
             }
-            // En HomeActivity no disparamos BLOCK_CHANNEL por tarjetas de sugerencias en Novedades.
+            // In HomeActivity we do not fire BLOCK_CHANNEL for suggestion cards in Updates.
             if (activityCat == ActivityCategory.HOME) {
                 return Decision(Action.ALLOW, "home:not_updates_tab")
             }
         }
 
-        // 4. Canal abierto dentro de `Conversation` (o sheet de Canal).
+        // 4. Channel opened inside `Conversation` (or a Channel sheet).
         if (blockChannels && activityCat != ActivityCategory.HOME) {
             val hasNormalCallButtons = ids.any { it in NORMAL_CHAT_CALL_IDS }
             val hasComposer = ID_NORMAL_COMPOSER in ids
@@ -405,8 +404,8 @@ object WhatsAppPolicy {
         activityCat: ActivityCategory
     ): Boolean {
         val navTabs = tabs.filter { it.inNavChrome }
-        // Si está presente la barra moderna TabBarButton_*, su estado isSelected es autoritativo
-        // (evita falsos positivos cuando ViewPager mantiene updates_list montada en background).
+        // If the modern TabBarButton_* bar is present, its isSelected state is authoritative
+        // (avoids false positives when ViewPager keeps updates_list mounted in the background).
         val modernTabBar = navTabs.filter { normalizeViewId(it.viewId).startsWith("tabbarbutton_") }
         if (modernTabBar.isNotEmpty()) {
             return modernTabBar.any { normalizeViewId(it.viewId) == ID_TAB_STATUS && it.isSelected }
@@ -416,7 +415,7 @@ object WhatsAppPolicy {
             return true
         }
 
-        // Respaldo para versiones sin TabBarButton_Status: solo mira tabs seleccionados dentro del chrome de navegación.
+        // Fallback for versions without TabBarButton_Status: only look at selected tabs within the navigation chrome.
         return navTabs.any { tab ->
             tab.isSelected && isUpdatesTabLabel(tab.label)
         }
@@ -448,10 +447,10 @@ object WhatsAppPolicy {
             return true
         }
 
-        // En canales ya seguidos o en idiomas ES/EN/HE/PT el subtítulo puede no incluir dígitos
-        // (p. ej. "Siguiendo", "Following", "Seguindo", "Canal público", "Public channel",
-        // "ערוץ ציבורי", "עוקב", "במעקב", "Canal · Siguiendo"). Evitamos listas de miembros
-        // separadas por múltiples comas ("Juan, María, Tú").
+        // On already-followed channels or in ES/EN/HE/PT the subtitle may not include digits
+        // (e.g. "Siguiendo", "Following", "Seguindo", "Canal público", "Public channel",
+        // "ערוץ ציבורי", "עוקב", "במעקב", "Canal · Siguiendo"). We avoid member lists
+        // separated by multiple commas ("Juan, María, Tú").
         val looksLikeMemberList = folded.count { it == ',' } >= 2
         if (looksLikeMemberList) return false
 
@@ -467,7 +466,7 @@ object WhatsAppPolicy {
         ) {
             return true
         }
-        // Conteo verbal sin dígitos (p. ej. "עוקב אחד", "un seguidor", "one follower")
+        // Verbal count without digits (e.g. "עוקב אחד", "un seguidor", "one follower")
         return CHANNEL_SUBTITLE_WORDS.any {
             org.nivut.app.util.TextMatch.contienePalabraCompleta(folded, it)
         }
@@ -476,7 +475,7 @@ object WhatsAppPolicy {
     private fun normalizeTabLabel(rawLabel: String?): String? {
         if (rawLabel.isNullOrBlank()) return null
         val folded = org.nivut.app.util.TextMatch.plegarAcentos(rawLabel)
-        // Quitar badges numéricos ("Novedades 3", "Updates, 2") y signos sueltos manteniendo letras.
+        // Strip numeric badges ("Novedades 3", "Updates, 2") and stray signs while keeping letters.
         val cleaned = buildString(folded.length) {
             for (ch in folded) {
                 when {

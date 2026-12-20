@@ -79,7 +79,7 @@ object WhatsAppMediaCleaner {
     private fun deleteIfVideoGif(f: File) {
         try {
             if (!f.isFile) return
-            if (f.extension.lowercase() in WhatsAppVideoPolicy.VIDEO_GIF_EXTENSIONS) f.delete()
+            if (WhatsAppVideoPolicy.isVideoOrGifFileName(f.name)) f.delete()
         } catch (_: Throwable) {}
     }
 

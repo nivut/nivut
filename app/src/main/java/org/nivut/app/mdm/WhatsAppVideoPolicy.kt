@@ -45,6 +45,15 @@ object WhatsAppVideoPolicy {
     /** Video and GIF file extensions deleted from the watched folders. */
     val VIDEO_GIF_EXTENSIONS = setOf("mp4", "3gp", "mkv", "mov", "avi", "webm", "gif")
 
+    /**
+     * Pure name test used by [WhatsAppMediaCleaner] to decide what to delete. True ONLY for the
+     * video/GIF extensions in [VIDEO_GIF_EXTENSIONS]. Everything else is preserved: audio
+     * (opus/mp3/m4a/aac/ogg/wav), voice notes, documents (pdf/doc/docx), and images including
+     * `.webp` stickers. Case-insensitive; a name with no extension is kept.
+     */
+    fun isVideoOrGifFileName(name: String): Boolean =
+        name.substringAfterLast('.', "").lowercase() in VIDEO_GIF_EXTENSIONS
+
     fun isEnabled(context: Context): Boolean = try {
         NivutApplication.isStorageUnlocked(context) &&
             PrefsHelper.getMdmPrefs(context).getBoolean(KEY_ENABLED, false)

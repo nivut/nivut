@@ -5,34 +5,33 @@ import org.nivut.app.NivutApplication
 import org.nivut.app.util.PrefsHelper
 
 /**
- * Bloqueo de **medios de WhatsApp por red (DNS)**: corta el servidor de transferencia de
- * multimedia de WhatsApp (`mmg.whatsapp.net`) para que no se puedan **descargar ni subir**
- * imágenes, videos, documentos y audios, dejando el chat de texto y las llamadas funcionando.
+ * **WhatsApp media blocking over the network (DNS)**: cuts WhatsApp's media transfer server
+ * (`mmg.whatsapp.net`) so images, videos, documents and audio can no longer be **downloaded or
+ * uploaded**, while text chat and calls keep working.
  *
- * Cómo funciona:
- *  - `mmg.whatsapp.net` es un subdominio de `whatsapp.net`, que normalmente está permitido
- *    (el chat lo necesita). En el trie DNS ([org.nivut.app.dns.DomainRuleTrie]) una regla
- *    `FORCE_BLOCK` más específica le gana al `ALLOW` del dominio padre, así que el chat de
- *    texto sigue abierto y solo cae el canal de medios.
- *  - [WhitelistManager.currentRules] suma estos dominios como `FORCE_BLOCK` cuando el
- *    interruptor está encendido, tanto en modo whitelist como en modo blacklist.
+ * How it works:
+ *  - `mmg.whatsapp.net` is a subdomain of `whatsapp.net`, which is normally allowed (chat needs
+ *    it). In the DNS trie ([org.nivut.app.dns.DomainRuleTrie]) a more specific `FORCE_BLOCK` rule
+ *    beats the `ALLOW` of the parent domain, so text chat stays open and only the media channel
+ *    is cut.
+ *  - [WhitelistManager.currentRules] adds these domains as `FORCE_BLOCK` when the switch is on,
+ *    in both whitelist and blacklist mode.
  *
- * Límites conocidos (bloqueo solo-DNS; validar en un teléfono real):
- *  - WhatsApp también sirve algo de multimedia por `fbcdn.net` (hosts dinámicos del tipo
- *    `media-*.cdn.fbcdn.net`), que es un CDN compartido: no se puede cortar por DNS sin
- *    riesgo de romper otras apps, así que no se incluye acá.
- *  - También caen mensajes de voz y, según la versión, miniaturas/fotos de perfil, porque
- *    comparten el mismo servidor de medios.
- *  - Un bloqueo por DNS no frena conexiones a IP literal ni DNS cifrado (DoH/DoT). La VPN de
- *    filtrado del dispositivo mitiga esto por otro lado, pero conviene verificarlo.
+ * Known limits (DNS-only blocking; validate on a real phone):
+ *  - WhatsApp also serves some media over `fbcdn.net` (dynamic hosts like `media-*.cdn.fbcdn.net`),
+ *    a shared CDN: it cannot be cut by DNS without risking other apps, so it is not included here.
+ *  - Voice messages and, depending on the version, thumbnails/profile photos also fall, because
+ *    they share the same media server.
+ *  - A DNS block does not stop connections to a literal IP or encrypted DNS (DoH/DoT). The device
+ *    filtering VPN mitigates this on another layer, but it is worth verifying.
  */
 object WhatsAppMediaPolicy {
 
     const val KEY_ENABLED = "whatsapp_block_media"
 
     /**
-     * Servidor de transferencia de medios de WhatsApp. Subdominio de `whatsapp.net`
-     * (permitido para el chat): se bloquea solo este, no el dominio padre.
+     * WhatsApp media transfer server. A subdomain of `whatsapp.net` (allowed for chat): only this
+     * one is blocked, not the parent domain.
      */
     val BLOCK_DOMAINS: List<String> = listOf(
         "mmg.whatsapp.net"
